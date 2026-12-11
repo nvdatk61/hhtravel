@@ -1,3 +1,5 @@
+import HomePage from "./home-page";
+
 export default function Home() {
-  return <main className="p-8 text-xl">hhtravel</main>;
+  return <HomePage />;
 }
