@@ -1,0 +1,14 @@
+# Development only: local Postgres. Production uses managed Postgres (Neon).
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: hhtravel
+      POSTGRES_PASSWORD: hhtravel
+      POSTGRES_DB: hhtravel
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:
