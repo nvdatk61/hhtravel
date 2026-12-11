@@ -13,6 +13,24 @@ npm run db:migrate          # apply migrations in ./drizzle
 npm run dev
 ```
 
+## Environment variables
+
+| Name | Purpose |
+|---|---|
+| `DATABASE_URL` | Postgres connection string |
+| `BETTER_AUTH_SECRET` | Long random secret for sessions (required in production) |
+| `BETTER_AUTH_URL` | Public base URL, e.g. `http://localhost:3000` |
+
+## First Admin account
+
+Exactly one ADMIN is allowed. Create it once after migrating:
+
+```bash
+ADMIN_USERNAME=admin ADMIN_PASSWORD='<min 10 chars>' npm run db:seed-admin
+```
+
+The Admin then creates Employee accounts at `/admin/employees`.
+
 ## Scripts
 
 | Script | Purpose |
