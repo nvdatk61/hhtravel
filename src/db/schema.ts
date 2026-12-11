@@ -32,14 +32,19 @@ const timestamps = {
 // Money: VND, whole numbers, never negative.
 const money = (name: string) => bigint(name, { mode: "number" });
 
-export const users = pgTable(
-  "users",
+// Better Auth tables (user/session/account/verification). The `user` table is
+// extended with `role`, `isActive` and login-lockout columns.
+export const user = pgTable(
+  "user",
   {
-    id: serial("id").primaryKey(),
-    username: varchar("username", { length: 50 }).notNull().unique(),
-    passwordHash: text("password_hash").notNull(),
-    fullName: varchar("full_name", { length: 100 }).notNull(),
-    role: userRole("role").notNull(),
+    id: text("id").primaryKey(),
+    name: text("name").notNull(), // full name
+    email: text("email").notNull().unique(), // synthetic: <username>@hhtravel.local
+    emailVerified: boolean("email_verified").notNull().default(false),
+    image: text("image"),
+    username: text("username").unique(),
+    displayUsername: text("display_username"),
+    role: userRole("role").notNull().default("EMPLOYEE"),
     isActive: boolean("is_active").notNull().default(true),
     failedAttempts: integer("failed_attempts").notNull().default(0),
     lockedUntil: timestamp("locked_until", { withTimezone: true }),
@@ -47,9 +52,54 @@ export const users = pgTable(
   },
   (t) => [
     // Exactly one ADMIN account in the system.
-    uniqueIndex("users_single_admin").on(t.role).where(sql`${t.role} = 'ADMIN'`),
+    uniqueIndex("user_single_admin").on(t.role).where(sql`${t.role} = 'ADMIN'`),
   ],
 );
+
+export const session = pgTable(
+  "session",
+  {
+    id: text("id").primaryKey(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    token: text("token").notNull().unique(),
+    ipAddress: text("ip_address"),
+    userAgent: text("user_agent"),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    ...timestamps,
+  },
+  (t) => [index("session_user_idx").on(t.userId)],
+);
+
+export const account = pgTable(
+  "account",
+  {
+    id: text("id").primaryKey(),
+    accountId: text("account_id").notNull(),
+    providerId: text("provider_id").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    accessToken: text("access_token"),
+    refreshToken: text("refresh_token"),
+    idToken: text("id_token"),
+    accessTokenExpiresAt: timestamp("access_token_expires_at", { withTimezone: true }),
+    refreshTokenExpiresAt: timestamp("refresh_token_expires_at", { withTimezone: true }),
+    scope: text("scope"),
+    password: text("password"),
+    ...timestamps,
+  },
+  (t) => [index("account_user_idx").on(t.userId)],
+);
+
+export const verification = pgTable("verification", {
+  id: text("id").primaryKey(),
+  identifier: text("identifier").notNull(),
+  value: text("value").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  ...timestamps,
+});
 
 export const accommodationTypes = pgTable("accommodation_types", {
   id: serial("id").primaryKey(),
