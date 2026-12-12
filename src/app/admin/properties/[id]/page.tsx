@@ -26,19 +26,46 @@ export default async function AdminPropertyDetailPage({
   if (!property) notFound();
 
   return (
-    <main className="grid gap-8">
-      <header className="grid gap-2">
-        <Link href="/admin/properties" className="text-sm underline">← Quay lại danh sách cơ sở</Link>
-        <p className="text-sm text-muted-foreground">{property.typeName} · {property.province}{property.ward ? ` · ${property.ward}` : ""}</p>
-        <h1 className="text-2xl font-semibold">{property.internalName}</h1>
-        <p className="text-muted-foreground">Tên hiển thị: {property.publicName} · {property.isActive ? "Đang hoạt động" : "Đã tạm ẩn"}</p>
-        {property.exactAddress ? <p className="text-sm">Địa chỉ nội bộ: {property.exactAddress}</p> : null}
-        {property.description ? <p className="max-w-2xl text-sm leading-relaxed">{property.description}</p> : null}
-      </header>
+    <main className="grid gap-7">
+      <Link href="/admin/properties" className="w-fit text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        ← Danh sách cơ sở
+      </Link>
 
-      <details className="rounded-xl border border-border p-4">
-        <summary className="cursor-pointer font-medium">Sửa thông tin cơ sở</summary>
-        <div className="mt-4">
+      <section className="grid gap-5 rounded-2xl border border-border/50 bg-card p-5 sm:p-7" aria-labelledby="property-title">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
+            <p className="text-sm text-muted-foreground">{property.typeName} · {property.province}{property.ward ? ` · ${property.ward}` : ""}</p>
+            <h1 id="property-title" className="mt-1 text-3xl font-semibold tracking-tight">{property.internalName}</h1>
+            <p className="mt-1 text-sm text-muted-foreground">Tên công khai: {property.publicName}</p>
+          </div>
+          <span className={`inline-flex w-fit shrink-0 rounded-full px-3 py-1.5 text-sm font-medium ${property.isActive ? "bg-primary/10 text-primary" : "bg-muted/20 text-muted-foreground"}`}>
+            {property.isActive ? "Đang hoạt động" : "Đã tạm ẩn"}
+          </span>
+        </div>
+        <div className="grid gap-3 border-t border-border/40 pt-4 sm:grid-cols-2">
+          <div>
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Sản phẩm</p>
+            <p className="mt-1 font-medium">{products.length} sản phẩm</p>
+          </div>
+          {property.exactAddress ? (
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Địa chỉ nội bộ</p>
+              <p className="mt-1 text-sm">{property.exactAddress}</p>
+            </div>
+          ) : null}
+          {property.description ? <p className="text-sm leading-relaxed text-muted-foreground sm:col-span-2">{property.description}</p> : null}
+        </div>
+      </section>
+
+      <details className="group rounded-xl border border-border/50 bg-card">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-5 [&::-webkit-details-marker]:hidden">
+          <span>
+            <span className="block">Chỉnh sửa thông tin cơ sở</span>
+            <span className="mt-1 block text-sm font-normal text-muted-foreground">Cập nhật tên, địa chỉ và mô tả hiển thị.</span>
+          </span>
+          <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-lg border border-border/60 text-lg transition-transform group-open:rotate-45">+</span>
+        </summary>
+        <div className="border-t border-border/40 p-4 sm:p-5">
           <PropertyEditForm
             property={{
               id: property.id,
@@ -55,57 +82,113 @@ export default async function AdminPropertyDetailPage({
         </div>
       </details>
 
-      <section className="grid gap-3" aria-labelledby="products-title">
-        <h2 id="products-title" className="text-lg font-semibold">Sản phẩm lưu trú</h2>
-        {products.length === 0 ? <p className="rounded-lg border border-border p-5 text-sm text-muted-foreground">Chưa có sản phẩm trong cơ sở này.</p> : (
-          <div className="overflow-x-auto rounded-lg border border-border">
-            <table className="w-full min-w-[720px] text-left text-sm">
-              <thead className="bg-muted/50 text-muted-foreground"><tr><th className="p-3 font-medium">Mã / tên</th><th className="p-3 font-medium">Tên công khai</th><th className="p-3 font-medium">Sức chứa</th><th className="p-3 font-medium">Ngày thường</th><th className="p-3 font-medium">Cuối tuần</th><th className="p-3 font-medium">Trạng thái</th><th className="p-3 font-medium">Thao tác</th></tr></thead>
-              {products.map((product) => (
-            <tbody key={product.id}>
-              <tr className="border-t border-border">
-                <td className="p-3"><span className="font-medium">{product.productCode}</span><br />{product.productName}</td>
-                <td className="p-3">{product.publicName}</td>
-                <td className="p-3">{product.maxGuests ?? "—"} khách · {product.bedrooms ?? "—"} phòng · {product.beds ?? "—"} giường</td>
-                <td className="p-3">{formatVnd(product.weekdayPrice)}</td>
-                <td className="p-3">{formatVnd(product.weekendPrice)}<PriceForm propertyId={id} productId={product.id} weekdayPrice={product.weekdayPrice} weekendPrice={product.weekendPrice} /></td>
-                <td className="p-3">{product.isActive ? "Đang hoạt động" : "Đã tạm ẩn"}</td>
-                <td className="p-3"><div className="flex gap-3">
-                  <form action={setProductStatusAction.bind(null, id, product.id, !product.isActive)}><button className="underline" type="submit">{product.isActive ? "Tạm ẩn" : "Kích hoạt"}</button></form>
-                  <form action={deleteProductAction.bind(null, id, product.id)}><button className="text-destructive underline" type="submit">Lưu trữ</button></form>
-                </div></td>
-              </tr>
-              <tr className="border-t border-border/70">
-                <td className="px-3 py-2" colSpan={7}>
-                  <details>
-                    <summary className="w-fit cursor-pointer text-sm underline">Sửa thông tin sản phẩm</summary>
-                    <div className="mt-3">
-                      <ProductEditForm
-                        propertyId={id}
-                        product={{
-                          id: product.id,
-                          productCode: product.productCode,
-                          productName: product.productName,
-                          publicName: product.publicName,
-                          description: product.description,
-                          maxGuests: product.maxGuests,
-                          bedrooms: product.bedrooms,
-                          beds: product.beds,
-                        }}
-                      />
-                    </div>
-                  </details>
-                </td>
-              </tr>
-            </tbody>
-          ))}
-            </table>
+      <section className="grid gap-4" aria-labelledby="products-title">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 id="products-title" className="text-xl font-semibold">Sản phẩm lưu trú</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Thông tin, giá và trạng thái của từng sản phẩm.</p>
           </div>
+          <p className="text-sm text-muted-foreground">{products.length} sản phẩm</p>
+        </div>
+
+        {products.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-border/70 bg-card p-6">
+            <h3 className="font-semibold">Chưa có sản phẩm</h3>
+            <p className="mt-1 text-sm text-muted-foreground">Thêm sản phẩm đầu tiên ở biểu mẫu bên dưới.</p>
+          </div>
+        ) : (
+          <ul className="grid gap-4">
+            {products.map((product) => (
+              <li key={product.id}>
+                <article className="grid gap-4 rounded-xl border border-border/50 bg-card p-4 sm:p-5">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-md bg-muted/15 px-2 py-1 font-mono text-xs text-muted-foreground">{product.productCode}</span>
+                        <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${product.isActive ? "bg-primary/10 text-primary" : "bg-muted/20 text-muted-foreground"}`}>
+                          {product.isActive ? "Đang hoạt động" : "Đã tạm ẩn"}
+                        </span>
+                      </div>
+                      <h3 className="mt-2 text-lg font-semibold">{product.publicName}</h3>
+                      <p className="text-sm text-muted-foreground">{product.productName}</p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <form action={setProductStatusAction.bind(null, id, product.id, !product.isActive)}>
+                        <button className="inline-flex min-h-10 items-center justify-center rounded-lg border border-border/60 px-3 text-sm font-medium transition-colors hover:bg-accent/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" type="submit">
+                          {product.isActive ? "Tạm ẩn" : "Kích hoạt"}
+                        </button>
+                      </form>
+                      <form action={deleteProductAction.bind(null, id, product.id)}>
+                        <button className="inline-flex min-h-10 items-center justify-center rounded-lg px-3 text-sm font-medium text-destructive underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" type="submit">Lưu trữ</button>
+                      </form>
+                    </div>
+                  </div>
+
+                  <div className="grid gap-3 rounded-lg bg-background/70 p-3 sm:grid-cols-3">
+                    <ProductFact label="Sức chứa" value={`${product.maxGuests ?? "—"} khách`} />
+                    <ProductFact label="Phòng ngủ" value={`${product.bedrooms ?? "—"} phòng`} />
+                    <ProductFact label="Số giường" value={`${product.beds ?? "—"} giường`} />
+                  </div>
+
+                  {product.description ? <p className="text-sm leading-relaxed text-muted-foreground">{product.description}</p> : null}
+
+                  <div className="grid gap-3 border-t border-border/40 pt-4 sm:grid-cols-2">
+                    <div>
+                      <p className="text-xs font-medium text-muted-foreground">Ngày thường</p>
+                      <p className="mt-1 font-semibold">{formatVnd(product.weekdayPrice)}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs font-medium text-muted-foreground">Cuối tuần</p>
+                      <p className="mt-1 font-semibold">{formatVnd(product.weekendPrice)}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-3 border-t border-border/40 pt-3">
+                    <details className="group/price">
+                      <summary className="inline-flex min-h-10 cursor-pointer list-none items-center rounded-lg border border-border/60 px-3 text-sm font-medium hover:bg-accent/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+                        Chỉnh sửa giá
+                      </summary>
+                      <PriceForm propertyId={id} productId={product.id} weekdayPrice={product.weekdayPrice} weekendPrice={product.weekendPrice} />
+                    </details>
+                    <details className="group/edit">
+                      <summary className="inline-flex min-h-10 cursor-pointer list-none items-center rounded-lg px-3 text-sm font-medium underline underline-offset-4 hover:bg-accent/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+                        Chỉnh sửa thông tin
+                      </summary>
+                      <div className="mt-3 w-full sm:col-span-2">
+                        <ProductEditForm
+                          propertyId={id}
+                          product={{
+                            id: product.id,
+                            productCode: product.productCode,
+                            productName: product.productName,
+                            publicName: product.publicName,
+                            description: product.description,
+                            maxGuests: product.maxGuests,
+                            bedrooms: product.bedrooms,
+                            beds: product.beds,
+                          }}
+                        />
+                      </div>
+                    </details>
+                  </div>
+                </article>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
 
       <ProductForm propertyId={id} />
     </main>
+  );
+}
+
+function ProductFact({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="mt-1 text-sm font-medium">{value}</p>
+    </div>
   );
 }
 
