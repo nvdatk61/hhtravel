@@ -1,9 +1,11 @@
 import Image from "next/image";
+import Link from "next/link";
 
 const destinations = [
   {
     name: "Quy Nhơn",
     region: "Miền biển · Bình Định",
+    province: "Bình Định",
     image: "/images/coastal-retreat.png",
     alt: "Khu nghỉ dưỡng nhỏ nép bên bờ biển xanh ở Việt Nam",
     number: "01",
@@ -11,6 +13,7 @@ const destinations = [
   {
     name: "Đà Lạt",
     region: "Miền cao nguyên · Lâm Đồng",
+    province: "Lâm Đồng",
     image: "/images/highland-retreat.png",
     alt: "Nhà nghỉ gỗ giữa rừng thông phủ sương sớm",
     number: "02",
@@ -18,6 +21,7 @@ const destinations = [
   {
     name: "Hội An",
     region: "Miền di sản · Quảng Nam",
+    province: "Quảng Nam",
     image: "/images/heritage-retreat.png",
     alt: "Khoảng sân yên tĩnh trong một căn nhà nghỉ phong cách Hội An",
     number: "03",
@@ -35,10 +39,10 @@ export default function HomePage() {
         </a>
         <nav className="main-nav" aria-label="Điều hướng chính">
           <a href="#about">Câu chuyện</a>
-          <a href="#destinations">Điểm đến</a>
+          <Link href="/stays">Điểm đến</Link>
           <a href="#values">Vì sao HH</a>
         </nav>
-        <a className="header-cta" href="#contact">Kết nối <span aria-hidden="true">↗</span></a>
+        <Link className="header-cta" href="/stays">Khám phá chỗ nghỉ <span aria-hidden="true">↗</span></Link>
       </header>
 
       <section className="hero" id="top" aria-labelledby="hero-title">
@@ -57,7 +61,7 @@ export default function HomePage() {
           <p className="eyebrow hero-eyebrow"><span /> Đi để tìm thấy mình</p>
           <h1 id="hero-title">Có những nơi<br />khiến ta <em>muốn ở lại.</em></h1>
           <p className="hero-description">HH Travel chọn lọc những chốn nghỉ có câu chuyện — để mỗi chuyến đi bắt đầu bằng cảm hứng và khép lại bằng một ký ức đẹp.</p>
-          <a className="button button-light" href="#destinations">Tìm cảm hứng <span aria-hidden="true">↓</span></a>
+          <Link className="button button-light" href="/stays">Tìm chỗ nghỉ <span aria-hidden="true">↗</span></Link>
         </div>
         <div className="hero-caption"><span>01 / 03</span><span>Những chốn nghỉ được chọn bằng sự thấu cảm</span></div>
         <span className="hero-side-note" aria-hidden="true">VIỆT NAM · NHỮNG ĐIỂM ĐẾN CÓ GU</span>
@@ -86,7 +90,7 @@ export default function HomePage() {
         </div>
         <div className="destination-grid section-wrap">
           {destinations.map((destination) => (
-            <a className="destination-card" href="#contact" key={destination.number}>
+            <Link className="destination-card" href={`/stays?province=${encodeURIComponent(destination.province)}`} key={destination.number}>
               <div className="destination-image-wrap">
                 <Image src={destination.image} alt={destination.alt} fill sizes="(max-width: 700px) 100vw, 33vw" className="destination-image" />
                 <span className="destination-number">{destination.number}</span>
@@ -96,7 +100,7 @@ export default function HomePage() {
                 <div><h3>{destination.name}</h3><p>{destination.region}</p></div>
                 <span aria-hidden="true">Khám phá</span>
               </div>
-            </a>
+            </Link>
           ))}
         </div>
       </section>
@@ -117,7 +121,7 @@ export default function HomePage() {
         <div className="closing-inner section-wrap">
           <p className="eyebrow"><span /> Chuyến đi tiếp theo của bạn</p>
           <h2 id="closing-title">Đôi khi, chỉ cần<br />một nơi <em>để bắt đầu.</em></h2>
-          <a className="button button-dark" href="#destinations">Khám phá điểm đến <span aria-hidden="true">↓</span></a>
+          <Link className="button button-dark" href="/stays">Khám phá chỗ nghỉ <span aria-hidden="true">↗</span></Link>
           <p className="closing-note">Hãy bắt đầu từ nơi khiến bạn muốn lên đường.</p>
         </div>
       </section>
@@ -127,7 +131,7 @@ export default function HomePage() {
           <span className="wordmark-mark">HH</span><span className="wordmark-name">TRAVEL</span>
         </a>
         <p>Mỗi hành trình, một miền ký ức.</p>
-        <a href="#destinations">Khám phá điểm đến</a>
+        <Link href="/stays">Khám phá chỗ nghỉ</Link>
         <span>© HH Travel</span>
       </footer>
     </main>
