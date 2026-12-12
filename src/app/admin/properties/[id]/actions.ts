@@ -4,8 +4,10 @@ import { revalidatePath } from "next/cache";
 import { requireRole } from "@/server/auth/guard";
 import {
   createProduct,
+  productDetailsInputSchema,
   productInputSchema,
   productPriceInputSchema,
+  updateProductDetails,
   setProductActive,
   updateProductPrices,
   softDeleteProduct,
@@ -33,6 +35,32 @@ export async function createProductAction(
       return { error: "Không tìm thấy cơ sở lưu trú." };
     }
     return { error: "Không thể tạo sản phẩm. Mã sản phẩm có thể đã được sử dụng." };
+  }
+}
+
+export async function updateProductDetailsAction(
+  propertyId: number,
+  productId: number,
+  _previousState: PropertyFormState,
+  formData: FormData,
+): Promise<PropertyFormState> {
+  await requireRole("ADMIN");
+  const parsed = productDetailsInputSchema.safeParse(Object.fromEntries(formData.entries()));
+  if (!parsed.success) {
+    return { error: "Vui lòng kiểm tra lại thông tin sản phẩm." };
+  }
+
+  try {
+    await updateProductDetails(propertyId, productId, parsed.data);
+    revalidatePath(`/admin/properties/${propertyId}`);
+    revalidatePath("/employee/catalog");
+    revalidatePath("/stays");
+    return { success: "Đã cập nhật thông tin sản phẩm." };
+  } catch (error) {
+    if (error instanceof Error && error.message === "PRODUCT_NOT_FOUND") {
+      return { error: "Không tìm thấy sản phẩm." };
+    }
+    return { error: "Không thể lưu sản phẩm. Mã sản phẩm có thể đã được sử dụng." };
   }
 }
 
