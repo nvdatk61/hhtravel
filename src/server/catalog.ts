@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, count, eq, gte, ilike, isNull, lte, or } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, ilike, isNull, lte, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import {
@@ -8,6 +8,7 @@ import {
   productPrices,
   products,
   properties,
+  user,
 } from "@/db/schema";
 import { requireRole } from "@/server/auth/guard";
 
@@ -88,6 +89,61 @@ export async function listAdminProperties() {
     .where(isNull(properties.deletedAt))
     .groupBy(properties.id)
     .orderBy(asc(properties.internalName));
+}
+
+export async function getAdminOverview() {
+  await requireRole("ADMIN");
+
+  const [propertyStats, productStats, employeeStats, recentProperties] = await Promise.all([
+    db
+      .select({
+        total: count(),
+        active: sql<number>`count(*) filter (where ${properties.isActive})::int`,
+      })
+      .from(properties)
+      .where(isNull(properties.deletedAt)),
+    db
+      .select({
+        total: count(),
+        active: sql<number>`count(*) filter (where ${products.isActive} and ${properties.isActive})::int`,
+      })
+      .from(products)
+      .innerJoin(properties, eq(products.propertyId, properties.id))
+      .where(and(isNull(products.deletedAt), isNull(properties.deletedAt))),
+    db
+      .select({
+        total: count(),
+        active: sql<number>`count(*) filter (where ${user.isActive})::int`,
+      })
+      .from(user)
+      .where(eq(user.role, "EMPLOYEE")),
+    db
+      .select({
+        id: properties.id,
+        internalName: properties.internalName,
+        publicName: properties.publicName,
+        province: properties.province,
+        isActive: properties.isActive,
+        updatedAt: properties.updatedAt,
+        productCount: count(products.id),
+      })
+      .from(properties)
+      .leftJoin(
+        products,
+        and(eq(products.propertyId, properties.id), isNull(products.deletedAt)),
+      )
+      .where(isNull(properties.deletedAt))
+      .groupBy(properties.id)
+      .orderBy(desc(properties.updatedAt))
+      .limit(5),
+  ]);
+
+  return {
+    properties: propertyStats[0] ?? { total: 0, active: 0 },
+    products: productStats[0] ?? { total: 0, active: 0 },
+    employees: employeeStats[0] ?? { total: 0, active: 0 },
+    recentProperties,
+  };
 }
 
 export async function getAdminProperty(id: number) {
