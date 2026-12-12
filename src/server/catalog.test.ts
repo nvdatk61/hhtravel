@@ -1,0 +1,60 @@
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+vi.mock("@/db", () => ({ db: {} }));
+vi.mock("@/server/auth/guard", () => ({ requireRole: vi.fn() }));
+
+import {
+  employeeFilterSchema,
+  productInputSchema,
+  productPriceInputSchema,
+  propertyInputSchema,
+} from "./catalog";
+
+describe("catalog input validation", () => {
+  it("requires a valid property name, location, and accommodation type", () => {
+    expect(propertyInputSchema.safeParse({
+      typeId: "1",
+      internalName: "Villa ven biển",
+      publicName: "Nhà bên sóng",
+      province: "Bình Định",
+      ward: "Quy Nhơn",
+      exactAddress: "Địa chỉ nội bộ",
+      description: "Mô tả",
+    }).success).toBe(true);
+    expect(propertyInputSchema.safeParse({ typeId: "0", internalName: "", publicName: "", province: "" }).success).toBe(false);
+  });
+
+  it("accepts optional capacity fields but validates supplied values", () => {
+    const valid = productInputSchema.safeParse({
+      productCode: "ROOM-01",
+      productName: "Phòng hướng biển",
+      publicName: "Phòng nhìn ra biển",
+      maxGuests: "",
+      bedrooms: "2",
+      beds: "2",
+      weekdayPrice: "1200000",
+      weekendPrice: "1600000",
+    });
+    expect(valid.success).toBe(true);
+    if (valid.success) expect(valid.data.maxGuests).toBeUndefined();
+    expect(productInputSchema.safeParse({ productCode: "", productName: "x", publicName: "x", weekdayPrice: "-1", weekendPrice: "1" }).success).toBe(false);
+  });
+
+  it("accepts non-negative whole-number prices only", () => {
+    expect(productPriceInputSchema.safeParse({ weekdayPrice: "1250000", weekendPrice: "1500000" }).success).toBe(true);
+    expect(productPriceInputSchema.safeParse({ weekdayPrice: "-1", weekendPrice: "1" }).success).toBe(false);
+    expect(productPriceInputSchema.safeParse({ weekdayPrice: "1.25", weekendPrice: "1" }).success).toBe(false);
+  });
+
+  it("safely parses optional employee search filters", () => {
+    const result = employeeFilterSchema.safeParse({ q: "  room  ", province: "Đà Nẵng", minPrice: "", maxPrice: "2000000" });
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.q).toBe("room");
+      expect(result.data.minPrice).toBeUndefined();
+      expect(result.data.maxPrice).toBe(2000000);
+    }
+    expect(employeeFilterSchema.safeParse({ q: "x".repeat(101) }).success).toBe(false);
+  });
+});

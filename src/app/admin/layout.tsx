@@ -14,6 +14,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             Quản trị
           </Link>
           <Link href="/admin/employees">Nhân viên</Link>
+          <Link href="/admin/properties">Cơ sở lưu trú</Link>
         </nav>
         <div className="flex items-center gap-3 text-sm">
           <span>{me.name}</span>
