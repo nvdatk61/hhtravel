@@ -12,15 +12,50 @@ const SIGN_IN_PATH = "/sign-in/username";
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCK_MINUTES = 15;
 
+const getAuthHost = (value: string | undefined) => {
+  if (!value) return undefined;
+
+  try {
+    return new URL(value.includes("://") ? value : `https://${value}`).host;
+  } catch {
+    return undefined;
+  }
+};
+
+const authBaseURL =
+  process.env.BETTER_AUTH_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : undefined) ??
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined) ??
+  process.env.V0_RUNTIME_URL ??
+  "http://localhost:3000";
+
+const authAllowedHosts = Array.from(
+  new Set(
+    [
+      authBaseURL,
+      process.env.BETTER_AUTH_URL,
+      process.env.VERCEL_PROJECT_PRODUCTION_URL,
+      process.env.VERCEL_URL,
+      process.env.V0_RUNTIME_URL,
+      process.env.V0_DEV_APP_URL,
+      process.env.V0_BUILD_URL,
+      process.env.V0_SANDBOX_URL,
+      ...(process.env.NODE_ENV === "development" ? ["localhost:3000"] : []),
+    ]
+      .map(getAuthHost)
+      .filter((host): host is string => Boolean(host)),
+  ),
+);
+
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
-  baseURL:
-    process.env.BETTER_AUTH_URL ??
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : process.env.VERCEL_URL
-        ? `https://${process.env.VERCEL_URL}`
-        : process.env.V0_RUNTIME_URL),
+  baseURL: {
+    allowedHosts: authAllowedHosts,
+    protocol: process.env.NODE_ENV === "production" ? "https" : "auto",
+    fallback: authBaseURL,
+  },
   trustedOrigins: [
     ...(process.env.NODE_ENV === "development"
       ? [
