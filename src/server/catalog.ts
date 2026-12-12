@@ -43,6 +43,11 @@ export const productInputSchema = z.object({
   weekendPrice: z.coerce.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
 });
 
+export const productDetailsInputSchema = productInputSchema.omit({
+  weekdayPrice: true,
+  weekendPrice: true,
+});
+
 export const productPriceInputSchema = z.object({
   weekdayPrice: z.coerce.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
   weekendPrice: z.coerce.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
@@ -57,6 +62,7 @@ export const employeeFilterSchema = z.object({
 
 export type PropertyInput = z.infer<typeof propertyInputSchema>;
 export type ProductInput = z.infer<typeof productInputSchema>;
+export type ProductDetailsInput = z.infer<typeof productDetailsInputSchema>;
 export type EmployeeFilters = z.infer<typeof employeeFilterSchema>;
 export type ProductPriceInput = z.infer<typeof productPriceInputSchema>;
 
@@ -273,6 +279,36 @@ export async function createProduct(propertyId: number, input: ProductInput) {
     });
     return created.id;
   });
+}
+
+export async function updateProductDetails(
+  propertyId: number,
+  productId: number,
+  input: ProductDetailsInput,
+) {
+  await requireRole("ADMIN");
+  const [updated] = await db
+    .update(products)
+    .set({
+      productCode: input.productCode,
+      productName: input.productName,
+      publicName: input.publicName,
+      description: input.description || null,
+      maxGuests: input.maxGuests ?? null,
+      bedrooms: input.bedrooms ?? null,
+      beds: input.beds ?? null,
+      updatedAt: new Date(),
+    })
+    .where(
+      and(
+        eq(products.id, productId),
+        eq(products.propertyId, propertyId),
+        isNull(products.deletedAt),
+      ),
+    )
+    .returning({ id: products.id });
+
+  if (!updated) throw new Error("PRODUCT_NOT_FOUND");
 }
 
 export async function updateProductPrices(

@@ -6,6 +6,7 @@ vi.mock("@/server/auth/guard", () => ({ requireRole: vi.fn() }));
 
 import {
   employeeFilterSchema,
+  productDetailsInputSchema,
   productInputSchema,
   productPriceInputSchema,
   propertyInputSchema,
@@ -39,6 +40,23 @@ describe("catalog input validation", () => {
     expect(valid.success).toBe(true);
     if (valid.success) expect(valid.data.maxGuests).toBeUndefined();
     expect(productInputSchema.safeParse({ productCode: "", productName: "x", publicName: "x", weekdayPrice: "-1", weekendPrice: "1" }).success).toBe(false);
+  });
+
+  it("validates editable product details without requiring prices", () => {
+    expect(productDetailsInputSchema.safeParse({
+      productCode: "ROOM-02",
+      productName: "Phòng hướng vườn",
+      publicName: "Phòng vườn",
+      description: "Mô tả phòng",
+      maxGuests: "4",
+      bedrooms: "2",
+      beds: "2",
+    }).success).toBe(true);
+    expect(productDetailsInputSchema.safeParse({
+      productCode: "ROOM-02",
+      productName: "x",
+      publicName: "Phòng vườn",
+    }).success).toBe(false);
   });
 
   it("accepts non-negative whole-number prices only", () => {
