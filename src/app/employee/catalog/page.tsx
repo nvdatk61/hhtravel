@@ -45,24 +45,57 @@ export default async function EmployeeCatalogPage({ searchParams }: { searchPara
       <section aria-live="polite" className="grid gap-3">
         <h2 className="text-lg font-semibold">{results.length} sản phẩm phù hợp</h2>
         {results.length === 0 ? <p className="rounded-lg border border-border p-5 text-sm text-muted-foreground">Không tìm thấy sản phẩm đang hoạt động phù hợp với bộ lọc.</p> : (
-          <div className="overflow-x-auto rounded-lg border border-border">
-            <table className="w-full min-w-[850px] text-left text-sm">
-              <thead className="bg-muted/50 text-muted-foreground"><tr><th className="p-3 font-medium">Cơ sở</th><th className="p-3 font-medium">Sản phẩm</th><th className="p-3 font-medium">Địa điểm</th><th className="p-3 font-medium">Địa chỉ nội bộ</th><th className="p-3 font-medium">Sức chứa</th><th className="p-3 font-medium">Ngày thường</th><th className="p-3 font-medium">Cuối tuần</th></tr></thead>
-              <tbody>
-                {results.map((row) => (
-                  <tr className="border-t border-border" key={row.productId}>
-                    <td className="p-3"><span className="font-medium">{row.propertyName}</span><br /><span className="text-muted-foreground">{row.publicPropertyName}</span></td>
-                    <td className="p-3"><span className="font-medium">{row.productCode} · {row.productName}</span><br />{row.publicProductName}</td>
-                    <td className="p-3">{row.province}{row.ward ? ` · ${row.ward}` : ""}</td>
-                    <td className="p-3">{row.exactAddress ?? "Chưa cập nhật"}</td>
-                    <td className="p-3">{row.maxGuests ?? "—"} khách · {row.bedrooms ?? "—"} phòng · {row.beds ?? "—"} giường</td>
-                    <td className="p-3">{formatVnd(row.weekdayPrice)}</td>
-                    <td className="p-3">{formatVnd(row.weekendPrice)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <>
+            <ul className="grid gap-3 md:hidden" aria-label="Kết quả tra cứu">
+              {results.map((row) => (
+                <li key={row.productId}>
+                  <article className="grid gap-4 rounded-xl border border-border bg-card p-4">
+                    <header className="grid gap-1">
+                      <p className="text-xs font-medium text-muted-foreground">{row.propertyName} · {row.province}{row.ward ? ` · ${row.ward}` : ""}</p>
+                      <h3 className="text-base font-semibold leading-snug">{row.productName}</h3>
+                      <p className="text-sm text-muted-foreground">{row.productCode} · {row.publicProductName}</p>
+                    </header>
+                    <dl className="grid grid-cols-2 gap-x-3 gap-y-3 border-t border-border/60 pt-3 text-sm">
+                      <div className="min-w-0">
+                        <dt className="text-xs text-muted-foreground">Địa chỉ nội bộ</dt>
+                        <dd className="mt-1 break-words">{row.exactAddress ?? "Chưa cập nhật"}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs text-muted-foreground">Sức chứa</dt>
+                        <dd className="mt-1">{row.maxGuests ?? "—"} khách · {row.bedrooms ?? "—"} phòng · {row.beds ?? "—"} giường</dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs text-muted-foreground">Ngày thường</dt>
+                        <dd className="mt-1 font-semibold">{formatVnd(row.weekdayPrice)}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs text-muted-foreground">Cuối tuần</dt>
+                        <dd className="mt-1 font-semibold">{formatVnd(row.weekendPrice)}</dd>
+                      </div>
+                    </dl>
+                  </article>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto rounded-lg border border-border md:block">
+              <table className="w-full min-w-[850px] text-left text-sm">
+                <thead className="bg-muted/50 text-muted-foreground"><tr><th className="p-3 font-medium">Cơ sở</th><th className="p-3 font-medium">Sản phẩm</th><th className="p-3 font-medium">Địa điểm</th><th className="p-3 font-medium">Địa chỉ nội bộ</th><th className="p-3 font-medium">Sức chứa</th><th className="p-3 font-medium">Ngày thường</th><th className="p-3 font-medium">Cuối tuần</th></tr></thead>
+                <tbody>
+                  {results.map((row) => (
+                    <tr className="border-t border-border" key={row.productId}>
+                      <td className="p-3"><span className="font-medium">{row.propertyName}</span><br /><span className="text-muted-foreground">{row.publicPropertyName}</span></td>
+                      <td className="p-3"><span className="font-medium">{row.productCode} · {row.productName}</span><br />{row.publicProductName}</td>
+                      <td className="p-3">{row.province}{row.ward ? ` · ${row.ward}` : ""}</td>
+                      <td className="p-3">{row.exactAddress ?? "Chưa cập nhật"}</td>
+                      <td className="p-3">{row.maxGuests ?? "—"} khách · {row.bedrooms ?? "—"} phòng · {row.beds ?? "—"} giường</td>
+                      <td className="p-3">{formatVnd(row.weekdayPrice)}</td>
+                      <td className="p-3">{formatVnd(row.weekendPrice)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
     </main>
