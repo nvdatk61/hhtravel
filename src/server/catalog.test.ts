@@ -74,5 +74,6 @@ describe("catalog input validation", () => {
       expect(result.data.maxPrice).toBe(2000000);
     }
     expect(employeeFilterSchema.safeParse({ q: "x".repeat(101) }).success).toBe(false);
+    expect(employeeFilterSchema.safeParse({ minPrice: "2000000", maxPrice: "1000000" }).success).toBe(false);
   });
 });

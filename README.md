@@ -8,17 +8,17 @@ HH Travel is a Vietnamese accommodation catalog and management system (TBMS). It
 
 - **Administrator (ADMIN):** manages accommodation properties and lodging products, sets weekday and weekend prices, uploads and organizes product photos/videos, and creates or manages employee accounts.
 - **Employee (EMPLOYEE):** searches the internal catalog and uses accommodation/product information for customer support and sales. Internal names and exact property addresses are intended for staff, not public visitors.
-- **Customer / public visitor:** browses active public properties and their available products, descriptions, prices, and published media without access to internal-only details.
+- **Customer / public visitor:** browses active public properties and their available products, descriptions, and published media without an account. Customers do not see prices, surcharges, promotions, internal names, or exact addresses.
 
-The system is designed for one administrator account. Employee accounts are created by the administrator. Authentication and role checks are enforced on the server for protected pages and mutations.
+The system is designed for one administrator account. Employee accounts are created by the administrator. Authentication and role checks are enforced on the server for protected pages and mutations. Employee catalog access is read-only; public queries return only approved public fields.
 
 ### Main workflows
 
 1. An administrator creates a property with its accommodation type, internal and public names, province/ward, optional internal address, and customer-facing description.
 2. The administrator adds products under a property, including public/internal names, product code, guest capacity, bedrooms, beds, description, and weekday/weekend prices.
 3. The administrator uploads images or videos for a product, chooses the cover media, and can edit, hide/reactivate, or archive catalog records.
-4. Employees search accommodation and product listings through the staff catalog.
-5. Visitors browse the public accommodation catalog, view a property, and inspect product details and media.
+4. Employees search active accommodation and product listings by name/code, location, and weekday-price range; they can review internal addresses, photos/videos, weekday/weekend/holiday prices, surcharges, and promotions without changing catalog data.
+5. Visitors filter the public accommodation catalog by location, view a property, and inspect active product details, descriptions, and media. Public catalog pages do not include prices, surcharges, promotions, internal property names, exact addresses, or original media filenames.
 
 ### Application areas
 
@@ -27,14 +27,15 @@ The system is designed for one administrator account. Employee accounts are crea
 | `/` | Public | HH Travel brand introduction and entry point to the catalog |
 | `/stays` | Public | Browse active accommodation properties |
 | `/stays/[publicId]` | Public | Property details and public lodging-product list |
-| `/stays/[publicId]/rooms/[productId]` | Public | Product information, pricing, and media gallery |
+| `/stays/[publicId]/rooms/[productId]` | Public | Public product description, capacity, and media gallery (no pricing) |
+| `/api/public/media/[mediaId]` | Public | Streams media only while its property and product remain active; hides original Blob URLs and file names |
 | `/login` | Admin and employees | Username/password sign-in |
 | `/admin` | Admin | Management overview |
 | `/admin/properties` | Admin | Create, list, activate/deactivate, and archive properties |
 | `/admin/properties/[id]` | Admin | Manage property details, products, prices, status, and product media |
 | `/admin/employees` | Admin | Create and manage employee accounts |
 | `/employee` | Employees | Staff landing page |
-| `/employee/catalog` | Employees | Search internal accommodation and product information |
+| `/employee/catalog` | Employees | Read-only search for active properties/products, internal addresses, media, prices, holiday rates, surcharges, and promotions |
 
 ## Technology stack
 
@@ -43,7 +44,7 @@ The system is designed for one administrator account. Employee accounts are crea
 - **Database:** PostgreSQL, provisioned with Neon for production. `pg` provides connections and Drizzle ORM / Drizzle Kit provide typed queries and schema migrations.
 - **Authentication:** Better Auth with username/password sign-in, database-backed sessions, and ADMIN/EMPLOYEE roles. Password hashing uses Argon2.
 - **Input validation:** Zod schemas validate server action input before database mutations.
-- **Media storage:** Vercel Blob stores product images and videos; the database stores media metadata and associations.
+- **Media storage:** Vercel Blob stores product images and videos; the database stores media metadata and associations. Public pages stream approved media through `/api/public/media/[mediaId]`, which checks the owning property/product is still active and avoids exposing original Blob paths or filenames.
 - **Testing and quality:** Vitest, ESLint, and TypeScript checks.
 - **Hosting:** Vercel for the Next.js application.
 

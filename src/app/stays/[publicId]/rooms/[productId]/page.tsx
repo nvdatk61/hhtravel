@@ -15,27 +15,33 @@ export default async function PublicProductPage({
   if (!product) notFound();
 
   return (
-    <main className="mx-auto grid max-w-3xl gap-6 px-5 py-10 sm:px-8">
-      <header className="grid gap-3">
-        <Link href={`/stays/${publicId}`} className="text-sm underline">← {product.propertyName}</Link>
-        <p className="text-sm text-muted-foreground">{product.province}{product.ward ? ` · ${product.ward}` : ""}</p>
-        <h1 className="text-3xl font-semibold text-balance">{product.productName}</h1>
-        {product.description ? <p className="leading-relaxed text-muted-foreground">{product.description}</p> : null}
+    <main className="mx-auto grid min-h-screen max-w-5xl content-start gap-8 px-5 py-8 sm:px-8 sm:py-12">
+      <header className="grid gap-4 border-b border-border/50 pb-7">
+        <div className="flex items-center justify-between gap-4">
+          <Link href="/" className="wordmark text-foreground" aria-label="HH Travel, về trang chủ">
+            <span className="wordmark-mark">HH</span><span className="wordmark-name">TRAVEL</span>
+          </Link>
+          <Link href={`/stays/${publicId}`} className="text-right text-sm font-medium text-muted-foreground underline-offset-4 hover:underline">← {product.propertyName}</Link>
+        </div>
+        <div className="grid gap-3 pt-2">
+          <p className="eyebrow"><span /> {product.province}{product.ward ? ` · ${product.ward}` : ""}</p>
+          <h1 className="max-w-4xl font-serif text-4xl leading-none tracking-tight text-balance sm:text-6xl">{product.productName}</h1>
+          {product.description ? <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">{product.description}</p> : null}
+        </div>
       </header>
-      <ProductMediaGallery items={product.media} />
-      <section className="grid gap-4 rounded-xl border border-border bg-card p-5" aria-labelledby="details-title">
-        <h2 id="details-title" className="text-lg font-semibold">Thông tin lưu trú</h2>
-        <p>{product.maxGuests ?? "—"} khách tối đa · {product.bedrooms ?? "—"} phòng ngủ · {product.beds ?? "—"} giường</p>
-        <dl className="grid gap-3 border-t border-border pt-4 sm:grid-cols-2">
-          <div><dt className="text-sm text-muted-foreground">Giá ngày thường</dt><dd className="font-semibold">{formatVnd(product.weekdayPrice)}</dd></div>
-          <div><dt className="text-sm text-muted-foreground">Giá cuối tuần</dt><dd className="font-semibold">{formatVnd(product.weekendPrice)}</dd></div>
+      <ProductMediaGallery items={product.media} title={product.productName} />
+      <section className="grid gap-4 rounded-xl border border-border/70 bg-card p-4 sm:p-6" aria-labelledby="details-title">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">{product.propertyName}</p>
+          <h2 id="details-title" className="mt-1 font-serif text-2xl sm:text-3xl">Thông tin lưu trú</h2>
+        </div>
+        <dl className="grid grid-cols-1 gap-3 border-t border-border/50 pt-4 sm:grid-cols-3">
+          <div className="rounded-lg bg-background p-3"><dt className="text-xs text-muted-foreground">Sức chứa</dt><dd className="mt-1 font-medium">{product.maxGuests ?? "—"} khách</dd></div>
+          <div className="rounded-lg bg-background p-3"><dt className="text-xs text-muted-foreground">Phòng ngủ</dt><dd className="mt-1 font-medium">{product.bedrooms ?? "—"} phòng</dd></div>
+          <div className="rounded-lg bg-background p-3"><dt className="text-xs text-muted-foreground">Giường</dt><dd className="mt-1 font-medium">{product.beds ?? "—"} giường</dd></div>
         </dl>
       </section>
-      <p className="text-sm leading-relaxed text-muted-foreground">Giá hiển thị là giá tham khảo theo đêm. Vui lòng liên hệ HH Travel để xác nhận ngày nghỉ lễ, phụ thu và tình trạng phòng.</p>
+      <p className="text-sm leading-relaxed text-muted-foreground">Để được tư vấn về lựa chọn lưu trú này, vui lòng liên hệ HH Travel.</p>
     </main>
   );
-}
-
-function formatVnd(value: number | null) {
-  return value === null ? "Liên hệ để biết giá" : `${new Intl.NumberFormat("vi-VN").format(value)} ₫`;
 }

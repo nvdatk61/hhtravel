@@ -69,13 +69,7 @@ export function ProductMediaManager({
           );
         }
 
-        const safeName = file.name
-          .normalize("NFKD")
-          .replace(/\p{M}/gu, "")
-          .replace(/[^a-zA-Z0-9._-]/g, "_")
-          .replace(/\.[^.]*$/, "")
-          .slice(-80);
-        const pathname = `products/${productId}/${crypto.randomUUID()}-${safeName || "media"}.${extensionByType[file.type]}`;
+        const pathname = `products/${productId}/${crypto.randomUUID()}.${extensionByType[file.type]}`;
         const blob = await upload(pathname, file, {
           access: "public",
           contentType: file.type,

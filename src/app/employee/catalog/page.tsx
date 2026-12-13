@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { employeeFilterSchema, listEmployeeCatalog } from "@/server/catalog";
+import { EmployeeCatalogResults } from "./catalog-results";
 
 export const metadata = { title: "Tra cứu cơ sở lưu trú | HH Travel" };
 
@@ -13,90 +15,48 @@ export default async function EmployeeCatalogPage({ searchParams }: { searchPara
     maxPrice: first(params.maxPrice),
   });
   const activeFilters = filters.success ? filters.data : {};
-  const results = await listEmployeeCatalog(activeFilters);
+  const results = filters.success ? await listEmployeeCatalog(activeFilters) : [];
 
   return (
-    <main className="grid gap-6">
-      <header>
-        <p className="text-sm text-muted-foreground">Không gian làm việc</p>
-        <h1 className="text-2xl font-semibold">Tra cứu cơ sở & sản phẩm</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">Tìm theo tên, mã sản phẩm, địa điểm hoặc khoảng giá ngày thường. Nhân viên có thể xem thông tin địa chỉ nội bộ để hỗ trợ tư vấn.</p>
+    <main className="grid gap-7 pb-10">
+      <header className="grid gap-3 border-b border-border/50 pb-6">
+        <p className="eyebrow"><span /> Không gian làm việc</p>
+        <h1 className="max-w-3xl font-serif text-3xl leading-tight tracking-tight text-balance sm:text-5xl">Tra cứu cơ sở <em className="text-primary">& sản phẩm.</em></h1>
+        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">Thông tin nội bộ để tư vấn chính xác: địa chỉ, media, giá theo đêm, phụ thu và ưu đãi. Chỉ tài khoản nhân viên đang hoạt động mới được truy cập.</p>
       </header>
 
-      <form className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4" method="get">
-        <label className="grid gap-1 text-sm">Từ khóa
-          <input className="rounded-md border border-input bg-background px-3 py-2" name="q" defaultValue={activeFilters.q ?? ""} placeholder="Tên hoặc mã sản phẩm" />
-        </label>
-        <label className="grid gap-1 text-sm">Tỉnh / thành phố
-          <input className="rounded-md border border-input bg-background px-3 py-2" name="province" defaultValue={activeFilters.province ?? ""} />
-        </label>
-        <label className="grid gap-1 text-sm">Giá ngày thường từ (VND)
-          <input className="rounded-md border border-input bg-background px-3 py-2" name="minPrice" type="number" min="0" step="1" defaultValue={activeFilters.minPrice ?? ""} />
-        </label>
-        <label className="grid gap-1 text-sm">Đến (VND)
-          <input className="rounded-md border border-input bg-background px-3 py-2" name="maxPrice" type="number" min="0" step="1" defaultValue={activeFilters.maxPrice ?? ""} />
-        </label>
-        <div className="flex items-end gap-3 lg:col-span-4">
-          <button className="rounded-md bg-primary px-4 py-2 text-primary-foreground" type="submit">Tìm kiếm</button>
-          <a className="rounded-md border border-border px-4 py-2" href="/employee/catalog">Xóa bộ lọc</a>
+      <section className="grid gap-4" aria-labelledby="filters-heading">
+        <div>
+          <h2 id="filters-heading" className="font-serif text-2xl">Tìm lựa chọn phù hợp</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Khoảng giá được áp dụng trên giá ngày thường.</p>
         </div>
-      </form>
+        <form className="grid gap-3 rounded-xl border border-border/70 bg-card p-4 sm:grid-cols-2 xl:grid-cols-4 sm:p-5" method="get">
+          <label className="grid content-start gap-2 text-sm font-medium" htmlFor="q">Từ khóa
+            <input id="q" className="min-h-12 rounded-md border border-input bg-background px-3 font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring" name="q" defaultValue={activeFilters.q ?? ""} maxLength={100} placeholder="Tên cơ sở, sản phẩm hoặc mã" />
+          </label>
+          <label className="grid content-start gap-2 text-sm font-medium" htmlFor="province">Tỉnh / thành phố
+            <input id="province" className="min-h-12 rounded-md border border-input bg-background px-3 font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring" name="province" defaultValue={activeFilters.province ?? ""} maxLength={100} placeholder="Ví dụ: Đà Nẵng" />
+          </label>
+          <label className="grid content-start gap-2 text-sm font-medium" htmlFor="minPrice">Giá ngày thường từ (VND)
+            <input id="minPrice" className="min-h-12 rounded-md border border-input bg-background px-3 font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring" name="minPrice" type="number" min="0" step="1" defaultValue={activeFilters.minPrice ?? ""} />
+          </label>
+          <label className="grid content-start gap-2 text-sm font-medium" htmlFor="maxPrice">Đến (VND)
+            <input id="maxPrice" className="min-h-12 rounded-md border border-input bg-background px-3 font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring" name="maxPrice" type="number" min="0" step="1" defaultValue={activeFilters.maxPrice ?? ""} />
+          </label>
+          <div className="flex flex-col gap-3 pt-1 sm:col-span-2 sm:flex-row xl:col-span-4">
+            <button className="min-h-12 rounded-md bg-primary px-5 font-medium text-primary-foreground transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" type="submit">Tìm trong danh mục</button>
+            <Link className="inline-flex min-h-12 items-center justify-center rounded-md border border-border px-5 text-sm font-medium hover:bg-muted/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" href="/employee/catalog">Xóa bộ lọc</Link>
+          </div>
+        </form>
+        {!filters.success ? <p className="text-sm text-destructive" role="alert">{filters.error.issues[0]?.message ?? "Bộ lọc không hợp lệ. Hãy kiểm tra lại."}</p> : null}
+      </section>
 
-      <section aria-live="polite" className="grid gap-3">
-        <h2 className="text-lg font-semibold">{results.length} sản phẩm phù hợp</h2>
-        {results.length === 0 ? <p className="rounded-lg border border-border p-5 text-sm text-muted-foreground">Không tìm thấy sản phẩm đang hoạt động phù hợp với bộ lọc.</p> : (
-          <>
-            <ul className="grid gap-3 md:hidden" aria-label="Kết quả tra cứu">
-              {results.map((row) => (
-                <li key={row.productId}>
-                  <article className="grid gap-4 rounded-xl border border-border bg-card p-4">
-                    <header className="grid gap-1">
-                      <p className="text-xs font-medium text-muted-foreground">{row.propertyName} · {row.province}{row.ward ? ` · ${row.ward}` : ""}</p>
-                      <h3 className="text-base font-semibold leading-snug">{row.productName}</h3>
-                      <p className="text-sm text-muted-foreground">{row.productCode} · {row.publicProductName}</p>
-                    </header>
-                    <dl className="grid grid-cols-2 gap-x-3 gap-y-3 border-t border-border/60 pt-3 text-sm">
-                      <div className="min-w-0">
-                        <dt className="text-xs text-muted-foreground">Địa chỉ nội bộ</dt>
-                        <dd className="mt-1 break-words">{row.exactAddress ?? "Chưa cập nhật"}</dd>
-                      </div>
-                      <div>
-                        <dt className="text-xs text-muted-foreground">Sức chứa</dt>
-                        <dd className="mt-1">{row.maxGuests ?? "—"} khách · {row.bedrooms ?? "—"} phòng · {row.beds ?? "—"} giường</dd>
-                      </div>
-                      <div>
-                        <dt className="text-xs text-muted-foreground">Ngày thường</dt>
-                        <dd className="mt-1 font-semibold">{formatVnd(row.weekdayPrice)}</dd>
-                      </div>
-                      <div>
-                        <dt className="text-xs text-muted-foreground">Cuối tuần</dt>
-                        <dd className="mt-1 font-semibold">{formatVnd(row.weekendPrice)}</dd>
-                      </div>
-                    </dl>
-                  </article>
-                </li>
-              ))}
-            </ul>
-            <div className="hidden overflow-x-auto rounded-lg border border-border md:block">
-              <table className="w-full min-w-[850px] text-left text-sm">
-                <thead className="bg-muted/50 text-muted-foreground"><tr><th className="p-3 font-medium">Cơ sở</th><th className="p-3 font-medium">Sản phẩm</th><th className="p-3 font-medium">Địa điểm</th><th className="p-3 font-medium">Địa chỉ nội bộ</th><th className="p-3 font-medium">Sức chứa</th><th className="p-3 font-medium">Ngày thường</th><th className="p-3 font-medium">Cuối tuần</th></tr></thead>
-                <tbody>
-                  {results.map((row) => (
-                    <tr className="border-t border-border" key={row.productId}>
-                      <td className="p-3"><span className="font-medium">{row.propertyName}</span><br /><span className="text-muted-foreground">{row.publicPropertyName}</span></td>
-                      <td className="p-3"><span className="font-medium">{row.productCode} · {row.productName}</span><br />{row.publicProductName}</td>
-                      <td className="p-3">{row.province}{row.ward ? ` · ${row.ward}` : ""}</td>
-                      <td className="p-3">{row.exactAddress ?? "Chưa cập nhật"}</td>
-                      <td className="p-3">{row.maxGuests ?? "—"} khách · {row.bedrooms ?? "—"} phòng · {row.beds ?? "—"} giường</td>
-                      <td className="p-3">{formatVnd(row.weekdayPrice)}</td>
-                      <td className="p-3">{formatVnd(row.weekendPrice)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </>
-        )}
+      <section className="grid gap-4" aria-labelledby="results-heading">
+        <div className="flex flex-wrap items-end justify-between gap-2 border-b border-border/50 pb-3">
+          <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Danh mục nội bộ</p><h2 id="results-heading" className="mt-1 font-serif text-2xl sm:text-3xl">Kết quả tra cứu</h2></div>
+          <p className="text-sm text-muted-foreground" aria-live="polite">{results.length} sản phẩm</p>
+        </div>
+        <EmployeeCatalogResults results={results} />
       </section>
     </main>
   );
@@ -104,8 +64,4 @@ export default async function EmployeeCatalogPage({ searchParams }: { searchPara
 
 function first(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
-}
-
-function formatVnd(value: number | null) {
-  return value === null ? "Chưa có giá" : `${new Intl.NumberFormat("vi-VN").format(value)} ₫`;
 }
