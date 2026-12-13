@@ -1,45 +1,139 @@
-# hhtravel
+# HH Travel
 
-Accommodation catalog (TBMS): Admin CMS, Employee lookup, public Customer site.
-Stack: Next.js (App Router) + TypeScript, Tailwind CSS, PostgreSQL + Drizzle ORM.
+HH Travel is a Vietnamese accommodation catalog and management system (TBMS). It gives internal staff one place to maintain accommodation properties, lodging products, pricing, and media, while employees can search the catalog and customers can browse public listings.
 
-## Development
+## Business overview
+
+### Users and responsibilities
+
+- **Administrator (ADMIN):** manages accommodation properties and lodging products, sets weekday and weekend prices, uploads and organizes product photos/videos, and creates or manages employee accounts.
+- **Employee (EMPLOYEE):** searches the internal catalog and uses accommodation/product information for customer support and sales. Internal names and exact property addresses are intended for staff, not public visitors.
+- **Customer / public visitor:** browses active public properties and their available products, descriptions, prices, and published media without access to internal-only details.
+
+The system is designed for one administrator account. Employee accounts are created by the administrator. Authentication and role checks are enforced on the server for protected pages and mutations.
+
+### Main workflows
+
+1. An administrator creates a property with its accommodation type, internal and public names, province/ward, optional internal address, and customer-facing description.
+2. The administrator adds products under a property, including public/internal names, product code, guest capacity, bedrooms, beds, description, and weekday/weekend prices.
+3. The administrator uploads images or videos for a product, chooses the cover media, and can edit, hide/reactivate, or archive catalog records.
+4. Employees search accommodation and product listings through the staff catalog.
+5. Visitors browse the public accommodation catalog, view a property, and inspect product details and media.
+
+### Application areas
+
+| Route | Audience | Purpose |
+|---|---|---|
+| `/` | Public | HH Travel brand introduction and entry point to the catalog |
+| `/stays` | Public | Browse active accommodation properties |
+| `/stays/[publicId]` | Public | Property details and public lodging-product list |
+| `/stays/[publicId]/rooms/[productId]` | Public | Product information, pricing, and media gallery |
+| `/login` | Admin and employees | Username/password sign-in |
+| `/admin` | Admin | Management overview |
+| `/admin/properties` | Admin | Create, list, activate/deactivate, and archive properties |
+| `/admin/properties/[id]` | Admin | Manage property details, products, prices, status, and product media |
+| `/admin/employees` | Admin | Create and manage employee accounts |
+| `/employee` | Employees | Staff landing page |
+| `/employee/catalog` | Employees | Search internal accommodation and product information |
+
+## Technology stack
+
+- **Web framework:** Next.js 16 App Router, React 19, and TypeScript 6.
+- **Styling:** Tailwind CSS 4 with the project design tokens and responsive UI.
+- **Database:** PostgreSQL, provisioned with Neon for production. `pg` provides connections and Drizzle ORM / Drizzle Kit provide typed queries and schema migrations.
+- **Authentication:** Better Auth with username/password sign-in, database-backed sessions, and ADMIN/EMPLOYEE roles. Password hashing uses Argon2.
+- **Input validation:** Zod schemas validate server action input before database mutations.
+- **Media storage:** Vercel Blob stores product images and videos; the database stores media metadata and associations.
+- **Testing and quality:** Vitest, ESLint, and TypeScript checks.
+- **Hosting:** Vercel for the Next.js application.
+
+### Core data concepts
+
+- `user`, `session`, `account`, and `verification` support authentication; users have a role and active status.
+- `accommodation_types` classifies properties.
+- `properties` contain internal and public names, location, descriptions, and active/archive state.
+- `products` belong to properties and contain lodging details such as product code, capacity, bedrooms, and beds.
+- `product_prices` stores weekday/weekend VND prices; holiday periods and holiday prices are modeled separately.
+- `media` associates an image or video with exactly one property or product, stores file metadata, and identifies cover media.
+- `product_surcharges`, `product_promotions`, and `system_settings` support catalog adjustments and system configuration.
+
+## Local development
+
+### Requirements
+
+- Node.js compatible with the project and npm.
+- Docker, if using the provided local PostgreSQL container.
+- PostgreSQL connection string. The checked-in `docker-compose.yml` is for local development only; production uses managed Neon PostgreSQL.
+
+### Start the application
 
 ```bash
 npm install
-cp .env.example .env        # then adjust if needed
-docker compose up -d db     # local Postgres (dev only)
-npm run db:migrate          # apply migrations in ./drizzle
+docker compose up -d db
+export DATABASE_URL='postgresql://hhtravel:hhtravel@localhost:5432/hhtravel'
+npm run db:migrate
 npm run dev
 ```
 
-## Environment variables
+Open `http://localhost:3000`. If a local environment file is preferred, configure the variables below in `.env.development.local` (do not commit secrets).
 
-| Name | Purpose |
-|---|---|
-| `DATABASE_URL` | Postgres connection string |
-| `BETTER_AUTH_SECRET` | Long random secret for sessions (required in production) |
-| `BETTER_AUTH_URL` | Public base URL, e.g. `http://localhost:3000` |
+### Create the initial administrator
 
-## First Admin account
-
-Exactly one ADMIN is allowed. Create it once after migrating:
+After migrations have run, create the one allowed administrator account:
 
 ```bash
-ADMIN_USERNAME=admin ADMIN_PASSWORD='<min 10 chars>' npm run db:seed-admin
+ADMIN_USERNAME=admin ADMIN_PASSWORD='<at least 10 characters>' npm run db:seed-admin
 ```
 
-The Admin then creates Employee accounts at `/admin/employees`.
+The seed script does nothing if an administrator already exists. Sign in at `/login`; the administrator can then create employee accounts from `/admin/employees`.
 
-## Scripts
+### Environment variables
 
-| Script | Purpose |
+| Variable | Required for | Purpose |
+|---|---|---|
+| `DATABASE_URL` | All database-backed routes and migrations | PostgreSQL connection string |
+| `BETTER_AUTH_SECRET` | Authentication, especially production | Secret used to sign/authenticate sessions; keep private |
+| `BETTER_AUTH_URL` | Authentication in local or deployed environments | Canonical application URL used by Better Auth; the app derives a local default in development |
+| `BETTER_AUTH_TRUSTED_ORIGINS` | Optional auth configuration | Additional trusted origins when explicitly needed |
+| `BLOB_READ_WRITE_TOKEN` | Product image/video upload and deletion | Credential supplied by the Vercel Blob integration; never expose to clients |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | Initial admin seed command only | Temporary process environment values used to create the initial admin; do not store or commit them |
+
+## Database and migrations
+
+- Drizzle schema: `src/db/schema.ts`.
+- Migration files: `drizzle/`.
+- Generate a migration after an intentional schema change: `npm run db:generate`.
+- Apply committed migrations to the configured `DATABASE_URL`: `npm run db:migrate`.
+- Review generated SQL before applying schema changes to a shared or production database.
+
+## Useful commands
+
+| Command | Purpose |
 |---|---|
-| `npm run dev` / `build` / `start` | Next.js |
-| `npm run lint` / `typecheck` | ESLint / tsc |
-| `npm run db:generate` | Generate a migration from `src/db/schema.ts` |
-| `npm run db:migrate` | Apply migrations to `DATABASE_URL` |
+| `npm run dev` | Start the Next.js development server |
+| `npm run build` | Create a production build |
+| `npm run start` | Serve a production build locally |
+| `npm run lint` | Run ESLint |
+| `npm run typecheck` | Run TypeScript without emitting files |
+| `npm test` | Run the Vitest suite |
+| `npm run db:generate` | Generate a Drizzle migration from the schema |
+| `npm run db:migrate` | Apply database migrations |
+| `npm run db:studio` | Open Drizzle Studio |
+| `npm run db:seed-admin` | Create the initial administrator if none exists |
 
-## Deployment target
+## Deployment
 
-Vercel (region `sin1`) + Neon Postgres (Singapore) + Cloudflare R2 for media.
+The web application deploys on Vercel. Production data is stored in Neon PostgreSQL, and product media is stored in Vercel Blob. Configure the production environment variables in the Vercel project, apply pending migrations deliberately before exposing code that depends on them, and verify the production deployment after it becomes Ready. Never include credentials in source, migration files, README examples, or client-side code.
+
+## Project structure
+
+```text
+src/
+  app/       Next.js routes for public, admin, employee, and login experiences
+  db/        Drizzle schema and PostgreSQL connection
+  server/    Authentication guards and catalog/employee business logic
+  components/ Shared UI components
+  lib/       Shared utilities
+scripts/     Operational scripts, including initial admin creation
+drizzle/     Versioned PostgreSQL migrations
+```
