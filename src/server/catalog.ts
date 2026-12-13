@@ -1,10 +1,11 @@
 import "server-only";
 
-import { and, asc, count, desc, eq, gte, ilike, isNull, lte, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, ilike, inArray, isNull, lte, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import {
   accommodationTypes,
+  media,
   productPrices,
   products,
   properties,
@@ -177,7 +178,7 @@ export async function getAdminProperty(id: number) {
 
 export async function listAdminProducts(propertyId: number) {
   await requireRole("ADMIN");
-  return db
+  const productRows = await db
     .select({
       id: products.id,
       productCode: products.productCode,
@@ -195,6 +196,36 @@ export async function listAdminProducts(propertyId: number) {
     .leftJoin(productPrices, eq(productPrices.productId, products.id))
     .where(and(eq(products.propertyId, propertyId), isNull(products.deletedAt)))
     .orderBy(asc(products.productCode));
+
+  const productMedia = await db
+    .select({
+      id: media.id,
+      productId: media.productId,
+      fileUrl: media.fileUrl,
+      mediaType: media.mediaType,
+      fileName: media.fileName,
+      isCover: media.isCover,
+      displayOrder: media.displayOrder,
+    })
+    .from(media)
+    .where(
+      and(
+        inArray(media.productId, productRows.map((product) => product.id)),
+        eq(media.status, "READY"),
+      ),
+    )
+    .orderBy(asc(media.displayOrder), asc(media.createdAt));
+  const mediaByProductId = new Map<number, typeof productMedia>();
+  for (const item of productMedia) {
+    if (item.productId === null) continue;
+    const items = mediaByProductId.get(item.productId) ?? [];
+    items.push(item);
+    mediaByProductId.set(item.productId, items);
+  }
+  return productRows.map((product) => ({
+    ...product,
+    media: mediaByProductId.get(product.id) ?? [],
+  }));
 }
 
 export async function createProperty(input: PropertyInput) {
@@ -499,6 +530,7 @@ export async function getPublicProduct(publicId: string, productId: number) {
   if (!z.string().uuid().safeParse(publicId).success) return null;
   const [result] = await db
     .select({
+      id: products.id,
       propertyName: properties.publicName,
       province: properties.province,
       ward: properties.ward,
@@ -525,5 +557,19 @@ export async function getPublicProduct(publicId: string, productId: number) {
       ),
     )
     .limit(1);
-  return result ?? null;
+  if (!result) return null;
+
+  const productMedia = await db
+    .select({
+      id: media.id,
+      fileUrl: media.fileUrl,
+      mediaType: media.mediaType,
+      fileName: media.fileName,
+      isCover: media.isCover,
+      displayOrder: media.displayOrder,
+    })
+    .from(media)
+    .where(and(eq(media.productId, result.id), eq(media.status, "READY")))
+    .orderBy(desc(media.isCover), asc(media.displayOrder), asc(media.createdAt));
+  return { ...result, media: productMedia };
 }
