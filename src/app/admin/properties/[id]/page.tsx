@@ -7,6 +7,7 @@ import { ProductForm } from "./product-form";
 import { ProductEditForm } from "./product-edit-form";
 import { PriceForm } from "./price-form";
 import { PropertyEditForm } from "./property-edit-form";
+import { ProductMediaManager } from "./product-media-manager";
 
 export default async function AdminPropertyDetailPage({
   params,
@@ -131,6 +132,8 @@ export default async function AdminPropertyDetailPage({
                   </div>
 
                   {product.description ? <p className="text-sm leading-relaxed text-muted-foreground">{product.description}</p> : null}
+
+                  <ProductMediaManager propertyId={id} productId={product.id} items={product.media} />
 
                   <div className="grid gap-3 border-t border-border/40 pt-4 sm:grid-cols-2">
                     <div>

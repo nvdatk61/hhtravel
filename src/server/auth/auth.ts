@@ -38,16 +38,50 @@ const authAllowedHosts = Array.from(
       process.env.BETTER_AUTH_URL,
       process.env.VERCEL_PROJECT_PRODUCTION_URL,
       process.env.VERCEL_URL,
-      process.env.V0_RUNTIME_URL,
-      process.env.V0_DEV_APP_URL,
-      process.env.V0_BUILD_URL,
-      process.env.V0_SANDBOX_URL,
-      ...(process.env.NODE_ENV === "development" ? ["localhost:3000"] : []),
+      ...(process.env.NODE_ENV === "development"
+        ? [
+            "localhost:3000",
+            process.env.V0_RUNTIME_URL,
+            process.env.V0_DEV_APP_URL,
+            process.env.V0_BUILD_URL,
+            process.env.V0_SANDBOX_URL,
+          ]
+        : []),
     ]
       .map(getAuthHost)
       .filter((host): host is string => Boolean(host)),
   ),
 );
+
+export const trustedOrigins = Array.from(
+  new Set([
+    new URL(authBaseURL).origin,
+    ...(process.env.NODE_ENV === "development"
+      ? [
+          "http://localhost:3000",
+          process.env.V0_RUNTIME_URL,
+          process.env.V0_DEV_APP_URL,
+          process.env.V0_BUILD_URL,
+          process.env.V0_SANDBOX_URL,
+        ]
+      : []),
+    ...(process.env.NODE_ENV === "production"
+      ? [
+          process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
+          process.env.VERCEL_PROJECT_PRODUCTION_URL
+            ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+            : undefined,
+        ]
+      : []),
+    ...(process.env.BETTER_AUTH_TRUSTED_ORIGINS
+      ?.split(",")
+      .map((origin) => origin.trim()) ?? []),
+  ].filter((origin): origin is string => Boolean(origin))));
+
+export function isTrustedAppOrigin(request: Request) {
+  const origin = request.headers.get("origin");
+  return Boolean(origin && origin !== "null" && trustedOrigins.includes(origin));
+}
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
@@ -56,29 +90,7 @@ export const auth = betterAuth({
     protocol: process.env.NODE_ENV === "production" ? "https" : "auto",
     fallback: authBaseURL,
   },
-  trustedOrigins: [
-    ...(process.env.NODE_ENV === "development"
-      ? [
-          "http://localhost:3000",
-          ...(process.env.V0_RUNTIME_URL ? [process.env.V0_RUNTIME_URL] : []),
-          ...(process.env.V0_DEV_APP_URL ? [process.env.V0_DEV_APP_URL] : []),
-          ...(process.env.V0_BUILD_URL ? [process.env.V0_BUILD_URL] : []),
-          ...(process.env.V0_SANDBOX_URL ? [process.env.V0_SANDBOX_URL] : []),
-        ]
-      : []),
-    ...(process.env.NODE_ENV === "production"
-      ? [
-          ...(process.env.VERCEL_URL ? [`https://${process.env.VERCEL_URL}`] : []),
-          ...(process.env.VERCEL_PROJECT_PRODUCTION_URL
-            ? [`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`]
-            : []),
-        ]
-      : []),
-    ...(process.env.BETTER_AUTH_TRUSTED_ORIGINS
-      ?.split(",")
-      .map((origin) => origin.trim())
-      .filter(Boolean) ?? []),
-  ],
+  trustedOrigins,
   ...(process.env.NODE_ENV === "development"
     ? {
         advanced: {

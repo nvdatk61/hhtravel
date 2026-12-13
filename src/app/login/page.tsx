@@ -35,25 +35,32 @@ export default function LoginPage() {
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-4 p-6">
       <h1 className="text-2xl font-semibold">Đăng nhập</h1>
       <form onSubmit={onSubmit} className="flex flex-col gap-3">
-        <input
-          name="username"
-          placeholder="Tên đăng nhập"
-          autoComplete="username"
-          required
-          className="rounded border px-3 py-2"
-        />
-        <input
-          name="password"
-          type="password"
-          placeholder="Mật khẩu"
-          autoComplete="current-password"
-          required
-          className="rounded border px-3 py-2"
-        />
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        <label className="grid gap-1 text-sm font-medium" htmlFor="username">
+          Tên đăng nhập
+          <input
+            id="username"
+            name="username"
+            autoComplete="username"
+            required
+            className="min-h-11 rounded-md border border-input bg-background px-3 py-2 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          />
+        </label>
+        <label className="grid gap-1 text-sm font-medium" htmlFor="password">
+          Mật khẩu
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            className="min-h-11 rounded-md border border-input bg-background px-3 py-2 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          />
+        </label>
+        {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
         <button
+          type="submit"
           disabled={busy}
-          className="rounded bg-black px-3 py-2 text-white disabled:opacity-50"
+          className="min-h-11 rounded-md bg-primary px-3 py-2 text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
         >
           {busy ? "Đang đăng nhập..." : "Đăng nhập"}
         </button>

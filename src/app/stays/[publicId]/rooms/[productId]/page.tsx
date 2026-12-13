@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublicProduct } from "@/server/catalog";
+import { ProductMediaGallery } from "./product-media-gallery";
 
 export default async function PublicProductPage({
   params,
@@ -21,6 +22,7 @@ export default async function PublicProductPage({
         <h1 className="text-3xl font-semibold text-balance">{product.productName}</h1>
         {product.description ? <p className="leading-relaxed text-muted-foreground">{product.description}</p> : null}
       </header>
+      <ProductMediaGallery items={product.media} />
       <section className="grid gap-4 rounded-xl border border-border bg-card p-5" aria-labelledby="details-title">
         <h2 id="details-title" className="text-lg font-semibold">Thông tin lưu trú</h2>
         <p>{product.maxGuests ?? "—"} khách tối đa · {product.bedrooms ?? "—"} phòng ngủ · {product.beds ?? "—"} giường</p>
