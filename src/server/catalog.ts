@@ -1,12 +1,16 @@
 import "server-only";
 
-import { and, asc, count, desc, eq, gte, ilike, inArray, isNull, lte, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, ilike, inArray, isNotNull, isNull, lte, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import {
   accommodationTypes,
+  holidayPeriods,
   media,
+  productHolidayPrices,
   productPrices,
+  productPromotions,
+  productSurcharges,
   products,
   properties,
   user,
@@ -59,7 +63,10 @@ export const employeeFilterSchema = z.object({
   province: z.string().trim().max(100).optional(),
   minPrice: optionalInteger,
   maxPrice: optionalInteger,
-});
+}).refine(
+  ({ minPrice, maxPrice }) => minPrice === undefined || maxPrice === undefined || minPrice <= maxPrice,
+  { message: "Giá tối thiểu không được lớn hơn giá tối đa.", path: ["maxPrice"] },
+);
 
 export type PropertyInput = z.infer<typeof propertyInputSchema>;
 export type ProductInput = z.infer<typeof productInputSchema>;
@@ -423,7 +430,7 @@ export async function listEmployeeCatalog(filters: EmployeeFilters) {
   if (filters.minPrice !== undefined) conditions.push(gte(productPrices.weekdayPrice, filters.minPrice));
   if (filters.maxPrice !== undefined) conditions.push(lte(productPrices.weekdayPrice, filters.maxPrice));
 
-  return db
+  const rows = await db
     .select({
       propertyId: properties.id,
       propertyName: properties.internalName,
@@ -431,11 +438,11 @@ export async function listEmployeeCatalog(filters: EmployeeFilters) {
       province: properties.province,
       ward: properties.ward,
       exactAddress: properties.exactAddress,
-      propertyActive: properties.isActive,
       productId: products.id,
       productCode: products.productCode,
       productName: products.productName,
       publicProductName: products.publicName,
+      description: products.description,
       maxGuests: products.maxGuests,
       bedrooms: products.bedrooms,
       beds: products.beds,
@@ -447,13 +454,72 @@ export async function listEmployeeCatalog(filters: EmployeeFilters) {
     .leftJoin(productPrices, eq(productPrices.productId, products.id))
     .where(and(...conditions))
     .orderBy(asc(properties.internalName), asc(products.productCode));
+
+  if (rows.length === 0) return [];
+
+  const productIds = [...new Set(rows.map((row) => row.productId))];
+  const propertyIds = [...new Set(rows.map((row) => row.propertyId))];
+  const [mediaRows, surchargeRows, promotionRows, holidayRows] = await Promise.all([
+    db
+      .select({
+        id: media.id,
+        productId: media.productId,
+        propertyId: media.propertyId,
+        mediaType: media.mediaType,
+        isCover: media.isCover,
+        displayOrder: media.displayOrder,
+      })
+      .from(media)
+      .where(
+        and(
+          eq(media.status, "READY"),
+          or(inArray(media.productId, productIds), inArray(media.propertyId, propertyIds)),
+        ),
+      )
+      .orderBy(desc(media.isCover), asc(media.displayOrder), asc(media.createdAt)),
+    db
+      .select({ productId: productSurcharges.productId, content: productSurcharges.content, amount: productSurcharges.amount })
+      .from(productSurcharges)
+      .where(inArray(productSurcharges.productId, productIds))
+      .orderBy(asc(productSurcharges.id)),
+    db
+      .select({ productId: productPromotions.productId, content: productPromotions.content, amount: productPromotions.amount })
+      .from(productPromotions)
+      .where(inArray(productPromotions.productId, productIds))
+      .orderBy(asc(productPromotions.id)),
+    db
+      .select({
+        productId: productHolidayPrices.productId,
+        name: holidayPeriods.name,
+        startDate: holidayPeriods.startDate,
+        endDate: holidayPeriods.endDate,
+        price: productHolidayPrices.price,
+      })
+      .from(productHolidayPrices)
+      .innerJoin(holidayPeriods, eq(productHolidayPrices.holidayId, holidayPeriods.id))
+      .where(and(inArray(productHolidayPrices.productId, productIds), eq(holidayPeriods.isActive, true)))
+      .orderBy(asc(holidayPeriods.startDate)),
+  ]);
+
+  return rows.map((row) => ({
+    ...row,
+    media: mediaRows
+      .filter((item) => item.productId === row.productId || item.propertyId === row.propertyId)
+      .map(({ productId: _productId, propertyId: _propertyId, ...item }) => item),
+    surcharges: surchargeRows.filter((item) => item.productId === row.productId),
+    promotions: promotionRows.filter((item) => item.productId === row.productId),
+    holidayPrices: holidayRows.filter((item) => item.productId === row.productId),
+  }));
 }
+
+export type EmployeeCatalogRow = Awaited<ReturnType<typeof listEmployeeCatalog>>[number];
 
 export async function listPublicProperties(province?: string) {
   const conditions = [eq(properties.isActive, true), isNull(properties.deletedAt)];
   if (province) conditions.push(ilike(properties.province, `%${province}%`));
-  return db
+  const rows = await db
     .select({
+      id: properties.id,
       publicId: properties.publicId,
       publicName: properties.publicName,
       province: properties.province,
@@ -475,6 +541,40 @@ export async function listPublicProperties(province?: string) {
     .where(and(...conditions))
     .groupBy(properties.id, accommodationTypes.name)
     .orderBy(asc(properties.province), asc(properties.publicName));
+
+  if (rows.length === 0) return [];
+  const propertyIds = rows.map((row) => row.id);
+  const covers = await db
+    .select({
+      id: media.id,
+      propertyId: sql<number>`coalesce(${media.propertyId}, ${products.propertyId})`,
+      isCover: media.isCover,
+      displayOrder: media.displayOrder,
+    })
+    .from(media)
+    .leftJoin(products, eq(media.productId, products.id))
+    .where(
+      and(
+        eq(media.mediaType, "IMAGE"),
+        eq(media.status, "READY"),
+        or(
+          and(isNotNull(media.propertyId), inArray(media.propertyId, propertyIds)),
+          and(
+            isNotNull(media.productId),
+            inArray(products.propertyId, propertyIds),
+            eq(products.isActive, true),
+            isNull(products.deletedAt),
+          ),
+        ),
+      ),
+    )
+    .orderBy(desc(media.isCover), asc(media.displayOrder), asc(media.createdAt));
+  const coverByProperty = new Map<number, number>();
+  for (const cover of covers) {
+    if (!coverByProperty.has(cover.propertyId)) coverByProperty.set(cover.propertyId, cover.id);
+  }
+
+  return rows.map(({ id, ...row }) => ({ ...row, coverMediaId: coverByProperty.get(id) ?? null }));
 }
 
 export async function getPublicProperty(publicId: string) {
@@ -509,11 +609,8 @@ export async function getPublicProperty(publicId: string) {
       maxGuests: products.maxGuests,
       bedrooms: products.bedrooms,
       beds: products.beds,
-      weekdayPrice: productPrices.weekdayPrice,
-      weekendPrice: productPrices.weekendPrice,
     })
     .from(products)
-    .leftJoin(productPrices, eq(productPrices.productId, products.id))
     .where(
       and(
         eq(products.propertyId, property.id),
@@ -523,7 +620,31 @@ export async function getPublicProperty(publicId: string) {
     )
     .orderBy(asc(products.publicName));
 
-  return { property, products: availableProducts };
+  const [propertyMedia, productMedia] = await Promise.all([
+    db
+      .select({ id: media.id, mediaType: media.mediaType, isCover: media.isCover, displayOrder: media.displayOrder })
+      .from(media)
+      .where(and(eq(media.propertyId, property.id), eq(media.status, "READY")))
+      .orderBy(desc(media.isCover), asc(media.displayOrder), asc(media.createdAt)),
+    availableProducts.length
+      ? db
+          .select({ id: media.id, productId: media.productId, mediaType: media.mediaType, isCover: media.isCover, displayOrder: media.displayOrder })
+          .from(media)
+          .where(and(inArray(media.productId, availableProducts.map((product) => product.id)), eq(media.status, "READY")))
+          .orderBy(desc(media.isCover), asc(media.displayOrder), asc(media.createdAt))
+      : Promise.resolve([]),
+  ]);
+  const { id: _propertyId, ...publicProperty } = property;
+  return {
+    property: publicProperty,
+    propertyMedia,
+    products: availableProducts.map((product) => ({
+      ...product,
+      media: productMedia
+        .filter((item) => item.productId === product.id)
+        .map(({ productId: _productId, ...item }) => item),
+    })),
+  };
 }
 
 export async function getPublicProduct(publicId: string, productId: number) {
@@ -540,12 +661,9 @@ export async function getPublicProduct(publicId: string, productId: number) {
       maxGuests: products.maxGuests,
       bedrooms: products.bedrooms,
       beds: products.beds,
-      weekdayPrice: productPrices.weekdayPrice,
-      weekendPrice: productPrices.weekendPrice,
     })
     .from(products)
     .innerJoin(properties, eq(products.propertyId, properties.id))
-    .leftJoin(productPrices, eq(productPrices.productId, products.id))
     .where(
       and(
         eq(properties.publicId, publicId),
@@ -562,14 +680,13 @@ export async function getPublicProduct(publicId: string, productId: number) {
   const productMedia = await db
     .select({
       id: media.id,
-      fileUrl: media.fileUrl,
       mediaType: media.mediaType,
-      fileName: media.fileName,
       isCover: media.isCover,
       displayOrder: media.displayOrder,
     })
     .from(media)
     .where(and(eq(media.productId, result.id), eq(media.status, "READY")))
     .orderBy(desc(media.isCover), asc(media.displayOrder), asc(media.createdAt));
-  return { ...result, media: productMedia };
+  const { id: _productId, ...publicProduct } = result;
+  return { ...publicProduct, media: productMedia };
 }

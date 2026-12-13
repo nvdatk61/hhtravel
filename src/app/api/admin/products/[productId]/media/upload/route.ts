@@ -39,7 +39,7 @@ export async function POST(
 
         const extension = pathname.split(".").pop()?.toLowerCase() ?? "";
         const validPath = new RegExp(
-          `^products/${productId}/[a-f0-9-]{36}-[a-zA-Z0-9._-]{1,120}\\.(?:jpg|jpeg|png|webp|avif|mp4|webm)$`,
+          `^products/${productId}/[a-f0-9-]{36}\\.(?:jpg|jpeg|png|webp|avif|mp4|webm)$`,
           "i",
         ).test(pathname);
         if (!validPath) throw new Error("Invalid upload path");
