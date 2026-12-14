@@ -39,7 +39,7 @@ export function CreateEmployeeForm() {
         {state.ok && <p className="text-sm text-foreground sm:col-span-2" role="status">Đã tạo nhân viên.</p>}
         <div className="sm:col-span-2">
           <button disabled={pending} type="submit" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-5 font-medium text-primary-foreground transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60">
-            {pending ? "Đang tạo…" : "Tạo tài khoản"}
+            {pending ? "Đang lưu…" : "Lưu tài khoản"}
           </button>
         </div>
       </form>
@@ -67,7 +67,7 @@ export function ResetPasswordForm({ id }: { id: string }) {
         />
       </label>
       <button disabled={pending} type="submit" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border/60 px-3 text-sm font-medium transition-colors hover:bg-accent/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60">
-        {pending ? "Đang lưu…" : "Đặt lại mật khẩu"}
+        {pending ? "Đang lưu…" : "Lưu mật khẩu mới"}
       </button>
       {state.error && <p className="text-xs text-destructive sm:col-span-2" role="alert">{state.error}</p>}
       {state.ok && <p className="text-xs text-foreground sm:col-span-2" role="status">Đã đổi mật khẩu.</p>}

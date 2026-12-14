@@ -15,6 +15,8 @@ import {
   properties,
   user,
 } from "@/db/schema";
+import { moneyField, provinceField } from "@/lib/validation";
+import { isProvince } from "@/lib/provinces";
 import { requireRole } from "@/server/auth/guard";
 
 /** Escapes LIKE wildcards so user input is matched literally. */
@@ -33,7 +35,7 @@ export const propertyInputSchema = z.object({
   typeId: z.coerce.number().int().positive(),
   internalName: z.string().trim().min(2).max(150),
   publicName: z.string().trim().min(2).max(150),
-  province: z.string().trim().min(2).max(100),
+  province: provinceField,
   ward: z.string().trim().max(100).optional().or(z.literal("")),
   exactAddress: z.string().trim().max(1000).optional().or(z.literal("")),
   description: z.string().trim().max(5000).optional().or(z.literal("")),
@@ -47,8 +49,8 @@ export const productInputSchema = z.object({
   maxGuests: optionalGuestCount,
   bedrooms: optionalInteger.refine((value) => value === undefined || value <= 100),
   beds: optionalInteger.refine((value) => value === undefined || value <= 200),
-  weekdayPrice: z.coerce.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
-  weekendPrice: z.coerce.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+  weekdayPrice: moneyField,
+  weekendPrice: moneyField,
 });
 
 export const productDetailsInputSchema = productInputSchema.omit({
@@ -57,19 +59,15 @@ export const productDetailsInputSchema = productInputSchema.omit({
 });
 
 export const productPriceInputSchema = z.object({
-  weekdayPrice: z.coerce.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
-  weekendPrice: z.coerce.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+  weekdayPrice: moneyField,
+  weekendPrice: moneyField,
 });
 
+// Employees can search by text and location only, never by price.
 export const employeeFilterSchema = z.object({
   q: z.string().trim().max(100).optional(),
   province: z.string().trim().max(100).optional(),
-  minPrice: optionalInteger,
-  maxPrice: optionalInteger,
-}).refine(
-  ({ minPrice, maxPrice }) => minPrice === undefined || maxPrice === undefined || minPrice <= maxPrice,
-  { message: "Giá tối thiểu không được lớn hơn giá tối đa.", path: ["maxPrice"] },
-);
+});
 
 export type PropertyInput = z.infer<typeof propertyInputSchema>;
 export type ProductInput = z.infer<typeof productInputSchema>;
@@ -408,6 +406,10 @@ export async function softDeleteProduct(propertyId: number, productId: number) {
     );
 }
 
+/**
+ * Employee lookup. Deliberately selects no price, surcharge amount or holiday price:
+ * Employees must not see or search prices, so they never leave the database for this role.
+ */
 export async function listEmployeeCatalog(filters: EmployeeFilters) {
   await requireRole("ADMIN", "EMPLOYEE");
   const conditions = [
@@ -417,7 +419,7 @@ export async function listEmployeeCatalog(filters: EmployeeFilters) {
     isNull(products.deletedAt),
   ];
 
-  if (filters.province) conditions.push(ilike(properties.province, `%${escapeLike(filters.province)}%`));
+  if (isProvince(filters.province)) conditions.push(eq(properties.province, filters.province));
   if (filters.q) {
     const searchPattern = `%${escapeLike(filters.q)}%`;
     conditions.push(
@@ -430,8 +432,6 @@ export async function listEmployeeCatalog(filters: EmployeeFilters) {
       )!,
     );
   }
-  if (filters.minPrice !== undefined) conditions.push(gte(productPrices.weekdayPrice, filters.minPrice));
-  if (filters.maxPrice !== undefined) conditions.push(lte(productPrices.weekdayPrice, filters.maxPrice));
 
   const rows = await db
     .select({
@@ -449,12 +449,9 @@ export async function listEmployeeCatalog(filters: EmployeeFilters) {
       maxGuests: products.maxGuests,
       bedrooms: products.bedrooms,
       beds: products.beds,
-      weekdayPrice: productPrices.weekdayPrice,
-      weekendPrice: productPrices.weekendPrice,
     })
     .from(products)
     .innerJoin(properties, eq(products.propertyId, properties.id))
-    .leftJoin(productPrices, eq(productPrices.productId, products.id))
     .where(and(...conditions))
     .orderBy(asc(properties.internalName), asc(products.productCode));
 
@@ -462,7 +459,7 @@ export async function listEmployeeCatalog(filters: EmployeeFilters) {
 
   const productIds = [...new Set(rows.map((row) => row.productId))];
   const propertyIds = [...new Set(rows.map((row) => row.propertyId))];
-  const [mediaRows, surchargeRows, promotionRows, holidayRows] = await Promise.all([
+  const [mediaRows, surchargeRows, promotionRows] = await Promise.all([
     db
       .select({
         id: media.id,
@@ -481,27 +478,15 @@ export async function listEmployeeCatalog(filters: EmployeeFilters) {
       )
       .orderBy(desc(media.isCover), asc(media.displayOrder), asc(media.createdAt)),
     db
-      .select({ productId: productSurcharges.productId, content: productSurcharges.content, amount: productSurcharges.amount })
+      .select({ productId: productSurcharges.productId, content: productSurcharges.content })
       .from(productSurcharges)
       .where(inArray(productSurcharges.productId, productIds))
       .orderBy(asc(productSurcharges.id)),
     db
-      .select({ productId: productPromotions.productId, content: productPromotions.content, amount: productPromotions.amount })
+      .select({ productId: productPromotions.productId, content: productPromotions.content })
       .from(productPromotions)
       .where(inArray(productPromotions.productId, productIds))
       .orderBy(asc(productPromotions.id)),
-    db
-      .select({
-        productId: productHolidayPrices.productId,
-        name: holidayPeriods.name,
-        startDate: holidayPeriods.startDate,
-        endDate: holidayPeriods.endDate,
-        price: productHolidayPrices.price,
-      })
-      .from(productHolidayPrices)
-      .innerJoin(holidayPeriods, eq(productHolidayPrices.holidayId, holidayPeriods.id))
-      .where(and(inArray(productHolidayPrices.productId, productIds), eq(holidayPeriods.isActive, true)))
-      .orderBy(asc(holidayPeriods.startDate)),
   ]);
 
   return rows.map((row) => ({
@@ -511,7 +496,6 @@ export async function listEmployeeCatalog(filters: EmployeeFilters) {
       .map(({ productId: _productId, propertyId: _propertyId, ...item }) => item),
     surcharges: surchargeRows.filter((item) => item.productId === row.productId),
     promotions: promotionRows.filter((item) => item.productId === row.productId),
-    holidayPrices: holidayRows.filter((item) => item.productId === row.productId),
   }));
 }
 
@@ -519,7 +503,7 @@ export type EmployeeCatalogRow = Awaited<ReturnType<typeof listEmployeeCatalog>>
 
 export async function listPublicProperties(province?: string) {
   const conditions = [eq(properties.isActive, true), isNull(properties.deletedAt)];
-  if (province) conditions.push(ilike(properties.province, `%${escapeLike(province)}%`));
+  if (isProvince(province)) conditions.push(eq(properties.province, province));
   const rows = await db
     .select({
       id: properties.id,
