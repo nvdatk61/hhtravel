@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 
+type Contact = { hotline: string; facebookUrl: string };
+
 const destinations = [
   {
     name: "Quy Nhơn",
@@ -28,7 +30,10 @@ const destinations = [
   },
 ];
 
-export default function HomePage() {
+export default function HomePage({ contact }: { contact: Contact }) {
+  const telHref = contact.hotline ? `tel:${contact.hotline.replace(/[^\d+]/g, "")}` : "";
+  const hasContact = Boolean(contact.hotline || contact.facebookUrl);
+
   return (
     <main>
       <a className="skip-link" href="#main-content">Bỏ qua điều hướng</a>
@@ -38,11 +43,15 @@ export default function HomePage() {
           <span className="wordmark-name">TRAVEL</span>
         </a>
         <nav className="main-nav" aria-label="Điều hướng chính">
-          <a href="#about">Câu chuyện</a>
-          <Link href="/stays">Điểm đến</Link>
-          <a href="#values">Vì sao HH</a>
+          <a href="#about">Chúng tôi là ai</a>
+          <a href="#how">Cách hoạt động</a>
+          <Link href="/stays">Chỗ nghỉ</Link>
+          <a href="#contact">Liên hệ</a>
         </nav>
-        <Link className="header-cta" href="/stays">Khám phá chỗ nghỉ <span aria-hidden="true">↗</span></Link>
+        <div className="header-actions">
+          <Link className="header-cta" href="/stays">Xem chỗ nghỉ <span aria-hidden="true">↗</span></Link>
+          <Link className="header-login" href="/login" aria-label="Đăng nhập dành cho nhân viên và quản trị viên">Đăng nhập</Link>
+        </div>
       </header>
 
       <section className="hero" id="top" aria-labelledby="hero-title">
@@ -58,35 +67,50 @@ export default function HomePage() {
         </div>
         <div className="hero-shade" />
         <div className="hero-copy" id="main-content">
-          <p className="eyebrow hero-eyebrow"><span /> Đi để tìm thấy mình</p>
+          <p className="eyebrow hero-eyebrow"><span /> Đơn vị kết nối chỗ nghỉ</p>
           <h1 id="hero-title">Có những nơi<br />khiến ta <em>muốn ở lại.</em></h1>
-          <p className="hero-description">HH Travel chọn lọc những chốn nghỉ có câu chuyện — để mỗi chuyến đi bắt đầu bằng cảm hứng và khép lại bằng một ký ức đẹp.</p>
-          <Link className="button button-light" href="/stays">Tìm chỗ nghỉ <span aria-hidden="true">↗</span></Link>
+          <p className="hero-description">HH Travel đồng hành cùng bạn trên hành trình tìm kiếm những chốn nghỉ phù hợp, để mỗi chuyến đi thêm trọn vẹn và đáng nhớ.</p>
+          <div className="flex flex-wrap gap-3">
+            <Link className="button button-light" href="/stays">Xem chỗ nghỉ <span aria-hidden="true">↗</span></Link>
+            {hasContact ? <a className="button button-light" href="#contact">Nhận tư vấn</a> : null}
+          </div>
         </div>
-        <div className="hero-caption"><span>01 / 03</span><span>Những chốn nghỉ được chọn bằng sự thấu cảm</span></div>
-        <span className="hero-side-note" aria-hidden="true">VIỆT NAM · NHỮNG ĐIỂM ĐẾN CÓ GU</span>
+        <div className="hero-caption"><span>01 / 03</span><span>Những chốn nghỉ dành riêng cho hành trình của bạn</span></div>
+        <span className="hero-side-note" aria-hidden="true">ĐI ĐỂ KHÁM PHÁ, NGHỈ ĐỂ CẢM NHẬN</span>
       </section>
 
       <section className="intro section-wrap" id="about" aria-labelledby="intro-title">
-        <p className="eyebrow"><span /> Lời chào từ HH Travel</p>
+        <p className="eyebrow"><span /> HH Travel là ai</p>
         <div className="intro-content">
-          <h2 id="intro-title">Không chỉ là<br />một nơi để <em>đến.</em></h2>
+          <h2 id="intro-title">Đứng giữa để<br />việc tìm chỗ nghỉ <em>nhẹ nhàng hơn.</em></h2>
           <div className="intro-copy">
-            <p>Đó là căn nhà nhỏ mở cửa đón nắng. Là buổi sáng thức dậy giữa rừng thông. Là bữa cơm ngon và những người chủ khiến ta thấy thân quen.</p>
-            <p>Chúng tôi tin rằng chỗ ở đúng có thể làm một chuyến đi trở nên khác biệt. Vì vậy, HH Travel tìm kiếm những nơi đáng nhớ — bằng sự chỉn chu, gần gũi và chân thành.</p>
-            <a className="text-link" href="#values">Khám phá điều HH tin <span aria-hidden="true">↗</span></a>
+            <p>HH Travel không phải một cơ sở lưu trú. Chúng tôi là đơn vị trung gian: làm việc với nhiều chủ villa, homestay, khách sạn và resort, rồi giúp bạn tìm đúng nơi cho chuyến đi của mình.</p>
+            <p>Thay vì tự liên hệ từng nơi, bạn chỉ cần làm việc với một đầu mối. Chúng tôi nắm thông tin, giá theo từng thời điểm và các ưu đãi hiện có của từng cơ sở để tư vấn cho bạn.</p>
+            <a className="text-link" href="#how">Xem cách chúng tôi làm việc <span aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <div className="intro-note"><span>HH</span><span>Hành trình bắt đầu<br />từ một lựa chọn tử tế.</span></div>
+        <div className="intro-note"><span>HH</span><span>Một đầu mối,<br />nhiều lựa chọn phù hợp.</span></div>
+      </section>
+
+      <section className="values section-wrap" id="how" aria-labelledby="how-title">
+        <div className="values-heading">
+          <p className="eyebrow"><span /> Cách hoạt động</p>
+          <h2 id="how-title">Ba bước để có<br /><em>chỗ nghỉ phù hợp.</em></h2>
+        </div>
+        <div className="values-list">
+          <article className="value-item"><span className="value-symbol">01</span><div><h3>Xem và chọn</h3><p>Duyệt các chỗ nghỉ theo khu vực, xem ảnh, video và thông tin phòng ngay trên website.</p></div></article>
+          <article className="value-item"><span className="value-symbol">02</span><div><h3>Liên hệ HH Travel</h3><p>Cho chúng tôi biết nơi bạn thích, ngày đi và số người. Nhân viên sẽ tư vấn và báo giá theo đúng ngày bạn chọn.</p></div></article>
+          <article className="value-item"><span className="value-symbol">03</span><div><h3>Chúng tôi kết nối</h3><p>Sau khi bạn chốt lựa chọn, chúng tôi làm việc với cơ sở lưu trú để hoàn tất cho chuyến đi của bạn.</p></div></article>
+        </div>
       </section>
 
       <section className="destinations" id="destinations" aria-labelledby="destinations-title">
         <div className="section-wrap destination-heading">
           <div>
-            <p className="eyebrow"><span /> Những miền đang gọi</p>
-            <h2 id="destinations-title">Chọn một nơi,<br /><em>rồi cứ thế lên đường.</em></h2>
+            <p className="eyebrow"><span /> Khu vực đang có chỗ nghỉ</p>
+            <h2 id="destinations-title">Chọn một miền,<br /><em>xem những nơi có thể ở.</em></h2>
           </div>
-          <p className="destination-blurb">Từ tiếng sóng vỗ đến sương sớm trên đồi — mỗi vùng đất mang một nhịp riêng. Hãy bắt đầu với nơi khiến bạn thấy mình thuộc về.</p>
+          <p className="destination-blurb">Bắt đầu từ khu vực bạn muốn đến. Mỗi cơ sở đều có hình ảnh và thông tin chi tiết từng loại phòng để bạn dễ so sánh.</p>
         </div>
         <div className="destination-grid section-wrap">
           {destinations.map((destination) => (
@@ -98,7 +122,7 @@ export default function HomePage() {
               </div>
               <div className="destination-info">
                 <div><h3>{destination.name}</h3><p>{destination.region}</p></div>
-                <span aria-hidden="true">Khám phá</span>
+                <span aria-hidden="true">Xem chỗ nghỉ</span>
               </div>
             </Link>
           ))}
@@ -107,22 +131,28 @@ export default function HomePage() {
 
       <section className="values section-wrap" id="values" aria-labelledby="values-title">
         <div className="values-heading">
-          <p className="eyebrow"><span /> Một cách đi khác</p>
-          <h2 id="values-title">Đi chậm hơn.<br /><em>Cảm nhận nhiều hơn.</em></h2>
+          <p className="eyebrow"><span /> Vì sao qua HH Travel</p>
+          <h2 id="values-title">Bớt tìm kiếm.<br /><em>Thêm yên tâm.</em></h2>
         </div>
         <div className="values-list">
-          <article className="value-item"><span className="value-symbol">01</span><div><h3>Chọn nơi có câu chuyện</h3><p>Mỗi điểm dừng là một không gian có cá tính, được chọn vì cảm giác mà nơi ấy mang lại.</p></div></article>
-          <article className="value-item"><span className="value-symbol">02</span><div><h3>Trân trọng sự địa phương</h3><p>Chạm gần hơn vào nhịp sống, hương vị và vẻ đẹp riêng của mỗi vùng đất.</p></div></article>
-          <article className="value-item"><span className="value-symbol">03</span><div><h3>Để hành trình thuộc về bạn</h3><p>Không cần đi thật xa hay thật nhiều. Chỉ cần một nơi khiến bạn muốn dành thời gian cho mình.</p></div></article>
+          <article className="value-item"><span className="value-symbol">01</span><div><h3>Một đầu mối cho nhiều nơi</h3><p>Không cần nhắn tin hỏi từng chủ nhà. Chúng tôi tổng hợp thông tin các cơ sở để bạn dễ so sánh.</p></div></article>
+          <article className="value-item"><span className="value-symbol">02</span><div><h3>Báo giá đúng ngày bạn đi</h3><p>Giá lưu trú khác nhau giữa ngày thường, cuối tuần và dịp lễ. Chúng tôi báo giá từng đêm theo đúng ngày của bạn.</p></div></article>
+          <article className="value-item"><span className="value-symbol">03</span><div><h3>Rõ ràng trước khi quyết định</h3><p>Hình ảnh, video, sức chứa, phụ thu và ưu đãi hiện có đều được nói rõ trong lúc tư vấn.</p></div></article>
         </div>
       </section>
 
       <section className="closing" id="contact" aria-labelledby="closing-title">
         <div className="closing-inner section-wrap">
-          <p className="eyebrow"><span /> Chuyến đi tiếp theo của bạn</p>
-          <h2 id="closing-title">Đôi khi, chỉ cần<br />một nơi <em>để bắt đầu.</em></h2>
-          <Link className="button button-dark" href="/stays">Khám phá chỗ nghỉ <span aria-hidden="true">↗</span></Link>
-          <p className="closing-note">Hãy bắt đầu từ nơi khiến bạn muốn lên đường.</p>
+          <p className="eyebrow"><span /> Liên hệ HH Travel</p>
+          <h2 id="closing-title">Bạn đã thấy nơi ưng ý?<br /><em>Hãy nói với chúng tôi.</em></h2>
+          <div className="flex flex-wrap justify-center gap-3">
+            {telHref ? <a className="button button-dark" href={telHref}>Gọi {contact.hotline} <span aria-hidden="true">↗</span></a> : null}
+            {contact.facebookUrl ? (
+              <a className="button button-dark" href={contact.facebookUrl} target="_blank" rel="noopener noreferrer">Nhắn qua Facebook <span aria-hidden="true">↗</span></a>
+            ) : null}
+            {!hasContact ? <Link className="button button-dark" href="/stays">Xem chỗ nghỉ <span aria-hidden="true">↗</span></Link> : null}
+          </div>
+          <p className="closing-note">Gửi kèm tên chỗ nghỉ, ngày đi và số người để chúng tôi tư vấn nhanh hơn.</p>
         </div>
       </section>
 
@@ -130,8 +160,9 @@ export default function HomePage() {
         <a className="wordmark footer-wordmark" href="#top" aria-label="HH Travel, về đầu trang">
           <span className="wordmark-mark">HH</span><span className="wordmark-name">TRAVEL</span>
         </a>
-        <p>Mỗi hành trình, một miền ký ức.</p>
-        <Link href="/stays">Khám phá chỗ nghỉ</Link>
+        <p>Đơn vị kết nối khách hàng với các cơ sở lưu trú.</p>
+        <Link href="/stays">Xem chỗ nghỉ</Link>
+        <Link href="/login">Nhân viên đăng nhập</Link>
         <span>© HH Travel</span>
       </footer>
     </main>

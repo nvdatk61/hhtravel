@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ContactCta } from "@/app/contact-cta";
+import { SiteFooter } from "@/app/site-footer";
 import { getPublicProduct } from "@/server/catalog";
 import { ProductMediaGallery } from "./product-media-gallery";
 
@@ -41,7 +43,8 @@ export default async function PublicProductPage({
           <div className="rounded-lg bg-background p-3"><dt className="text-xs text-muted-foreground">Giường</dt><dd className="mt-1 font-medium">{product.beds ?? "—"} giường</dd></div>
         </dl>
       </section>
-      <p className="text-sm leading-relaxed text-muted-foreground">Để được tư vấn về lựa chọn lưu trú này, vui lòng liên hệ HH Travel.</p>
+      <ContactCta about={`${product.propertyName} — ${product.productName}`} />
+      <SiteFooter />
     </main>
   );
 }

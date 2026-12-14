@@ -27,7 +27,7 @@ export default function LoginPage() {
       );
       return;
     }
-    router.push("/employee/catalog");
+    router.push("/post-login");
     router.refresh();
   }
 

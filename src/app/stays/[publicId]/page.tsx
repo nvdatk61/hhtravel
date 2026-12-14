@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ContactCta } from "@/app/contact-cta";
+import { SiteFooter } from "@/app/site-footer";
 import { getPublicProperty } from "@/server/catalog";
 import { ProductMediaGallery } from "./rooms/[productId]/product-media-gallery";
 
@@ -65,6 +67,8 @@ export default async function PublicPropertyPage({ params }: { params: Promise<{
         )}
       </section>
       <footer className="border-t border-border/50 pt-5 text-xs text-muted-foreground">Thông tin được cung cấp bởi HH Travel. Liên hệ để được tư vấn thêm.</footer>
+      <ContactCta about={property.publicName} />
+      <SiteFooter />
     </main>
   );
 }
