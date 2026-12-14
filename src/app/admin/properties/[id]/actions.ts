@@ -111,7 +111,8 @@ export async function addProductMediaAction(
     });
     revalidateProductMedia(propertyId);
     return { success: "Đã tải tệp lên." };
-  } catch {
+  } catch (error) {
+    console.error("media action failed:", error instanceof Error ? error.message : error);
     return { error: "Không thể lưu tệp. Hãy thử lại." };
   }
 }
@@ -141,7 +142,8 @@ export async function setProductMediaCoverAction(
     });
     revalidateProductMedia(propertyId);
     return { success: "Đã cập nhật ảnh đại diện." };
-  } catch {
+  } catch (error) {
+    console.error("media action failed:", error instanceof Error ? error.message : error);
     return { error: "Không thể cập nhật ảnh đại diện." };
   }
 }
@@ -178,7 +180,8 @@ export async function deleteProductMediaAction(
     }
     revalidateProductMedia(propertyId);
     return { success: "Đã xóa tệp." };
-  } catch {
+  } catch (error) {
+    console.error("media action failed:", error instanceof Error ? error.message : error);
     return { error: "Không thể xóa tệp. Hãy thử lại." };
   }
 }
