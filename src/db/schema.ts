@@ -101,6 +101,14 @@ export const verification = pgTable("verification", {
   ...timestamps,
 });
 
+// Better Auth rate limiter storage (rateLimit.storage = "database").
+export const rateLimit = pgTable("rate_limit", {
+  id: text("id").primaryKey(),
+  key: text("key").notNull().unique(),
+  count: integer("count").notNull(),
+  lastRequest: bigint("last_request", { mode: "number" }).notNull(),
+});
+
 export const accommodationTypes = pgTable("accommodation_types", {
   id: serial("id").primaryKey(),
   name: varchar("name", { length: 50 }).notNull().unique(),

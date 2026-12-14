@@ -5,6 +5,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { media, products } from "@/db/schema";
+import { ALLOWED_MEDIA_TYPES, maxBytesFor, productMediaPathPattern } from "@/lib/media";
 import { requireRole } from "@/server/auth/guard";
 import {
   createProduct,
@@ -42,16 +43,6 @@ export async function createProductAction(
   }
 }
 
-const allowedProductMediaTypes = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/avif",
-  "video/mp4",
-  "video/webm",
-]);
-const maximumProductMediaSize = 100 * 1024 * 1024;
-
 function revalidateProductMedia(propertyId: number) {
   revalidatePath(`/admin/properties/${propertyId}`);
   revalidatePath("/employee/catalog");
@@ -65,10 +56,7 @@ export async function addProductMediaAction(
   originalName: string,
 ): Promise<PropertyFormState> {
   await requireRole("ADMIN");
-  if (
-    !Number.isSafeInteger(productId) ||
-    !new RegExp(`^products/${productId}/[a-f0-9-]{36}-[a-zA-Z0-9._-]{1,120}$`, "i").test(pathname)
-  ) {
+  if (!Number.isSafeInteger(productId) || !productMediaPathPattern(productId).test(pathname)) {
     return { error: "Tệp tải lên không hợp lệ." };
   }
 
@@ -89,9 +77,9 @@ export async function addProductMediaAction(
     const blob = await head(pathname);
     if (
       blob.pathname !== pathname ||
-      !allowedProductMediaTypes.has(blob.contentType) ||
+      !ALLOWED_MEDIA_TYPES.includes(blob.contentType) ||
       blob.size < 1 ||
-      blob.size > maximumProductMediaSize
+      blob.size > maxBytesFor(blob.contentType)
     ) {
       return { error: "Định dạng hoặc dung lượng tệp không được hỗ trợ." };
     }
@@ -138,7 +126,10 @@ export async function setProductMediaCoverAction(
     const [target] = await db
       .select({ id: media.id })
       .from(media)
-      .where(and(eq(media.id, mediaId), eq(media.productId, productId)))
+      .innerJoin(products, eq(media.productId, products.id))
+      .where(
+        and(eq(media.id, mediaId), eq(media.productId, productId), eq(products.propertyId, propertyId)),
+      )
       .limit(1);
     if (!target) return { error: "Không tìm thấy ảnh hoặc video." };
     await db.transaction(async (tx) => {
@@ -165,7 +156,10 @@ export async function deleteProductMediaAction(
     const [target] = await db
       .select({ id: media.id, fileUrl: media.fileUrl, isCover: media.isCover })
       .from(media)
-      .where(and(eq(media.id, mediaId), eq(media.productId, productId)))
+      .innerJoin(products, eq(media.productId, products.id))
+      .where(
+        and(eq(media.id, mediaId), eq(media.productId, productId), eq(products.propertyId, propertyId)),
+      )
       .limit(1);
     if (!target) return { error: "Không tìm thấy ảnh hoặc video." };
 
