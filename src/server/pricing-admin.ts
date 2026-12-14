@@ -71,6 +71,19 @@ export async function getWeekendDays(): Promise<number[]> {
   return parsed.success ? parsed.data : DEFAULT_WEEKEND_DAYS;
 }
 
+/** Contact details shown on the public site. Not role-gated; contains no secrets. */
+export async function getPublicContact() {
+  const [hotline, facebookUrl] = await Promise.all([
+    readSetting<string>("hotline"),
+    readSetting<string>("facebook_url"),
+  ]);
+  return {
+    hotline: typeof hotline === "string" ? hotline.trim() : "",
+    facebookUrl:
+      typeof facebookUrl === "string" && /^https:\/\//i.test(facebookUrl) ? facebookUrl : "",
+  };
+}
+
 export async function getAdminSettings() {
   await requireRole("ADMIN");
   const [weekendDays, hotline, facebookUrl] = await Promise.all([
