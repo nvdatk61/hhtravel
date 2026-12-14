@@ -17,7 +17,10 @@ export default async function EmployeeCatalogPage({ searchParams }: { searchPara
     maxPrice: first(params.maxPrice),
   });
   const activeFilters = filters.success ? filters.data : {};
-  const results = filters.success ? await listEmployeeCatalog(activeFilters) : [];
+  const [results, weekendDays] = await Promise.all([
+    filters.success ? listEmployeeCatalog(activeFilters) : Promise.resolve([]),
+    getWeekendDays(),
+  ]);
 
   const checkIn = first(params.checkIn) ?? "";
   const checkOut = first(params.checkOut) ?? "";
@@ -26,7 +29,6 @@ export default async function EmployeeCatalogPage({ searchParams }: { searchPara
   if (checkIn || checkOut) {
     try {
       if (!parseDate(checkIn) || !parseDate(checkOut)) throw new Error("INVALID_RANGE");
-      const weekendDays = await getWeekendDays();
       // Validate the range once (order and length); prices are computed per product.
       nightlyPrices(checkIn, checkOut, { weekdayPrice: 0, weekendPrice: 0, holidayPrices: [], weekendDays });
       range = { checkIn, checkOut, weekendDays };
