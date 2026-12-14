@@ -23,7 +23,8 @@ export async function createEmployeeAction(_: ActionState, form: FormData): Prom
     if (e instanceof Error && e.message === "USERNAME_TAKEN") {
       return { error: "Tên đăng nhập đã tồn tại" };
     }
-    throw e;
+    console.error("createEmployeeAction failed:", e instanceof Error ? e.message : e);
+    return { error: "Không thể lưu lúc này (có thể mất kết nối cơ sở dữ liệu). Vui lòng thử lại." };
   }
   revalidatePath("/admin/employees");
   return { ok: true };
@@ -47,6 +48,11 @@ export async function resetPasswordAction(_: ActionState, form: FormData): Promi
   if (!id.success || !password.success) {
     return { error: password.error?.issues[0]?.message ?? "Dữ liệu không hợp lệ" };
   }
-  await resetEmployeePassword(id.data, password.data);
+  try {
+    await resetEmployeePassword(id.data, password.data);
+  } catch (e) {
+    console.error("resetPasswordAction failed:", e instanceof Error ? e.message : e);
+    return { error: "Không thể lưu lúc này (có thể mất kết nối cơ sở dữ liệu). Vui lòng thử lại." };
+  }
   return { ok: true };
 }

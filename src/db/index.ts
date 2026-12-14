@@ -9,9 +9,10 @@ const pool =
   new Pool({
     connectionString: process.env.DATABASE_URL,
     // Managed Postgres closes idle connections; drop ours first instead of reusing a dead one.
-    idleTimeoutMillis: 10_000,
-    // Fail fast instead of hanging a request for tens of seconds when the database is unreachable.
-    connectionTimeoutMillis: 10_000,
+    idleTimeoutMillis: 30_000,
+    // Neon can need several seconds to wake up and a distant region adds more; still bounded so
+    // an unreachable database fails instead of hanging indefinitely.
+    connectionTimeoutMillis: 25_000,
     keepAlive: true,
     max: 5,
   });
