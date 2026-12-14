@@ -57,7 +57,13 @@ export const auth = betterAuth({
       isActive: { type: "boolean", required: false, input: false },
     },
   },
-  session: { expiresIn: 60 * 60 * 8, updateAge: 60 * 60 },
+  session: {
+    expiresIn: 60 * 60 * 8,
+    updateAge: 60 * 60,
+    // Skip the session lookup for a minute at a time. A deactivated or demoted user can
+    // keep access for up to this long; deactivation also deletes their sessions.
+    cookieCache: { enabled: true, maxAge: 60 },
+  },
   // Serverless instances do not share memory, so keep counters in the database.
   rateLimit: { enabled: true, window: 60, max: 20, storage: "database" },
   hooks: {
