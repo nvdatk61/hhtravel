@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireRole } from "@/server/auth/guard";
 import { listAccommodationTypes, listAdminProperties } from "@/server/catalog";
 import { deletePropertyAction, setPropertyStatusAction } from "./actions";
+import { ConfirmButton } from "@/components/form";
 import { PropertyForm } from "./property-form";
 
 export const metadata = { title: "Cơ sở lưu trú | HH Travel" };
@@ -80,9 +81,9 @@ export default async function AdminPropertiesPage() {
                       </button>
                     </form>
                     <form action={deletePropertyAction.bind(null, property.id)}>
-                      <button className="inline-flex min-h-10 items-center justify-center rounded-lg px-3 text-sm font-medium text-destructive underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" type="submit">
+                      <ConfirmButton message="Lưu trữ cơ sở này? Cơ sở sẽ biến mất khỏi danh sách quản trị và trang công khai." className="inline-flex min-h-10 items-center justify-center rounded-lg px-3 text-sm font-medium text-destructive underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                         Lưu trữ
-                      </button>
+                      </ConfirmButton>
                     </form>
                   </div>
                 </article>

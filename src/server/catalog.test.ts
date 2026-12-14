@@ -18,7 +18,7 @@ describe("catalog input validation", () => {
       typeId: "1",
       internalName: "Villa ven biển",
       publicName: "Nhà bên sóng",
-      province: "Bình Định",
+      province: "Gia Lai",
       ward: "Quy Nhơn",
       exactAddress: "Địa chỉ nội bộ",
       description: "Mô tả",
@@ -65,16 +65,28 @@ describe("catalog input validation", () => {
     expect(productPriceInputSchema.safeParse({ weekdayPrice: "1.25", weekendPrice: "1" }).success).toBe(false);
   });
 
-  it("safely parses optional employee search filters", () => {
-    const result = employeeFilterSchema.safeParse({ q: "  room  ", province: "Đà Nẵng", minPrice: "", maxPrice: "2000000" });
+  it("parses employee search filters and ignores any price filter", () => {
+    const result = employeeFilterSchema.safeParse({ q: "  room  ", province: "Đà Nẵng", minPrice: "1", maxPrice: "2000000" });
     expect(result.success).toBe(true);
     if (result.success) {
       expect(result.data.q).toBe("room");
-      expect(result.data.minPrice).toBeUndefined();
-      expect(result.data.maxPrice).toBe(2000000);
+      expect(result.data).not.toHaveProperty("minPrice");
+      expect(result.data).not.toHaveProperty("maxPrice");
     }
     expect(employeeFilterSchema.safeParse({ q: "x".repeat(101) }).success).toBe(false);
-    expect(employeeFilterSchema.safeParse({ minPrice: "2000000", maxPrice: "1000000" }).success).toBe(false);
+  });
+
+  it("only accepts provinces from the official list", () => {
+    const base = { typeId: "1", internalName: "Villa A", publicName: "Villa A" };
+    expect(propertyInputSchema.safeParse({ ...base, province: "Lâm Đồng" }).success).toBe(true);
+    expect(propertyInputSchema.safeParse({ ...base, province: "Bình Định" }).success).toBe(false);
+    expect(propertyInputSchema.safeParse({ ...base, province: "" }).success).toBe(false);
+  });
+
+  it("rejects empty or non-digit money", () => {
+    expect(productPriceInputSchema.safeParse({ weekdayPrice: "", weekendPrice: "1" }).success).toBe(false);
+    expect(productPriceInputSchema.safeParse({ weekdayPrice: "1e6", weekendPrice: "1" }).success).toBe(false);
+    expect(productPriceInputSchema.safeParse({ weekdayPrice: "1.000.000", weekendPrice: "1" }).success).toBe(false);
   });
 });
 

@@ -7,6 +7,7 @@ import { ProductForm } from "./product-form";
 import { ProductEditForm } from "./product-edit-form";
 import { PriceForm } from "./price-form";
 import { PropertyEditForm } from "./property-edit-form";
+import { ConfirmButton } from "@/components/form";
 import { ProductMediaManager } from "./product-media-manager";
 import { ProductAdjustments } from "./product-adjustments";
 import { getProductAdjustments, listHolidays } from "@/server/pricing-admin";
@@ -106,94 +107,98 @@ export default async function AdminPropertyDetailPage({
             <p className="mt-1 text-sm text-muted-foreground">Thêm sản phẩm đầu tiên ở biểu mẫu bên dưới.</p>
           </div>
         ) : (
-          <ul className="grid gap-4">
+          <ul className="grid gap-5">
             {products.map((product) => (
               <li key={product.id}>
-                <article className="grid gap-4 rounded-xl border border-border/50 bg-card p-4 sm:p-5">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <article className="overflow-hidden rounded-2xl border border-border/50 bg-card shadow-sm">
+                  <header className="flex flex-col gap-3 border-b border-border/40 bg-muted/5 p-4 sm:flex-row sm:items-start sm:justify-between sm:p-5">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-md bg-muted/15 px-2 py-1 font-mono text-xs text-muted-foreground">{product.productCode}</span>
+                        <span className="rounded-md bg-background px-2 py-1 font-mono text-xs text-muted-foreground ring-1 ring-border/60">{product.productCode}</span>
                         <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${product.isActive ? "bg-primary/10 text-primary" : "bg-muted/20 text-muted-foreground"}`}>
                           {product.isActive ? "Đang hoạt động" : "Đã tạm ẩn"}
                         </span>
                       </div>
                       <h3 className="mt-2 text-lg font-semibold">{product.publicName}</h3>
-                      <p className="text-sm text-muted-foreground">{product.productName}</p>
+                      <p className="text-sm text-muted-foreground">Tên nội bộ: {product.productName}</p>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       <form action={setProductStatusAction.bind(null, id, product.id, !product.isActive)}>
-                        <button className="inline-flex min-h-10 items-center justify-center rounded-lg border border-border/60 px-3 text-sm font-medium transition-colors hover:bg-accent/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" type="submit">
+                        <button className="inline-flex min-h-10 items-center justify-center rounded-lg border border-border/60 bg-background px-3 text-sm font-medium transition-colors hover:bg-accent/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" type="submit">
                           {product.isActive ? "Tạm ẩn" : "Kích hoạt"}
                         </button>
                       </form>
                       <form action={deleteProductAction.bind(null, id, product.id)}>
-                        <button className="inline-flex min-h-10 items-center justify-center rounded-lg px-3 text-sm font-medium text-destructive underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" type="submit">Lưu trữ</button>
+                        <ConfirmButton message="Lưu trữ sản phẩm này? Sản phẩm sẽ biến mất khỏi danh sách quản trị và trang công khai." className="inline-flex min-h-10 items-center justify-center rounded-lg px-3 text-sm font-medium text-destructive underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Lưu trữ</ConfirmButton>
                       </form>
                     </div>
-                  </div>
+                  </header>
 
-                  <div className="grid gap-3 rounded-lg bg-background/70 p-3 sm:grid-cols-3">
-                    <ProductFact label="Sức chứa" value={`${product.maxGuests ?? "—"} khách`} />
-                    <ProductFact label="Phòng ngủ" value={`${product.bedrooms ?? "—"} phòng`} />
-                    <ProductFact label="Số giường" value={`${product.beds ?? "—"} giường`} />
-                  </div>
-
-                  {product.description ? <p className="text-sm leading-relaxed text-muted-foreground">{product.description}</p> : null}
-
-                  <ProductMediaManager propertyId={id} productId={product.id} items={product.media} />
-
-                  <div className="grid gap-3 border-t border-border/40 pt-4 sm:grid-cols-2">
-                    <div>
-                      <p className="text-xs font-medium text-muted-foreground">Ngày thường</p>
-                      <p className="mt-1 font-semibold">{formatVnd(product.weekdayPrice)}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs font-medium text-muted-foreground">Cuối tuần</p>
-                      <p className="mt-1 font-semibold">{formatVnd(product.weekendPrice)}</p>
-                    </div>
-                  </div>
-
-                  <ProductAdjustments
-                    propertyId={id}
-                    productId={product.id}
-                    holidays={holidays}
-                    holidayPrices={Object.fromEntries(
-                      adjustments.holidayPrices
-                        .filter((item) => item.productId === product.id)
-                        .map((item) => [item.holidayId, item.price]),
-                    )}
-                    surcharges={adjustments.surcharges.filter((item) => item.productId === product.id)}
-                    promotions={adjustments.promotions.filter((item) => item.productId === product.id)}
-                  />
-
-                  <div className="flex flex-wrap gap-3 border-t border-border/40 pt-3">
-                    <details className="group/price">
-                      <summary className="inline-flex min-h-10 cursor-pointer list-none items-center rounded-lg border border-border/60 px-3 text-sm font-medium hover:bg-accent/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-                        Chỉnh sửa giá
-                      </summary>
-                      <PriceForm propertyId={id} productId={product.id} weekdayPrice={product.weekdayPrice} weekendPrice={product.weekendPrice} />
-                    </details>
-                    <details className="group/edit">
-                      <summary className="inline-flex min-h-10 cursor-pointer list-none items-center rounded-lg px-3 text-sm font-medium underline underline-offset-4 hover:bg-accent/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-                        Chỉnh sửa thông tin
-                      </summary>
-                      <div className="mt-3 w-full sm:col-span-2">
-                        <ProductEditForm
-                          propertyId={id}
-                          product={{
-                            id: product.id,
-                            productCode: product.productCode,
-                            productName: product.productName,
-                            publicName: product.publicName,
-                            description: product.description,
-                            maxGuests: product.maxGuests,
-                            bedrooms: product.bedrooms,
-                            beds: product.beds,
-                          }}
-                        />
+                  <div className="divide-y divide-border/40">
+                    <ProductSection title="Thông tin" hint="Sức chứa và mô tả hiển thị cho khách.">
+                      <div className="grid gap-3 sm:grid-cols-3">
+                        <ProductFact label="Sức chứa" value={`${product.maxGuests ?? "—"} khách`} />
+                        <ProductFact label="Phòng ngủ" value={`${product.bedrooms ?? "—"} phòng`} />
+                        <ProductFact label="Số giường" value={`${product.beds ?? "—"} giường`} />
                       </div>
-                    </details>
+                      {product.description ? <p className="text-sm leading-relaxed text-muted-foreground">{product.description}</p> : null}
+                      <details className="group/edit rounded-lg border border-border/50 bg-background">
+                        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+                          Chỉnh sửa thông tin
+                          <span aria-hidden="true" className="text-muted-foreground transition-transform group-open/edit:rotate-45">+</span>
+                        </summary>
+                        <div className="border-t border-border/40 p-4">
+                          <ProductEditForm
+                            propertyId={id}
+                            product={{
+                              id: product.id,
+                              productCode: product.productCode,
+                              productName: product.productName,
+                              publicName: product.publicName,
+                              description: product.description,
+                              maxGuests: product.maxGuests,
+                              bedrooms: product.bedrooms,
+                              beds: product.beds,
+                            }}
+                          />
+                        </div>
+                      </details>
+                    </ProductSection>
+
+                    <ProductSection title="Giá mỗi đêm" hint="Giá ngày thường và cuối tuần. Nhân viên không nhìn thấy các mức giá này.">
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <PriceTile label="Ngày thường" value={product.weekdayPrice} />
+                        <PriceTile label="Cuối tuần" value={product.weekendPrice} />
+                      </div>
+                      <details className="group/price rounded-lg border border-border/50 bg-background">
+                        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+                          Chỉnh sửa giá
+                          <span aria-hidden="true" className="text-muted-foreground transition-transform group-open/price:rotate-45">+</span>
+                        </summary>
+                        <div className="border-t border-border/40 p-4">
+                          <PriceForm propertyId={id} productId={product.id} weekdayPrice={product.weekdayPrice} weekendPrice={product.weekendPrice} />
+                        </div>
+                      </details>
+                    </ProductSection>
+
+                    <ProductSection title="Giá ngày lễ, phụ thu và ưu đãi" hint="Mỗi mục có nút Lưu riêng.">
+                      <ProductAdjustments
+                        propertyId={id}
+                        productId={product.id}
+                        holidays={holidays}
+                        holidayPrices={Object.fromEntries(
+                          adjustments.holidayPrices
+                            .filter((item) => item.productId === product.id)
+                            .map((item) => [item.holidayId, item.price]),
+                        )}
+                        surcharges={adjustments.surcharges.filter((item) => item.productId === product.id)}
+                        promotions={adjustments.promotions.filter((item) => item.productId === product.id)}
+                      />
+                    </ProductSection>
+
+                    <ProductSection title="Ảnh và video" hint="Ảnh đầu tiên là ảnh đại diện.">
+                      <ProductMediaManager propertyId={id} productId={product.id} items={product.media} />
+                    </ProductSection>
                   </div>
                 </article>
               </li>
@@ -204,6 +209,27 @@ export default async function AdminPropertyDetailPage({
 
       <ProductForm propertyId={id} />
     </main>
+  );
+}
+
+function ProductSection({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <section className="grid gap-4 p-4 sm:p-5">
+      <div>
+        <h4 className="text-sm font-semibold">{title}</h4>
+        {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function PriceTile({ label, value }: { label: string; value: number | null }) {
+  return (
+    <div className="rounded-xl border border-border/50 bg-background p-4">
+      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      <p className="mt-1 text-xl font-semibold tabular-nums">{formatVnd(value)}</p>
+    </div>
   );
 }
 

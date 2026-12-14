@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { FormMessage, MoneyInput, inputClass } from "@/components/form";
 import {
   addAdjustmentAction,
   deleteAdjustmentAction,
@@ -11,8 +12,7 @@ import {
 type Adjustment = { id: number; content: string; amount: number };
 type Holiday = { id: number; name: string; startDate: string; endDate: string };
 
-const field =
-  "min-h-10 rounded-lg border border-input/60 bg-background px-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/30";
+const field = inputClass;
 const vnd = (n: number) => `${new Intl.NumberFormat("vi-VN").format(n)} ₫`;
 
 export function ProductAdjustments({
@@ -77,21 +77,11 @@ function HolidayPriceRow({
         <span className="min-w-48 text-sm">
           {holiday.name} <span className="text-muted-foreground">({holiday.startDate} → {holiday.endDate})</span>
         </span>
-        <input
-          name="price"
-          type="number"
-          min="0"
-          step="1"
-          defaultValue={price ?? ""}
-          placeholder="Dùng giá thường"
-          aria-label={`Giá ${holiday.name}`}
-          className={`${field} w-44`}
-        />
-        <button disabled={pending} className="min-h-10 rounded-lg border border-border/60 px-3 text-sm font-medium hover:bg-accent/15 disabled:opacity-60">
-          Lưu
+        <div className="w-48"><MoneyInput name="price" defaultValue={price ?? null} placeholder="Dùng giá thường" ariaLabel={`Giá ${holiday.name}`} /></div>
+        <button disabled={pending} className="min-h-11 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-60">
+          {pending ? "Đang lưu…" : "Lưu"}
         </button>
-        {state.error && <span className="text-xs text-destructive" role="alert">{state.error}</span>}
-        {state.success && <span className="text-xs" role="status">{state.success}</span>}
+        <FormMessage error={state.error} success={state.success} />
       </form>
     </li>
   );
@@ -133,11 +123,11 @@ function AdjustmentList({
       )}
       <form action={action} className="flex flex-wrap items-center gap-2">
         <input name="content" required maxLength={500} placeholder="Nội dung" aria-label={`Nội dung ${title}`} className={`${field} min-w-56 flex-1`} />
-        <input name="amount" type="number" min="0" step="1" required placeholder="Số tiền (VND)" aria-label={`Số tiền ${title}`} className={`${field} w-44`} />
-        <button disabled={pending} className="min-h-10 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-60">
-          Thêm
+        <div className="w-48"><MoneyInput name="amount" required placeholder="Số tiền" ariaLabel={`Số tiền ${title}`} /></div>
+        <button disabled={pending} className="min-h-11 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-60">
+          {pending ? "Đang lưu…" : "Lưu"}
         </button>
-        {state.error && <span className="text-xs text-destructive" role="alert">{state.error}</span>}
+        <FormMessage error={state.error} />
       </form>
     </section>
   );

@@ -35,7 +35,7 @@ export function HolidayCreateForm() {
       {state.error && <p className="text-sm text-destructive sm:col-span-3" role="alert">{state.error}</p>}
       {state.success && <p className="text-sm sm:col-span-3" role="status">{state.success}</p>}
       <div className="sm:col-span-3">
-        <button disabled={pending} className={primary}>{pending ? "Đang lưu…" : "Thêm kỳ nghỉ"}</button>
+        <button disabled={pending} className={primary}>{pending ? "Đang lưu…" : "Lưu kỳ nghỉ"}</button>
       </div>
     </form>
   );

@@ -6,8 +6,8 @@ type Contact = { hotline: string; facebookUrl: string };
 const destinations = [
   {
     name: "Quy Nhơn",
-    region: "Miền biển · Bình Định",
-    province: "Bình Định",
+    region: "Miền biển · Gia Lai",
+    province: "Gia Lai",
     image: "/images/coastal-retreat.png",
     alt: "Khu nghỉ dưỡng nhỏ nép bên bờ biển xanh ở Việt Nam",
     number: "01",
@@ -22,8 +22,8 @@ const destinations = [
   },
   {
     name: "Hội An",
-    region: "Miền di sản · Quảng Nam",
-    province: "Quảng Nam",
+    region: "Miền di sản · Đà Nẵng",
+    province: "Đà Nẵng",
     image: "/images/heritage-retreat.png",
     alt: "Khoảng sân yên tĩnh trong một căn nhà nghỉ phong cách Hội An",
     number: "03",

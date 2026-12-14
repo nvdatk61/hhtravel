@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ContactCta } from "@/app/contact-cta";
 import { SiteFooter } from "@/app/site-footer";
+import { Field, ProvinceSelect } from "@/components/form";
 import { listPublicProperties } from "@/server/catalog";
 
 export const metadata = {
@@ -34,9 +35,9 @@ export default async function PublicStaysPage({ searchParams }: { searchParams: 
       </header>
 
       <form method="get" className="grid gap-3 rounded-xl border border-border/70 bg-card p-4 sm:grid-cols-[1fr_auto_auto] sm:items-end sm:p-5">
-        <label className="grid gap-2 text-sm font-medium" htmlFor="province">Tỉnh / thành phố
-          <input id="province" className="min-h-12 rounded-md border border-input bg-background px-3 text-base font-normal outline-none transition focus-visible:ring-2 focus-visible:ring-ring" name="province" defaultValue={province} maxLength={100} placeholder="Ví dụ: Đà Nẵng" />
-        </label>
+        <Field label="Tỉnh / thành phố">
+          <ProvinceSelect defaultValue={province} allLabel="Tất cả tỉnh / thành phố" />
+        </Field>
         <button className="min-h-12 rounded-md bg-primary px-5 font-medium text-primary-foreground transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" type="submit">Tìm cơ sở</button>
         {province ? <Link href="/stays" className="inline-flex min-h-12 items-center justify-center rounded-md border border-border px-5 text-sm font-medium hover:bg-muted/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Xóa lọc</Link> : null}
       </form>

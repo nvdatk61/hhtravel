@@ -13,7 +13,7 @@ export const metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="vi" className="bg-background">
+    <html lang="vi" className="bg-background" data-scroll-behavior="smooth">
       <body className={`${geist.variable} ${geistMono.variable} ${cormorant.variable} font-sans`}>{children}</body>
     </html>
   );

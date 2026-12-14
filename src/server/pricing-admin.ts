@@ -11,13 +11,14 @@ import {
   products,
   systemSettings,
 } from "@/db/schema";
+import { moneyField } from "@/lib/validation";
 import { DEFAULT_WEEKEND_DAYS, parseDate, periodsOverlap } from "@/lib/pricing";
 import { requireRole } from "@/server/auth/guard";
 
 const dateString = z
   .string()
   .refine((value) => parseDate(value) !== null, "Ngày không hợp lệ");
-const money = z.coerce.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
+const money = moneyField;
 
 export const holidayInputSchema = z
   .object({
