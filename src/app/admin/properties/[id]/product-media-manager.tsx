@@ -53,7 +53,7 @@ export function ProductMediaManager({
 
         const pathname = `products/${productId}/${crypto.randomUUID()}.${EXTENSION_BY_TYPE[file.type]}`;
         const blob = await upload(pathname, file, {
-          access: "public",
+          access: "private",
           contentType: file.type,
           handleUploadUrl: `/api/admin/products/${productId}/media/upload`,
           multipart: file.size > 5 * 1024 * 1024,
@@ -113,7 +113,7 @@ export function ProductMediaManager({
               <div className="relative aspect-video bg-muted/20">
                 {item.mediaType === "IMAGE" ? (
                   <Image
-                    src={item.fileUrl}
+                    src={`/api/admin/media/${item.id}`}
                     alt={item.fileName}
                     fill
                     sizes="(max-width: 640px) 50vw, 25vw"
@@ -122,7 +122,7 @@ export function ProductMediaManager({
                   />
                 ) : (
                   <video
-                    src={item.fileUrl}
+                    src={`/api/admin/media/${item.id}`}
                     controls
                     preload="metadata"
                     className="size-full object-cover"

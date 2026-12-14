@@ -2,9 +2,9 @@ import { and, eq, isNotNull, isNull, or } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { ALLOWED_MEDIA_TYPES } from "@/lib/media";
+import { streamPrivateBlob } from "@/server/media-stream";
 import { media, products, properties } from "@/db/schema";
 
-const singleByteRange = /^bytes=(?:\d+-\d*|-\d+)$/;
 
 export async function GET(
   request: Request,
@@ -47,50 +47,5 @@ export async function GET(
     return new NextResponse(null, { status: 404 });
   }
 
-  let source: URL;
-  try {
-    source = new URL(asset.fileUrl);
-  } catch {
-    return new NextResponse(null, { status: 404 });
-  }
-  const validBlobHost =
-    source.hostname === "public.blob.vercel-storage.com" ||
-    source.hostname.endsWith(".public.blob.vercel-storage.com");
-  if (source.protocol !== "https:" || source.port || !validBlobHost) {
-    return new NextResponse(null, { status: 404 });
-  }
-
-  const range = request.headers.get("range");
-  if (range && !singleByteRange.test(range)) {
-    return new NextResponse(null, {
-      status: 416,
-      headers: { "Content-Range": "bytes */*", "Cache-Control": "private, no-store" },
-    });
-  }
-
-  try {
-    const upstream = await fetch(source, {
-      cache: "no-store",
-      headers: range ? { Range: range } : undefined,
-    });
-    if (!upstream.ok || !upstream.body) {
-      return new NextResponse(null, { status: upstream.status === 404 ? 404 : 502 });
-    }
-
-    const headers = new Headers({
-      "Content-Type": asset.mimeType,
-      "Content-Disposition": "inline",
-      "Cache-Control": "public, max-age=300, s-maxage=300",
-      "X-Content-Type-Options": "nosniff",
-      "Accept-Ranges": "bytes",
-    });
-    const contentLength = upstream.headers.get("content-length");
-    const contentRange = upstream.headers.get("content-range");
-    if (contentLength) headers.set("Content-Length", contentLength);
-    if (contentRange) headers.set("Content-Range", contentRange);
-
-    return new NextResponse(upstream.body, { status: upstream.status, headers });
-  } catch {
-    return new NextResponse(null, { status: 502 });
-  }
+  return streamPrivateBlob(request, asset, "public, max-age=300, s-maxage=300");
 }
