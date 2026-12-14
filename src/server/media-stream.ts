@@ -21,7 +21,7 @@ export async function streamPrivateBlob(
   } catch {
     return new NextResponse(null, { status: 404 });
   }
-  const validHost = source.hostname.endsWith(".blob.vercel-storage.com");
+  const validHost = source.hostname.endsWith(".private.blob.vercel-storage.com");
   if (source.protocol !== "https:" || source.port || !validHost) {
     return new NextResponse(null, { status: 404 });
   }
