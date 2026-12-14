@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ContactCta } from "@/app/contact-cta";
+import { SiteFooter } from "@/app/site-footer";
 import { listPublicProperties } from "@/server/catalog";
 
 export const metadata = {
@@ -87,6 +89,8 @@ export default async function PublicStaysPage({ searchParams }: { searchParams: 
         )}
       </section>
       <footer className="border-t border-border/50 pt-5 text-xs text-muted-foreground">Mỗi hành trình, một miền ký ức.</footer>
+      <ContactCta />
+      <SiteFooter />
     </main>
   );
 }

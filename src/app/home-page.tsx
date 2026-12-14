@@ -65,15 +65,15 @@ export default function HomePage({ contact }: { contact: Contact }) {
         <div className="hero-shade" />
         <div className="hero-copy" id="main-content">
           <p className="eyebrow hero-eyebrow"><span /> Đơn vị kết nối chỗ nghỉ</p>
-          <h1 id="hero-title">Chúng tôi tìm chỗ nghỉ,<br />bạn chỉ việc <em>chọn nơi muốn ở.</em></h1>
-          <p className="hero-description">HH Travel là cầu nối giữa bạn và các villa, homestay, khách sạn, resort đã được chọn lọc. Xem trước hình ảnh, nói cho chúng tôi ngày bạn muốn đi — phần còn lại để chúng tôi lo.</p>
+          <h1 id="hero-title">Có những nơi<br />khiến ta <em>muốn ở lại.</em></h1>
+          <p className="hero-description">HH Travel đồng hành cùng bạn trên hành trình tìm kiếm những chốn nghỉ phù hợp, để mỗi chuyến đi thêm trọn vẹn và đáng nhớ.</p>
           <div className="flex flex-wrap gap-3">
             <Link className="button button-light" href="/stays">Xem chỗ nghỉ <span aria-hidden="true">↗</span></Link>
             {hasContact ? <a className="button button-light" href="#contact">Nhận tư vấn</a> : null}
           </div>
         </div>
-        <div className="hero-caption"><span>01 / 03</span><span>Một đầu mối, nhiều lựa chọn chỗ nghỉ</span></div>
-        <span className="hero-side-note" aria-hidden="true">VIỆT NAM · KẾT NỐI KHÁCH VÀ CHỖ NGHỈ</span>
+        <div className="hero-caption"><span>01 / 03</span><span>Những chốn nghỉ dành riêng cho hành trình của bạn</span></div>
+        <span className="hero-side-note" aria-hidden="true">ĐI ĐỂ KHÁM PHÁ, NGHỈ ĐỂ CẢM NHẬN</span>
       </section>
 
       <section className="intro section-wrap" id="about" aria-labelledby="intro-title">
@@ -159,6 +159,7 @@ export default function HomePage({ contact }: { contact: Contact }) {
         </a>
         <p>Đơn vị kết nối khách hàng với các cơ sở lưu trú.</p>
         <Link href="/stays">Xem chỗ nghỉ</Link>
+        <Link href="/login">Nhân viên đăng nhập</Link>
         <span>© HH Travel</span>
       </footer>
     </main>

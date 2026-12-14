@@ -9,6 +9,8 @@ const links = [
   { href: "/admin/holidays", label: "Kỳ nghỉ" },
   { href: "/admin/employees", label: "Nhân viên" },
   { href: "/admin/settings", label: "Cài đặt" },
+  { href: "/employee/catalog", label: "Tra cứu nội bộ" },
+  { href: "/", label: "Trang công khai" },
 ];
 
 export function AdminNavigation() {
