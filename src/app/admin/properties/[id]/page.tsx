@@ -8,6 +8,8 @@ import { ProductEditForm } from "./product-edit-form";
 import { PriceForm } from "./price-form";
 import { PropertyEditForm } from "./property-edit-form";
 import { ProductMediaManager } from "./product-media-manager";
+import { ProductAdjustments } from "./product-adjustments";
+import { getProductAdjustments, listHolidays } from "@/server/pricing-admin";
 
 export default async function AdminPropertyDetailPage({
   params,
@@ -25,6 +27,12 @@ export default async function AdminPropertyDetailPage({
     listAccommodationTypes(),
   ]);
   if (!property) notFound();
+
+  const [allHolidays, adjustments] = await Promise.all([
+    listHolidays(),
+    getProductAdjustments(products.map((product) => product.id)),
+  ]);
+  const holidays = allHolidays.filter((holiday) => holiday.isActive);
 
   return (
     <main className="grid gap-7">
@@ -145,6 +153,19 @@ export default async function AdminPropertyDetailPage({
                       <p className="mt-1 font-semibold">{formatVnd(product.weekendPrice)}</p>
                     </div>
                   </div>
+
+                  <ProductAdjustments
+                    propertyId={id}
+                    productId={product.id}
+                    holidays={holidays}
+                    holidayPrices={Object.fromEntries(
+                      adjustments.holidayPrices
+                        .filter((item) => item.productId === product.id)
+                        .map((item) => [item.holidayId, item.price]),
+                    )}
+                    surcharges={adjustments.surcharges.filter((item) => item.productId === product.id)}
+                    promotions={adjustments.promotions.filter((item) => item.productId === product.id)}
+                  />
 
                   <div className="flex flex-wrap gap-3 border-t border-border/40 pt-3">
                     <details className="group/price">

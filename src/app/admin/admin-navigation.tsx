@@ -6,7 +6,9 @@ import { usePathname } from "next/navigation";
 const links = [
   { href: "/admin", label: "Tổng quan" },
   { href: "/admin/properties", label: "Cơ sở lưu trú" },
+  { href: "/admin/holidays", label: "Kỳ nghỉ" },
   { href: "/admin/employees", label: "Nhân viên" },
+  { href: "/admin/settings", label: "Cài đặt" },
 ];
 
 export function AdminNavigation() {

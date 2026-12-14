@@ -1,7 +1,12 @@
 import Image from "next/image";
+import { nightlyPrices } from "@/lib/pricing";
 import type { EmployeeCatalogRow } from "@/server/catalog";
 
-export function EmployeeCatalogResults({ results }: { results: EmployeeCatalogRow[] }) {
+export type StayRange = { checkIn: string; checkOut: string; weekendDays: number[] };
+
+const KIND_LABEL = { HOLIDAY: "Ngày lễ", WEEKEND: "Cuối tuần", WEEKDAY: "Ngày thường" } as const;
+
+export function EmployeeCatalogResults({ results, range }: { results: EmployeeCatalogRow[]; range?: StayRange }) {
   if (results.length === 0) {
     return (
       <div className="grid gap-2 rounded-xl border border-dashed border-border/70 px-5 py-10 text-center">
@@ -50,6 +55,21 @@ export function EmployeeCatalogResults({ results }: { results: EmployeeCatalogRo
                         <li key={`${item.name}-${item.startDate}-${index}`} className="flex flex-wrap items-start justify-between gap-2 border-t border-border/40 pt-2 text-sm">
                           <span><span className="font-medium">{item.name}</span><span className="block text-xs text-muted-foreground">{formatDate(item.startDate)} – {formatDate(item.endDate)}</span></span>
                           <span className="font-semibold">{formatVnd(item.price)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                  {range && row.weekdayPrice !== null && row.weekendPrice !== null ? (
+                    <ul className="grid gap-1 border-t border-border/40 pt-3 text-sm" aria-label="Giá từng đêm trong khoảng ngày">
+                      {nightlyPrices(range.checkIn, range.checkOut, {
+                        weekdayPrice: row.weekdayPrice,
+                        weekendPrice: row.weekendPrice,
+                        holidayPrices: row.holidayPrices,
+                        weekendDays: range.weekendDays,
+                      }).map((night) => (
+                        <li key={night.date} className="flex items-center justify-between gap-2">
+                          <span>{formatDate(night.date)} <span className="text-xs text-muted-foreground">· {night.label ?? KIND_LABEL[night.kind]}</span></span>
+                          <span className="font-semibold">{formatVnd(night.price)}</span>
                         </li>
                       ))}
                     </ul>
