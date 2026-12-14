@@ -12,71 +12,24 @@ const SIGN_IN_PATH = "/sign-in/username";
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCK_MINUTES = 15;
 
-const getAuthHost = (value: string | undefined) => {
-  if (!value) return undefined;
-
-  try {
-    return new URL(value.includes("://") ? value : `https://${value}`).host;
-  } catch {
-    return undefined;
-  }
-};
+const vercelUrl = (host: string | undefined) => (host ? `https://${host}` : undefined);
 
 const authBaseURL =
   process.env.BETTER_AUTH_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : undefined) ??
-  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined) ??
-  process.env.V0_RUNTIME_URL ??
+  vercelUrl(process.env.VERCEL_PROJECT_PRODUCTION_URL) ??
+  vercelUrl(process.env.VERCEL_URL) ??
   "http://localhost:3000";
 
-const authAllowedHosts = Array.from(
+export const trustedOrigins = Array.from(
   new Set(
     [
-      authBaseURL,
-      process.env.BETTER_AUTH_URL,
-      process.env.VERCEL_PROJECT_PRODUCTION_URL,
-      process.env.VERCEL_URL,
-      ...(process.env.NODE_ENV === "development"
-        ? [
-            "localhost:3000",
-            process.env.V0_RUNTIME_URL,
-            process.env.V0_DEV_APP_URL,
-            process.env.V0_BUILD_URL,
-            process.env.V0_SANDBOX_URL,
-          ]
-        : []),
-    ]
-      .map(getAuthHost)
-      .filter((host): host is string => Boolean(host)),
+      new URL(authBaseURL).origin,
+      vercelUrl(process.env.VERCEL_URL),
+      vercelUrl(process.env.VERCEL_PROJECT_PRODUCTION_URL),
+      ...(process.env.BETTER_AUTH_TRUSTED_ORIGINS?.split(",").map((o) => o.trim()) ?? []),
+    ].filter((origin): origin is string => Boolean(origin)),
   ),
 );
-
-export const trustedOrigins = Array.from(
-  new Set([
-    new URL(authBaseURL).origin,
-    ...(process.env.NODE_ENV === "development"
-      ? [
-          "http://localhost:3000",
-          process.env.V0_RUNTIME_URL,
-          process.env.V0_DEV_APP_URL,
-          process.env.V0_BUILD_URL,
-          process.env.V0_SANDBOX_URL,
-        ]
-      : []),
-    ...(process.env.NODE_ENV === "production"
-      ? [
-          process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
-          process.env.VERCEL_PROJECT_PRODUCTION_URL
-            ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-            : undefined,
-        ]
-      : []),
-    ...(process.env.BETTER_AUTH_TRUSTED_ORIGINS
-      ?.split(",")
-      .map((origin) => origin.trim()) ?? []),
-  ].filter((origin): origin is string => Boolean(origin))));
 
 export function isTrustedAppOrigin(request: Request) {
   const origin = request.headers.get("origin");
@@ -85,22 +38,8 @@ export function isTrustedAppOrigin(request: Request) {
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
-  baseURL: {
-    allowedHosts: authAllowedHosts,
-    protocol: process.env.NODE_ENV === "production" ? "https" : "auto",
-    fallback: authBaseURL,
-  },
+  baseURL: authBaseURL,
   trustedOrigins,
-  ...(process.env.NODE_ENV === "development"
-    ? {
-        advanced: {
-          defaultCookieAttributes: {
-            sameSite: "none" as const,
-            secure: true,
-          },
-        },
-      }
-    : {}),
   emailAndPassword: {
     enabled: true,
     disableSignUp: true, // accounts are created by the Admin only
@@ -119,7 +58,8 @@ export const auth = betterAuth({
     },
   },
   session: { expiresIn: 60 * 60 * 8, updateAge: 60 * 60 },
-  rateLimit: { enabled: true, window: 60, max: 20 },
+  // Serverless instances do not share memory, so keep counters in the database.
+  rateLimit: { enabled: true, window: 60, max: 20, storage: "database" },
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
       if (ctx.path !== SIGN_IN_PATH) return;
@@ -129,7 +69,8 @@ export const auth = betterAuth({
       const [u] = await db.select().from(schema.user).where(eq(schema.user.username, name));
       if (!u) return; // let the normal flow return the generic invalid-credentials error
       if (u.lockedUntil && u.lockedUntil > new Date()) {
-        throw new APIError("TOO_MANY_REQUESTS", { message: "Account temporarily locked" });
+        // Same response as a wrong password, so locked accounts are not revealed.
+        throw new APIError("UNAUTHORIZED", { message: "Invalid username or password" });
       }
     }),
     after: createAuthMiddleware(async (ctx) => {
@@ -141,6 +82,7 @@ export const auth = betterAuth({
       if (!u) return;
       const failed = ctx.context.returned instanceof APIError;
       if (failed) {
+        if (u.lockedUntil && u.lockedUntil > new Date()) return; // already locked
         const attempts = u.failedAttempts + 1;
         const lock = attempts >= MAX_FAILED_ATTEMPTS;
         await db

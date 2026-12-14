@@ -77,3 +77,10 @@ describe("catalog input validation", () => {
     expect(employeeFilterSchema.safeParse({ minPrice: "2000000", maxPrice: "1000000" }).success).toBe(false);
   });
 });
+
+describe("escapeLike", () => {
+  it("escapes LIKE wildcards", async () => {
+    const { escapeLike } = await import("./catalog");
+    expect(escapeLike("50%_off\\")).toBe("50\\%\\_off\\\\");
+  });
+});

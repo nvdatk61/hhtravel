@@ -1,16 +1,9 @@
 import { and, eq, isNotNull, isNull, or } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
+import { ALLOWED_MEDIA_TYPES } from "@/lib/media";
 import { media, products, properties } from "@/db/schema";
 
-const supportedMediaTypes = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/avif",
-  "video/mp4",
-  "video/webm",
-]);
 const singleByteRange = /^bytes=(?:\d+-\d*|-\d+)$/;
 
 export async function GET(
@@ -50,7 +43,7 @@ export async function GET(
     )
     .limit(1);
 
-  if (!asset || !supportedMediaTypes.has(asset.mimeType)) {
+  if (!asset || !ALLOWED_MEDIA_TYPES.includes(asset.mimeType)) {
     return new NextResponse(null, { status: 404 });
   }
 
@@ -87,7 +80,7 @@ export async function GET(
     const headers = new Headers({
       "Content-Type": asset.mimeType,
       "Content-Disposition": "inline",
-      "Cache-Control": "private, no-store",
+      "Cache-Control": "public, max-age=300, s-maxage=300",
       "X-Content-Type-Options": "nosniff",
       "Accept-Ranges": "bytes",
     });

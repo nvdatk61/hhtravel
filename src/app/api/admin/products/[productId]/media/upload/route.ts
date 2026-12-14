@@ -5,16 +5,13 @@ import { db } from "@/db";
 import { products } from "@/db/schema";
 import { getCurrentUser } from "@/server/auth/guard";
 import { isTrustedAppOrigin } from "@/server/auth/auth";
-
-const allowedContentTypes = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/avif",
-  "video/mp4",
-  "video/webm",
-];
-const imageExtensions = new Set(["jpg", "jpeg", "png", "webp", "avif"]);
+import {
+  ALLOWED_MEDIA_TYPES,
+  IMAGE_EXTENSIONS,
+  MAX_IMAGE_BYTES,
+  MAX_VIDEO_BYTES,
+  productMediaPathPattern,
+} from "@/lib/media";
 
 export async function POST(
   request: Request,
@@ -38,10 +35,7 @@ export async function POST(
         }
 
         const extension = pathname.split(".").pop()?.toLowerCase() ?? "";
-        const validPath = new RegExp(
-          `^products/${productId}/[a-f0-9-]{36}\\.(?:jpg|jpeg|png|webp|avif|mp4|webm)$`,
-          "i",
-        ).test(pathname);
+        const validPath = productMediaPathPattern(productId).test(pathname);
         if (!validPath) throw new Error("Invalid upload path");
 
         const [product] = await db
@@ -57,10 +51,10 @@ export async function POST(
         if (!product) throw new Error("Product not found");
 
         return {
-          allowedContentTypes,
-          maximumSizeInBytes: imageExtensions.has(extension)
-            ? 15 * 1024 * 1024
-            : 100 * 1024 * 1024,
+          allowedContentTypes: ALLOWED_MEDIA_TYPES,
+          maximumSizeInBytes: IMAGE_EXTENSIONS.has(extension)
+            ? MAX_IMAGE_BYTES
+            : MAX_VIDEO_BYTES,
           tokenPayload: JSON.stringify({ productId, userId: currentUser.id }),
           addRandomSuffix: false,
           allowOverwrite: false,

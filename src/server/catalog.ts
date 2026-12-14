@@ -17,6 +17,9 @@ import {
 } from "@/db/schema";
 import { requireRole } from "@/server/auth/guard";
 
+/** Escapes LIKE wildcards so user input is matched literally. */
+export const escapeLike = (value: string) => value.replace(/[\\%_]/g, (c) => `\\${c}`);
+
 const optionalInteger = z.preprocess(
   (value) => (value === "" || value === null ? undefined : value),
   z.coerce.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional(),
@@ -414,9 +417,9 @@ export async function listEmployeeCatalog(filters: EmployeeFilters) {
     isNull(products.deletedAt),
   ];
 
-  if (filters.province) conditions.push(ilike(properties.province, `%${filters.province}%`));
+  if (filters.province) conditions.push(ilike(properties.province, `%${escapeLike(filters.province)}%`));
   if (filters.q) {
-    const searchPattern = `%${filters.q}%`;
+    const searchPattern = `%${escapeLike(filters.q)}%`;
     conditions.push(
       or(
         ilike(properties.internalName, searchPattern),
@@ -516,7 +519,7 @@ export type EmployeeCatalogRow = Awaited<ReturnType<typeof listEmployeeCatalog>>
 
 export async function listPublicProperties(province?: string) {
   const conditions = [eq(properties.isActive, true), isNull(properties.deletedAt)];
-  if (province) conditions.push(ilike(properties.province, `%${province}%`));
+  if (province) conditions.push(ilike(properties.province, `%${escapeLike(province)}%`));
   const rows = await db
     .select({
       id: properties.id,

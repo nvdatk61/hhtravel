@@ -4,6 +4,7 @@ import Image from "next/image";
 import { upload } from "@vercel/blob/client";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { ALLOWED_MEDIA_TYPES, EXTENSION_BY_TYPE, maxBytesFor } from "@/lib/media";
 import {
   addProductMediaAction,
   deleteProductMediaAction,
@@ -17,25 +18,6 @@ type ProductMedia = {
   fileName: string;
   isCover: boolean;
   displayOrder: number;
-};
-
-const acceptedTypes = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/avif",
-  "video/mp4",
-  "video/webm",
-]);
-const maxImageSize = 15 * 1024 * 1024;
-const maxVideoSize = 100 * 1024 * 1024;
-const extensionByType: Record<string, string> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-  "image/avif": "avif",
-  "video/mp4": "mp4",
-  "video/webm": "webm",
 };
 
 export function ProductMediaManager({
@@ -60,16 +42,16 @@ export function ProductMediaManager({
     try {
       for (const file of Array.from(files)) {
         const isImage = file.type.startsWith("image/");
-        const allowedSize = isImage ? maxImageSize : maxVideoSize;
-        if (!acceptedTypes.has(file.type) || file.size < 1 || file.size > allowedSize) {
+        const allowedSize = maxBytesFor(file.type);
+        if (!ALLOWED_MEDIA_TYPES.includes(file.type) || file.size < 1 || file.size > allowedSize) {
           throw new Error(
             isImage
               ? "Ảnh cần là JPEG, PNG, WebP hoặc AVIF và không quá 15 MB."
-              : "Video cần là MP4 hoặc WebM và không quá 100 MB.",
+              : "Video cần là MP4 hoặc MOV và không quá 500 MB.",
           );
         }
 
-        const pathname = `products/${productId}/${crypto.randomUUID()}.${extensionByType[file.type]}`;
+        const pathname = `products/${productId}/${crypto.randomUUID()}.${EXTENSION_BY_TYPE[file.type]}`;
         const blob = await upload(pathname, file, {
           access: "public",
           contentType: file.type,
@@ -120,7 +102,7 @@ export function ProductMediaManager({
       <div>
         <h4 className="font-semibold">Ảnh và video</h4>
         <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-          Ảnh tối đa 15 MB; video MP4 hoặc WebM tối đa 100 MB. Tệp được lưu ở Blob.
+          Ảnh tối đa 15 MB; video MP4 hoặc MOV tối đa 500 MB. Tệp được lưu ở Blob.
         </p>
       </div>
 
@@ -190,7 +172,7 @@ export function ProductMediaManager({
           ref={inputRef}
           className="sr-only"
           type="file"
-          accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm"
+          accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/quicktime"
           multiple
           disabled={pending}
           onChange={(event) => void handleFiles(event.currentTarget.files)}
