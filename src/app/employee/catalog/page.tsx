@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { employeeFilterSchema, listEmployeeCatalog } from "@/server/catalog";
-import { EmployeeCatalogResults } from "./catalog-results";
+import { nightlyPrices, parseDate } from "@/lib/pricing";
+import { getWeekendDays } from "@/server/pricing-admin";
+import { EmployeeCatalogResults, type StayRange } from "./catalog-results";
 
 export const metadata = { title: "Tra cứu cơ sở lưu trú | HH Travel" };
 
@@ -16,6 +18,25 @@ export default async function EmployeeCatalogPage({ searchParams }: { searchPara
   });
   const activeFilters = filters.success ? filters.data : {};
   const results = filters.success ? await listEmployeeCatalog(activeFilters) : [];
+
+  const checkIn = first(params.checkIn) ?? "";
+  const checkOut = first(params.checkOut) ?? "";
+  let range: StayRange | undefined;
+  let rangeError: string | null = null;
+  if (checkIn || checkOut) {
+    try {
+      if (!parseDate(checkIn) || !parseDate(checkOut)) throw new Error("INVALID_RANGE");
+      const weekendDays = await getWeekendDays();
+      // Validate the range once (order and length); prices are computed per product.
+      nightlyPrices(checkIn, checkOut, { weekdayPrice: 0, weekendPrice: 0, holidayPrices: [], weekendDays });
+      range = { checkIn, checkOut, weekendDays };
+    } catch (error) {
+      rangeError =
+        error instanceof Error && error.message === "RANGE_TOO_LONG"
+          ? "Khoảng ngày tối đa 62 đêm."
+          : "Chọn ngày nhận phòng và ngày trả phòng hợp lệ (ngày trả phải sau ngày nhận).";
+    }
+  }
 
   return (
     <main className="grid gap-7 pb-10">
@@ -43,11 +64,18 @@ export default async function EmployeeCatalogPage({ searchParams }: { searchPara
           <label className="grid content-start gap-2 text-sm font-medium" htmlFor="maxPrice">Đến (VND)
             <input id="maxPrice" className="min-h-12 rounded-md border border-input bg-background px-3 font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring" name="maxPrice" type="number" min="0" step="1" defaultValue={activeFilters.maxPrice ?? ""} />
           </label>
+          <label className="grid content-start gap-2 text-sm font-medium" htmlFor="checkIn">Ngày nhận phòng (xem giá từng đêm)
+            <input id="checkIn" className="min-h-12 rounded-md border border-input bg-background px-3 font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring" name="checkIn" type="date" defaultValue={checkIn} />
+          </label>
+          <label className="grid content-start gap-2 text-sm font-medium" htmlFor="checkOut">Ngày trả phòng
+            <input id="checkOut" className="min-h-12 rounded-md border border-input bg-background px-3 font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring" name="checkOut" type="date" defaultValue={checkOut} />
+          </label>
           <div className="flex flex-col gap-3 pt-1 sm:col-span-2 sm:flex-row xl:col-span-4">
             <button className="min-h-12 rounded-md bg-primary px-5 font-medium text-primary-foreground transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" type="submit">Tìm trong danh mục</button>
             <Link className="inline-flex min-h-12 items-center justify-center rounded-md border border-border px-5 text-sm font-medium hover:bg-muted/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" href="/employee/catalog">Xóa bộ lọc</Link>
           </div>
         </form>
+        {rangeError ? <p className="text-sm text-destructive" role="alert">{rangeError}</p> : null}
         {!filters.success ? <p className="text-sm text-destructive" role="alert">{filters.error.issues[0]?.message ?? "Bộ lọc không hợp lệ. Hãy kiểm tra lại."}</p> : null}
       </section>
 
@@ -56,7 +84,7 @@ export default async function EmployeeCatalogPage({ searchParams }: { searchPara
           <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Danh mục nội bộ</p><h2 id="results-heading" className="mt-1 font-serif text-2xl sm:text-3xl">Kết quả tra cứu</h2></div>
           <p className="text-sm text-muted-foreground" aria-live="polite">{results.length} sản phẩm</p>
         </div>
-        <EmployeeCatalogResults results={results} />
+        <EmployeeCatalogResults results={results} range={range} />
       </section>
     </main>
   );
