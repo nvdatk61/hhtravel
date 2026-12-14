@@ -1,140 +1,147 @@
 # HH Travel
 
-HH Travel is a Vietnamese accommodation catalog and management system (TBMS). It gives internal staff one place to maintain accommodation properties, lodging products, pricing, and media, while employees can search the catalog and customers can browse public listings.
+HH Travel is an accommodation **intermediary**: it connects customers with villas, homestays, hotels and resorts. This repository is its catalog and management system (TBMS). Staff maintain properties, lodging products, pricing and media in one place; employees look up listings to advise customers; customers browse a public catalog and contact HH Travel for advice and a nightly quote. There is no online booking, payment or inventory.
 
 ## Business overview
 
 ### Users and responsibilities
 
-- **Administrator (ADMIN):** manages accommodation properties and lodging products, sets weekday and weekend prices, uploads and organizes product photos/videos, and creates or manages employee accounts.
-- **Employee (EMPLOYEE):** searches the internal catalog and uses accommodation/product information for customer support and sales. Internal names and exact property addresses are intended for staff, not public visitors.
-- **Customer / public visitor:** browses active public properties and their available products, descriptions, and published media without an account. Customers do not see prices, surcharges, promotions, internal names, or exact addresses.
+- **Administrator (ADMIN):** manages properties and lodging products, weekday/weekend/holiday prices, surcharges and promotions, holiday periods, system settings (weekend days, hotline, Facebook), media, and employee accounts. There is exactly one administrator account.
+- **Employee (EMPLOYEE):** read-only lookup of active properties and products (internal names, exact address, photos/videos, capacity, surcharge/promotion descriptions) to advise customers. **Employees never see or search prices**: the lookup query does not select any price, holiday price or surcharge/promotion amount.
+- **Customer / public visitor:** browses active properties and products with photos and videos, without an account. Customers do not see prices, surcharges, promotions, internal names or exact addresses, and contact HH Travel (hotline / Facebook) for a quote.
 
-The system is designed for one administrator account. Employee accounts are created by the administrator. Authentication and role checks are enforced on the server for protected pages and mutations. Employee catalog access is read-only; public queries return only approved public fields.
+Authentication and role checks are enforced on the server for every protected page, server action and route handler. Public queries return only approved public fields.
+
+### Pricing rules
+
+Prices are whole VND **per night**; the system never computes totals. For a given night (identified by its check-in date, Vietnam calendar date):
+
+1. the product's holiday price, if the night falls in an active holiday period and the product has a price for it;
+2. otherwise the weekend price, if the weekday is one of the configured weekend days (default Friday and Saturday);
+3. otherwise the weekday price.
+
+Active holiday periods may not overlap. The rule lives in `src/lib/pricing.ts` (`nightlyPrices`) with unit tests; the Admin settings page controls the weekend days.
 
 ### Main workflows
 
-1. An administrator creates a property with its accommodation type, internal and public names, province/ward, optional internal address, and customer-facing description.
-2. The administrator adds products under a property, including public/internal names, product code, guest capacity, bedrooms, beds, description, and weekday/weekend prices.
-3. The administrator uploads images or videos for a product, chooses the cover media, and can edit, hide/reactivate, or archive catalog records.
-4. Employees search active accommodation and product listings by name/code, location, and weekday-price range; they can review internal addresses, photos/videos, weekday/weekend/holiday prices, surcharges, and promotions without changing catalog data.
-5. Visitors filter the public accommodation catalog by location, view a property, and inspect active product details, descriptions, and media. Public catalog pages do not include prices, surcharges, promotions, internal property names, exact addresses, or original media filenames.
+1. The administrator sets weekend days, hotline and Facebook in `/admin/settings` and defines holiday periods in `/admin/holidays`.
+2. The administrator creates a property (type, internal and public names, province from the official list, optional ward and exact address, description) and adds products (code, names, capacity, bedrooms, beds, weekday/weekend prices).
+3. Per product the administrator enters holiday prices, surcharges and promotions, and uploads images or videos (MP4/MOV) and chooses the cover.
+4. Employees search by keyword and province and review the internal details, without prices.
+5. Visitors filter by province, open a property and a room, and use the contact buttons to reach HH Travel.
 
 ### Application areas
 
 | Route | Audience | Purpose |
 |---|---|---|
-| `/` | Public | HH Travel brand introduction and entry point to the catalog |
-| `/stays` | Public | Browse active accommodation properties |
-| `/stays/[publicId]` | Public | Property details and public lodging-product list |
-| `/stays/[publicId]/rooms/[productId]` | Public | Public product description, capacity, and media gallery (no pricing) |
-| `/api/public/media/[mediaId]` | Public | Streams media only while its property and product remain active; hides original Blob URLs and file names |
-| `/login` | Admin and employees | Username/password sign-in |
-| `/admin` | Admin | Management overview |
-| `/admin/properties` | Admin | Create, list, activate/deactivate, and archive properties |
-| `/admin/properties/[id]` | Admin | Manage property details, products, prices, status, and product media |
-| `/admin/employees` | Admin | Create and manage employee accounts |
-| `/employee` | Employees | Staff landing page |
-| `/employee/catalog` | Employees | Read-only search for active properties/products, internal addresses, media, prices, holiday rates, surcharges, and promotions |
+| `/` | Public | Landing page (HH Travel as intermediary, how it works, contact) |
+| `/stays` | Public | Browse active properties, filter by province |
+| `/stays/[publicId]` | Public | Property details and public product list |
+| `/stays/[publicId]/rooms/[productId]` | Public | Product description, capacity and media gallery (no pricing) |
+| `/api/public/media/[mediaId]` | Public | Streams media only while its property and product are active |
+| `/login` | Admin, employees | Username/password sign-in; `/post-login` routes by role |
+| `/admin` | Admin | Overview |
+| `/admin/properties`, `/admin/properties/[id]` | Admin | Properties, products, prices, holiday prices, surcharges, promotions, media |
+| `/admin/holidays` | Admin | Holiday periods |
+| `/admin/employees` | Admin | Employee accounts |
+| `/admin/settings` | Admin | Weekend days, hotline, Facebook |
+| `/api/admin/media/[mediaId]` | Admin | Preview of any uploaded file |
+| `/employee/catalog` | Employees, Admin | Read-only lookup without prices |
 
 ## Technology stack
 
-- **Web framework:** Next.js 16 App Router, React 19, and TypeScript 6.
-- **Styling:** Tailwind CSS 4 with the project design tokens and responsive UI.
-- **Database:** PostgreSQL, provisioned with Neon for production. `pg` provides connections and Drizzle ORM / Drizzle Kit provide typed queries and schema migrations.
-- **Authentication:** Better Auth with username/password sign-in, database-backed sessions, and ADMIN/EMPLOYEE roles. Password hashing uses Argon2.
-- **Input validation:** Zod schemas validate server action input before database mutations.
-- **Media storage:** Vercel Blob stores product images and videos; the database stores media metadata and associations. Public pages stream approved media through `/api/public/media/[mediaId]`, which checks the owning property/product is still active and avoids exposing original Blob paths or filenames.
-- **Testing and quality:** Vitest, ESLint, and TypeScript checks.
-- **Hosting:** Vercel for the Next.js application.
+- **Web:** Next.js 16 App Router, React 19, TypeScript 6, Tailwind CSS 4.
+- **Database:** PostgreSQL (Neon in production) with `pg` and Drizzle ORM / Drizzle Kit. The pool uses short idle and bounded connect timeouts for serverless Postgres.
+- **Authentication:** Better Auth (username plugin), Argon2 password hashing, database-backed sessions plus a 60 s cookie cache, rate limits stored in the database, and a 15-minute lockout after 5 failed sign-ins.
+- **Validation:** Zod on every server action; money fields accept digits only; provinces must be one of the 34 current provincial-level units (`src/lib/provinces.ts`).
+- **Media:** a **private** Vercel Blob store. Browsers upload directly with a short-lived client token; files are only readable through authorized routes (`/api/public/media`, `/api/admin/media`) that stream them with the server-side token and support byte ranges for video.
+- **Quality:** Vitest, ESLint, `tsc --noEmit`.
+- **Hosting:** Vercel. Keep the Vercel function region and the Neon region the same (ideally Singapore) to avoid slow database round trips.
 
 ### Core data concepts
 
-- `user`, `session`, `account`, and `verification` support authentication; users have a role and active status.
-- `accommodation_types` classifies properties.
-- `properties` contain internal and public names, location, descriptions, and active/archive state.
-- `products` belong to properties and contain lodging details such as product code, capacity, bedrooms, and beds.
-- `product_prices` stores weekday/weekend VND prices; holiday periods and holiday prices are modeled separately.
-- `media` associates an image or video with exactly one property or product, stores file metadata, and identifies cover media.
-- `product_surcharges`, `product_promotions`, and `system_settings` support catalog adjustments and system configuration.
+- `user`, `session`, `account`, `verification`, `rate_limit`: authentication; users have a role and active flag.
+- `accommodation_types` (seeded by migration), `properties` (soft delete via `deleted_at`), `products` (unique code per property).
+- `product_prices` (weekday/weekend), `holiday_periods`, `product_holiday_prices`, `product_surcharges`, `product_promotions`.
+- `media`: one image or video owned by exactly one property or product; at most one cover per owner.
+- `system_settings`: key/value JSON (`weekend_days`, `hotline`, `facebook_url`).
 
 ## Local development
 
 ### Requirements
 
-- Node.js compatible with the project and npm.
-- Docker, if using the provided local PostgreSQL container.
-- PostgreSQL connection string. The checked-in `docker-compose.yml` is for local development only; production uses managed Neon PostgreSQL.
+- Node.js and npm.
+- A PostgreSQL database. Either Docker (`docker compose up -d db`, development only) or a **separate Neon branch** for development. Do not point a development machine at the production database.
+- A Vercel Blob store created with **Private** access (the access mode cannot be changed later) and its read-write token, if you want to test uploads.
 
 ### Start the application
 
 ```bash
 npm install
-docker compose up -d db
-export DATABASE_URL='postgresql://hhtravel:hhtravel@localhost:5432/hhtravel'
-npm run db:migrate
+# create a local environment file with the variables below, then:
+DATABASE_URL='<connection string>' npx drizzle-kit migrate
 npm run dev
 ```
 
-Open `http://localhost:3000`. If a local environment file is preferred, configure the variables below in `.env.development.local` (do not commit secrets).
-
-### Create the initial administrator
-
-After migrations have run, create the one allowed administrator account:
-
-```bash
-ADMIN_USERNAME=admin ADMIN_PASSWORD='<at least 10 characters>' npm run db:seed-admin
-```
-
-The seed script does nothing if an administrator already exists. Sign in at `/login`; the administrator can then create employee accounts from `/admin/employees`.
+Open `http://localhost:3000`. Never commit secrets.
 
 ### Environment variables
 
 | Variable | Required for | Purpose |
 |---|---|---|
-| `DATABASE_URL` | All database-backed routes and migrations | PostgreSQL connection string |
-| `BETTER_AUTH_SECRET` | Authentication, especially production | Secret used to sign/authenticate sessions; keep private |
-| `BETTER_AUTH_URL` | Authentication in local or deployed environments | Canonical application URL used by Better Auth; the app derives a local default in development |
-| `BETTER_AUTH_TRUSTED_ORIGINS` | Optional auth configuration | Additional trusted origins when explicitly needed |
-| `BLOB_READ_WRITE_TOKEN` | Product image/video upload and deletion | Credential supplied by the Vercel Blob integration; never expose to clients |
-| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | Initial admin seed command only | Temporary process environment values used to create the initial admin; do not store or commit them |
+| `DATABASE_URL` | Everything database-backed, migrations | PostgreSQL connection string (use the pooled host on Vercel) |
+| `BETTER_AUTH_SECRET` | Authentication | Long random secret; generate one per environment, e.g. `openssl rand -base64 32` |
+| `BETTER_AUTH_URL` | Authentication | Public base URL, e.g. `http://localhost:3000` |
+| `BETTER_AUTH_TRUSTED_ORIGINS` | Optional | Extra trusted origins (comma separated) |
+| `BLOB_READ_WRITE_TOKEN` | Media upload, preview, delete | Token of the **private** Blob store; server-side only |
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Admin seed command only | Passed on the command line, not stored |
+
+### Create the initial administrator
+
+```bash
+ADMIN_USERNAME=admin ADMIN_PASSWORD='<at least 10 characters>' DATABASE_URL='<connection string>' npm run db:seed-admin
+```
+
+The script does nothing if an administrator already exists. The administrator then creates employees at `/admin/employees`.
+
+### Try the full flow with data
+
+Settings (hotline, Facebook) → holiday period → property → product with prices → holiday price, surcharge, promotion → upload media → create an employee. Then check `/stays` in a private window (no prices) and `/employee/catalog` as the employee (no prices).
 
 ## Database and migrations
 
-- Drizzle schema: `src/db/schema.ts`.
-- Migration files: `drizzle/`.
-- Generate a migration after an intentional schema change: `npm run db:generate`.
-- Apply committed migrations to the configured `DATABASE_URL`: `npm run db:migrate`.
-- Review generated SQL before applying schema changes to a shared or production database.
+- Schema: `src/db/schema.ts`; migrations: `drizzle/`.
+- After a schema change: `npm run db:generate`, review the SQL, then `npm run db:migrate`.
+- **Apply migrations to the target database before deploying code that depends on them.** A missing table (for example `rate_limit`) makes every sign-in fail with HTTP 500.
 
 ## Useful commands
 
 | Command | Purpose |
 |---|---|
-| `npm run dev` | Start the Next.js development server |
-| `npm run build` | Create a production build |
-| `npm run start` | Serve a production build locally |
-| `npm run lint` | Run ESLint |
-| `npm run typecheck` | Run TypeScript without emitting files |
-| `npm test` | Run the Vitest suite |
-| `npm run db:generate` | Generate a Drizzle migration from the schema |
-| `npm run db:migrate` | Apply database migrations |
-| `npm run db:studio` | Open Drizzle Studio |
-| `npm run db:seed-admin` | Create the initial administrator if none exists |
+| `npm run dev` / `build` / `start` | Next.js |
+| `npm run lint` / `typecheck` / `npm test` | ESLint / TypeScript / Vitest |
+| `npm run db:generate` / `db:migrate` / `db:studio` | Drizzle |
+| `npm run db:seed-admin` | Create the initial administrator |
 
 ## Deployment
 
-The web application deploys on Vercel. Production data is stored in Neon PostgreSQL, and product media is stored in Vercel Blob. Configure the production environment variables in the Vercel project, apply pending migrations deliberately before exposing code that depends on them, and verify the production deployment after it becomes Ready. Never include credentials in source, migration files, README examples, or client-side code.
+Vercel hosts the app, Neon the database, Vercel Blob (private store) the media. Set the environment variables on the Vercel project for Production, run pending migrations against the production database yourself (not from an assistant session), then redeploy. After setting or changing a variable, redeploy so it takes effect. Verify sign-in, an upload and a public page after the deployment is Ready.
+
+Notes:
+
+- Vercel's free Hobby plan is for non-commercial use; a business site needs a paid plan.
+- Soft-deleted ("archived") products and properties keep their rows and their Blob files; deleting a single media item removes its Blob file. Failed uploads can leave orphaned Blob files.
+- Cached public media can take up to five minutes to disappear after a property is hidden.
 
 ## Project structure
 
 ```text
 src/
-  app/       Next.js routes for public, admin, employee, and login experiences
-  db/        Drizzle schema and PostgreSQL connection
-  server/    Authentication guards and catalog/employee business logic
-  components/ Shared UI components
-  lib/       Shared utilities
-scripts/     Operational scripts, including initial admin creation
-drizzle/     Versioned PostgreSQL migrations
+  app/        Routes: public, admin, employee, login, API
+  components/ Shared form components
+  db/         Drizzle schema and PostgreSQL connection
+  lib/        Pricing rules, provinces, media rules, validation
+  server/     Auth guards, catalog, pricing admin, employees, media streaming
+scripts/      Operational scripts (initial admin)
+drizzle/      Versioned migrations
 ```
