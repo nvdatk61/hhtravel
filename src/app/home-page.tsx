@@ -48,7 +48,10 @@ export default function HomePage({ contact }: { contact: Contact }) {
           <Link href="/stays">Chỗ nghỉ</Link>
           <a href="#contact">Liên hệ</a>
         </nav>
-        <Link className="header-cta" href="/stays">Xem chỗ nghỉ <span aria-hidden="true">↗</span></Link>
+        <div className="header-actions">
+          <Link className="header-cta" href="/stays">Xem chỗ nghỉ <span aria-hidden="true">↗</span></Link>
+          <Link className="header-login" href="/login" aria-label="Đăng nhập dành cho nhân viên và quản trị viên">Đăng nhập</Link>
+        </div>
       </header>
 
       <section className="hero" id="top" aria-labelledby="hero-title">
