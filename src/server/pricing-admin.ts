@@ -2,6 +2,7 @@ import "server-only";
 
 import { and, asc, eq, inArray, isNull, ne } from "drizzle-orm";
 import { z } from "zod";
+import type { PublicContact } from "@/lib/contact";
 import { db } from "@/db";
 import {
   holidayPeriods,
@@ -44,12 +45,26 @@ export const settingsInputSchema = z.object({
     .min(1, "Chọn ít nhất một ngày cuối tuần")
     .max(7),
   hotline: z.string().trim().max(30).optional().or(z.literal("")),
+  zalo: z
+    .string()
+    .trim()
+    .max(20)
+    .refine((v) => v === "" || /^[\d\s+().-]{8,20}$/.test(v), "Số Zalo chỉ gồm chữ số")
+    .optional(),
+  email: z
+    .string()
+    .trim()
+    .max(150)
+    .refine((v) => v === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "Email không hợp lệ")
+    .optional(),
   facebookUrl: z
     .string()
     .trim()
     .max(300)
     .refine((v) => v === "" || /^https:\/\//i.test(v), "Liên kết phải bắt đầu bằng https://")
     .optional(),
+  address: z.string().trim().max(300).optional(),
+  hours: z.string().trim().max(100).optional(),
 });
 
 export type HolidayInput = z.infer<typeof holidayInputSchema>;
@@ -73,26 +88,27 @@ export async function getWeekendDays(): Promise<number[]> {
 }
 
 /** Contact details shown on the public site. Not role-gated; contains no secrets. */
-export async function getPublicContact() {
-  const [hotline, facebookUrl] = await Promise.all([
-    readSetting<string>("hotline"),
-    readSetting<string>("facebook_url"),
-  ]);
+export async function getPublicContact(): Promise<PublicContact> {
+  const [hotline, zalo, email, facebookUrl, address, hours] = await Promise.all(
+    CONTACT_KEYS.map((key) => readSetting<string>(key)),
+  );
+  const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
   return {
-    hotline: typeof hotline === "string" ? hotline.trim() : "",
-    facebookUrl:
-      typeof facebookUrl === "string" && /^https:\/\//i.test(facebookUrl) ? facebookUrl : "",
+    hotline: text(hotline),
+    zalo: text(zalo),
+    email: text(email),
+    facebookUrl: /^https:\/\//i.test(text(facebookUrl)) ? text(facebookUrl) : "",
+    address: text(address),
+    hours: text(hours),
   };
 }
 
+const CONTACT_KEYS = ["hotline", "zalo", "email", "facebook_url", "address", "hours"] as const;
+
 export async function getAdminSettings() {
   await requireRole("ADMIN");
-  const [weekendDays, hotline, facebookUrl] = await Promise.all([
-    getWeekendDays(),
-    readSetting<string>("hotline"),
-    readSetting<string>("facebook_url"),
-  ]);
-  return { weekendDays, hotline: hotline ?? "", facebookUrl: facebookUrl ?? "" };
+  const [weekendDays, contact] = await Promise.all([getWeekendDays(), getPublicContact()]);
+  return { weekendDays, ...contact };
 }
 
 async function writeSetting(key: string, value: unknown) {
@@ -108,8 +124,14 @@ async function writeSetting(key: string, value: unknown) {
 export async function updateSettings(input: z.infer<typeof settingsInputSchema>) {
   await requireRole("ADMIN");
   await writeSetting("weekend_days", [...new Set(input.weekendDays)].sort());
-  await writeSetting("hotline", input.hotline ?? "");
-  await writeSetting("facebook_url", input.facebookUrl ?? "");
+  await Promise.all([
+    writeSetting("hotline", input.hotline ?? ""),
+    writeSetting("zalo", input.zalo ?? ""),
+    writeSetting("email", input.email ?? ""),
+    writeSetting("facebook_url", input.facebookUrl ?? ""),
+    writeSetting("address", input.address ?? ""),
+    writeSetting("hours", input.hours ?? ""),
+  ]);
 }
 
 // ---- holiday periods ------------------------------------------------------
