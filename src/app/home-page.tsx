@@ -43,8 +43,6 @@ export default function HomePage({ contact }: { contact: Contact }) {
           <span className="wordmark-name">TRAVEL</span>
         </a>
         <nav className="main-nav" aria-label="Điều hướng chính">
-          <a href="#about">Chúng tôi là ai</a>
-          <a href="#how">Cách hoạt động</a>
           <Link href="/stays">Chỗ nghỉ</Link>
           <a href="#contact">Liên hệ</a>
         </nav>
@@ -79,31 +77,6 @@ export default function HomePage({ contact }: { contact: Contact }) {
         <span className="hero-side-note" aria-hidden="true">ĐI ĐỂ KHÁM PHÁ, NGHỈ ĐỂ CẢM NHẬN</span>
       </section>
 
-      <section className="intro section-wrap" id="about" aria-labelledby="intro-title">
-        <p className="eyebrow"><span /> HH Travel là ai</p>
-        <div className="intro-content">
-          <h2 id="intro-title">Đứng giữa để<br />việc tìm chỗ nghỉ <em>nhẹ nhàng hơn.</em></h2>
-          <div className="intro-copy">
-            <p>HH Travel không phải một cơ sở lưu trú. Chúng tôi là đơn vị trung gian: làm việc với nhiều chủ villa, homestay, khách sạn và resort, rồi giúp bạn tìm đúng nơi cho chuyến đi của mình.</p>
-            <p>Thay vì tự liên hệ từng nơi, bạn chỉ cần làm việc với một đầu mối. Chúng tôi nắm thông tin, giá theo từng thời điểm và các ưu đãi hiện có của từng cơ sở để tư vấn cho bạn.</p>
-            <a className="text-link" href="#how">Xem cách chúng tôi làm việc <span aria-hidden="true">↗</span></a>
-          </div>
-        </div>
-        <div className="intro-note"><span>HH</span><span>Một đầu mối,<br />nhiều lựa chọn phù hợp.</span></div>
-      </section>
-
-      <section className="values section-wrap" id="how" aria-labelledby="how-title">
-        <div className="values-heading">
-          <p className="eyebrow"><span /> Cách hoạt động</p>
-          <h2 id="how-title">Ba bước để có<br /><em>chỗ nghỉ phù hợp.</em></h2>
-        </div>
-        <div className="values-list">
-          <article className="value-item"><span className="value-symbol">01</span><div><h3>Xem và chọn</h3><p>Duyệt các chỗ nghỉ theo khu vực, xem ảnh, video và thông tin phòng ngay trên website.</p></div></article>
-          <article className="value-item"><span className="value-symbol">02</span><div><h3>Liên hệ HH Travel</h3><p>Cho chúng tôi biết nơi bạn thích, ngày đi và số người. Nhân viên sẽ tư vấn và báo giá theo đúng ngày bạn chọn.</p></div></article>
-          <article className="value-item"><span className="value-symbol">03</span><div><h3>Chúng tôi kết nối</h3><p>Sau khi bạn chốt lựa chọn, chúng tôi làm việc với cơ sở lưu trú để hoàn tất cho chuyến đi của bạn.</p></div></article>
-        </div>
-      </section>
-
       <section className="destinations" id="destinations" aria-labelledby="destinations-title">
         <div className="section-wrap destination-heading">
           <div>
@@ -126,18 +99,6 @@ export default function HomePage({ contact }: { contact: Contact }) {
               </div>
             </Link>
           ))}
-        </div>
-      </section>
-
-      <section className="values section-wrap" id="values" aria-labelledby="values-title">
-        <div className="values-heading">
-          <p className="eyebrow"><span /> Vì sao qua HH Travel</p>
-          <h2 id="values-title">Bớt tìm kiếm.<br /><em>Thêm yên tâm.</em></h2>
-        </div>
-        <div className="values-list">
-          <article className="value-item"><span className="value-symbol">01</span><div><h3>Một đầu mối cho nhiều nơi</h3><p>Không cần nhắn tin hỏi từng chủ nhà. Chúng tôi tổng hợp thông tin các cơ sở để bạn dễ so sánh.</p></div></article>
-          <article className="value-item"><span className="value-symbol">02</span><div><h3>Báo giá đúng ngày bạn đi</h3><p>Giá lưu trú khác nhau giữa ngày thường, cuối tuần và dịp lễ. Chúng tôi báo giá từng đêm theo đúng ngày của bạn.</p></div></article>
-          <article className="value-item"><span className="value-symbol">03</span><div><h3>Rõ ràng trước khi quyết định</h3><p>Hình ảnh, video, sức chứa, phụ thu và ưu đãi hiện có đều được nói rõ trong lúc tư vấn.</p></div></article>
         </div>
       </section>
 
