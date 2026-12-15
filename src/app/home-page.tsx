@@ -43,7 +43,8 @@ export default function HomePage({ contact }: { contact: Contact }) {
           <span className="wordmark-name">TRAVEL</span>
         </a>
         <nav className="main-nav" aria-label="Điều hướng chính">
-          <Link href="/stays">Chỗ nghỉ</Link>
+          <a href="#destinations">Điểm đến</a>
+          <Link href="/stays">Tất cả chỗ nghỉ</Link>
           <a href="#contact">Liên hệ</a>
         </nav>
         <div className="header-actions">
@@ -68,8 +69,8 @@ export default function HomePage({ contact }: { contact: Contact }) {
           <p className="eyebrow hero-eyebrow"><span /> Đơn vị kết nối chỗ nghỉ</p>
           <h1 id="hero-title">Có những nơi<br />khiến ta <em>muốn ở lại.</em></h1>
           <p className="hero-description">HH Travel đồng hành cùng bạn trên hành trình tìm kiếm những chốn nghỉ phù hợp, để mỗi chuyến đi thêm trọn vẹn và đáng nhớ.</p>
-          <div className="flex flex-wrap gap-3">
-            <Link className="button button-light" href="/stays">Xem chỗ nghỉ <span aria-hidden="true">↗</span></Link>
+          <div className="hero-actions">
+            <Link className="button button-solid" href="/stays">Xem chỗ nghỉ <span aria-hidden="true">↗</span></Link>
             {hasContact ? <a className="button button-light" href="#contact">Nhận tư vấn</a> : null}
           </div>
         </div>
@@ -106,7 +107,7 @@ export default function HomePage({ contact }: { contact: Contact }) {
         <div className="closing-inner section-wrap">
           <p className="eyebrow"><span /> Liên hệ HH Travel</p>
           <h2 id="closing-title">Bạn đã thấy nơi ưng ý?<br /><em>Hãy nói với chúng tôi.</em></h2>
-          <div className="flex flex-wrap justify-center gap-3">
+          <div className="closing-actions">
             {telHref ? <a className="button button-dark" href={telHref}>Gọi {contact.hotline} <span aria-hidden="true">↗</span></a> : null}
             {contact.facebookUrl ? (
               <a className="button button-dark" href={contact.facebookUrl} target="_blank" rel="noopener noreferrer">Nhắn qua Facebook <span aria-hidden="true">↗</span></a>
@@ -122,8 +123,10 @@ export default function HomePage({ contact }: { contact: Contact }) {
           <span className="wordmark-mark">HH</span><span className="wordmark-name">TRAVEL</span>
         </a>
         <p>Đơn vị kết nối khách hàng với các cơ sở lưu trú.</p>
-        <Link href="/stays">Xem chỗ nghỉ</Link>
-        <Link href="/login">Nhân viên đăng nhập</Link>
+        <nav className="footer-links" aria-label="Liên kết chân trang">
+          <Link href="/stays">Xem chỗ nghỉ</Link>
+          <Link href="/login">Nhân viên đăng nhập</Link>
+        </nav>
         <span>© HH Travel</span>
       </footer>
     </main>
