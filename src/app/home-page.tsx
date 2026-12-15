@@ -3,34 +3,17 @@ import Link from "next/link";
 
 type Contact = { hotline: string; facebookUrl: string };
 
-const destinations = [
-  {
-    name: "Quy Nhơn",
-    region: "Miền biển · Gia Lai",
-    province: "Gia Lai",
-    image: "/images/coastal-retreat.png",
-    alt: "Khu nghỉ dưỡng nhỏ nép bên bờ biển xanh ở Việt Nam",
-    number: "01",
-  },
-  {
-    name: "Đà Lạt",
-    region: "Miền cao nguyên · Lâm Đồng",
-    province: "Lâm Đồng",
-    image: "/images/highland-retreat.png",
-    alt: "Nhà nghỉ gỗ giữa rừng thông phủ sương sớm",
-    number: "02",
-  },
-  {
-    name: "Hội An",
-    region: "Miền di sản · Đà Nẵng",
-    province: "Đà Nẵng",
-    image: "/images/heritage-retreat.png",
-    alt: "Khoảng sân yên tĩnh trong một căn nhà nghỉ phong cách Hội An",
-    number: "03",
-  },
-];
+type FeaturedStay = {
+  publicId: string;
+  publicName: string;
+  province: string;
+  ward: string | null;
+  typeName: string;
+  productCount: number;
+  coverMediaId: number | null;
+};
 
-export default function HomePage({ contact }: { contact: Contact }) {
+export default function HomePage({ contact, stays }: { contact: Contact; stays: FeaturedStay[] }) {
   const telHref = contact.hotline ? `tel:${contact.hotline.replace(/[^\d+]/g, "")}` : "";
   const hasContact = Boolean(contact.hotline || contact.facebookUrl);
 
@@ -43,7 +26,7 @@ export default function HomePage({ contact }: { contact: Contact }) {
           <span className="wordmark-name">TRAVEL</span>
         </a>
         <nav className="main-nav" aria-label="Điều hướng chính">
-          <a href="#destinations">Điểm đến</a>
+          {stays.length > 0 ? <a href="#destinations">Cơ sở nổi bật</a> : null}
           <Link href="/stays">Tất cả chỗ nghỉ</Link>
           <a href="#contact">Liên hệ</a>
         </nav>
@@ -78,30 +61,39 @@ export default function HomePage({ contact }: { contact: Contact }) {
         <span className="hero-side-note" aria-hidden="true">ĐI ĐỂ KHÁM PHÁ, NGHỈ ĐỂ CẢM NHẬN</span>
       </section>
 
-      <section className="destinations" id="destinations" aria-labelledby="destinations-title">
-        <div className="section-wrap destination-heading">
-          <div>
-            <p className="eyebrow"><span /> Khu vực đang có chỗ nghỉ</p>
-            <h2 id="destinations-title">Chọn một miền,<br /><em>xem những nơi có thể ở.</em></h2>
+      {stays.length > 0 ? (
+        <section className="destinations" id="destinations" aria-labelledby="destinations-title">
+          <div className="section-wrap destination-heading">
+            <div>
+              <p className="eyebrow"><span /> Cơ sở đang có chỗ nghỉ</p>
+              <h2 id="destinations-title">Chọn một nơi,<br /><em>xem những phòng có thể ở.</em></h2>
+            </div>
+            <div className="destination-side">
+              <p className="destination-blurb">Mỗi cơ sở đều có hình ảnh và thông tin chi tiết từng loại phòng để bạn dễ so sánh.</p>
+              <Link className="text-link-light" href="/stays">Xem tất cả cơ sở <span aria-hidden="true">↗</span></Link>
+            </div>
           </div>
-          <p className="destination-blurb">Bắt đầu từ khu vực bạn muốn đến. Mỗi cơ sở đều có hình ảnh và thông tin chi tiết từng loại phòng để bạn dễ so sánh.</p>
-        </div>
-        <div className="destination-grid section-wrap">
-          {destinations.map((destination) => (
-            <Link className="destination-card" href={`/stays?province=${encodeURIComponent(destination.province)}`} key={destination.number}>
-              <div className="destination-image-wrap">
-                <Image src={destination.image} alt={destination.alt} fill sizes="(max-width: 700px) 100vw, 33vw" className="destination-image" />
-                <span className="destination-number">{destination.number}</span>
-                <span className="destination-arrow" aria-hidden="true">↗</span>
-              </div>
-              <div className="destination-info">
-                <div><h3>{destination.name}</h3><p>{destination.region}</p></div>
-                <span aria-hidden="true">Xem chỗ nghỉ</span>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
+          <div className="destination-grid section-wrap">
+            {stays.map((stay, index) => (
+              <Link className="destination-card" href={`/stays/${stay.publicId}`} key={stay.publicId}>
+                <div className="destination-image-wrap">
+                  {stay.coverMediaId ? (
+                    <Image src={`/api/public/media/${stay.coverMediaId}`} alt={`${stay.publicName} — ảnh đại diện`} fill sizes="(max-width: 700px) 100vw, 33vw" unoptimized className="destination-image" />
+                  ) : (
+                    <span className="destination-placeholder">Hình ảnh đang được cập nhật</span>
+                  )}
+                  <span className="destination-number">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="destination-arrow" aria-hidden="true">↗</span>
+                </div>
+                <div className="destination-info">
+                  <div><h3>{stay.publicName}</h3><p>{stay.typeName} · {stay.province}{stay.ward ? ` · ${stay.ward}` : ""}</p></div>
+                  <span aria-hidden="true">{stay.productCount} lựa chọn</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <section className="closing" id="contact" aria-labelledby="closing-title">
         <div className="closing-inner section-wrap">
