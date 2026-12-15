@@ -94,40 +94,31 @@ export default function HomePage({ contact, stays }: { contact: PublicContact; s
         </section>
       ) : null}
 
-      <section className="closing" id="contact" aria-labelledby="closing-title">
-        <div className="closing-inner section-wrap">
-          <div className="closing-copy">
-            <p className="eyebrow"><span /> Liên hệ HH Travel</p>
-            <h2 id="closing-title">Bạn đã thấy nơi ưng ý?<br /><em>Hãy nói với chúng tôi.</em></h2>
-            <p className="closing-note">Gửi kèm tên chỗ nghỉ, ngày đi và số người để chúng tôi tư vấn nhanh hơn.</p>
+      <footer className="site-footer" id="contact" aria-labelledby="footer-title">
+        <div className="footer-inner section-wrap">
+          <div className="footer-brand">
+            <a className="wordmark footer-wordmark" href="#top" aria-label="HH Travel, về đầu trang">
+              <span className="wordmark-mark">HH</span><span className="wordmark-name">TRAVEL</span>
+            </a>
+            <p id="footer-title">Đơn vị kết nối khách hàng với các cơ sở lưu trú.</p>
+            <p className="footer-note">Gửi kèm tên chỗ nghỉ, ngày đi và số người để chúng tôi tư vấn nhanh hơn.</p>
           </div>
-          <div className="closing-channels">
-            {hasContact ? (
-              <dl className="contact-info">
-                {contact.hotline ? <div><dt>Hotline</dt><dd>{contact.hotline}</dd></div> : null}
-                {contact.zalo ? <div><dt>Zalo</dt><dd>{contact.zalo}</dd></div> : null}
-                {contact.email ? <div><dt>Email</dt><dd>{contact.email}</dd></div> : null}
-                {contact.facebookUrl ? <div><dt>Facebook</dt><dd>{contact.facebookUrl.replace(/^https:\/\/(www\.)?/i, "")}</dd></div> : null}
-                {contact.address ? <div><dt>Văn phòng</dt><dd>{contact.address}</dd></div> : null}
-                {contact.hours ? <div><dt>Giờ làm việc</dt><dd>{contact.hours}</dd></div> : null}
-              </dl>
-            ) : (
-              <div className="closing-actions"><Link className="button button-dark" href="/stays">Xem chỗ nghỉ <span aria-hidden="true">↗</span></Link></div>
-            )}
-          </div>
+          {hasContact ? (
+            <dl className="footer-contact">
+              {contact.hotline ? <div><dt>Hotline</dt><dd>{contact.hotline}</dd></div> : null}
+              {contact.zalo ? <div><dt>Zalo</dt><dd>{contact.zalo}</dd></div> : null}
+              {contact.email ? <div><dt>Email</dt><dd>{contact.email}</dd></div> : null}
+              {contact.facebookUrl ? <div><dt>Facebook</dt><dd>{contact.facebookUrl.replace(/^https:\/\/(www\.)?/i, "")}</dd></div> : null}
+              {contact.address ? <div><dt>Văn phòng</dt><dd>{contact.address}</dd></div> : null}
+              {contact.hours ? <div><dt>Giờ làm việc</dt><dd>{contact.hours}</dd></div> : null}
+            </dl>
+          ) : null}
+          <nav className="footer-links" aria-label="Liên kết chân trang">
+            <Link href="/stays">Xem chỗ nghỉ</Link>
+            <Link href="/login">Nhân viên đăng nhập</Link>
+          </nav>
         </div>
-      </section>
-
-      <footer className="site-footer">
-        <a className="wordmark footer-wordmark" href="#top" aria-label="HH Travel, về đầu trang">
-          <span className="wordmark-mark">HH</span><span className="wordmark-name">TRAVEL</span>
-        </a>
-        <p>Đơn vị kết nối khách hàng với các cơ sở lưu trú.</p>
-        <nav className="footer-links" aria-label="Liên kết chân trang">
-          <Link href="/stays">Xem chỗ nghỉ</Link>
-          <Link href="/login">Nhân viên đăng nhập</Link>
-        </nav>
-        <span>© HH Travel</span>
+        <p className="footer-copy section-wrap">© HH Travel</p>
       </footer>
     </main>
   );
