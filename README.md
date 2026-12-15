@@ -24,7 +24,7 @@ Active holiday periods may not overlap. The rule lives in `src/lib/pricing.ts` (
 
 ### Main workflows
 
-1. The administrator sets weekend days, hotline and Facebook in `/admin/settings` and defines holiday periods in `/admin/holidays`.
+1. The administrator sets weekend days and the public contact channels (hotline, Zalo, email, Facebook, office address, working hours) in `/admin/settings` and defines holiday periods in `/admin/holidays`.
 2. The administrator creates a property (type, internal and public names, province from the official list, optional ward and exact address, description) and adds products (code, names, capacity, bedrooms, beds, weekday/weekend prices).
 3. Per product the administrator enters holiday prices, surcharges and promotions, and uploads images or videos (MP4/MOV) and chooses the cover.
 4. Employees search by keyword and province and review the internal details, without prices.
@@ -44,7 +44,7 @@ Active holiday periods may not overlap. The rule lives in `src/lib/pricing.ts` (
 | `/admin/properties`, `/admin/properties/[id]` | Admin | Properties, products, prices, holiday prices, surcharges, promotions, media |
 | `/admin/holidays` | Admin | Holiday periods |
 | `/admin/employees` | Admin | Employee accounts |
-| `/admin/settings` | Admin | Weekend days, hotline, Facebook |
+| `/admin/settings` | Admin | Weekend days and public contact channels |
 | `/api/admin/media/[mediaId]` | Admin | Preview of any uploaded file |
 | `/employee/catalog` | Employees, Admin | Read-only lookup without prices |
 
@@ -64,7 +64,7 @@ Active holiday periods may not overlap. The rule lives in `src/lib/pricing.ts` (
 - `accommodation_types` (seeded by migration), `properties` (soft delete via `deleted_at`), `products` (unique code per property).
 - `product_prices` (weekday/weekend), `holiday_periods`, `product_holiday_prices`, `product_surcharges`, `product_promotions`.
 - `media`: one image or video owned by exactly one property or product; at most one cover per owner.
-- `system_settings`: key/value JSON (`weekend_days`, `hotline`, `facebook_url`).
+- `system_settings`: key/value JSON (`weekend_days`, `hotline`, `zalo`, `email`, `facebook_url`, `address`, `hours`).
 
 ## Local development
 

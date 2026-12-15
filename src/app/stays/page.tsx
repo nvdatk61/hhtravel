@@ -1,7 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ContactCta } from "@/app/contact-cta";
-import { SiteFooter } from "@/app/site-footer";
+import { ListingCard } from "@/components/listing-card";
 import { Field, ProvinceSelect } from "@/components/form";
 import { listPublicProperties } from "@/server/catalog";
 
@@ -19,79 +17,50 @@ export default async function PublicStaysPage({ searchParams }: { searchParams: 
   const stays = await listPublicProperties(province || undefined);
 
   return (
-    <main className="mx-auto grid min-h-screen max-w-6xl content-start gap-8 px-5 py-8 sm:px-8 sm:py-12">
-      <header className="grid gap-5 border-b border-border/50 pb-7 sm:pb-10">
-        <div className="flex items-center justify-between gap-4">
-          <Link href="/" className="wordmark text-foreground" aria-label="HH Travel, về trang chủ">
-            <span className="wordmark-mark">HH</span><span className="wordmark-name">TRAVEL</span>
-          </Link>
-          <Link href="/" className="text-sm text-muted-foreground underline-offset-4 hover:underline">Trang chủ</Link>
-        </div>
-        <div className="grid gap-3 pt-3">
-          <p className="eyebrow"><span /> Danh mục công khai</p>
-          <h1 className="max-w-3xl font-serif text-4xl leading-none tracking-tight text-balance sm:text-6xl">Những chốn nghỉ <em className="text-primary">đáng nhớ.</em></h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">Tìm cơ sở lưu trú theo điểm đến, rồi khám phá không gian và những lựa chọn phù hợp cho hành trình của bạn.</p>
-        </div>
+    <main className="destinations page-main">
+      <header className="section-wrap page-heading">
+        <p className="eyebrow"><span /> Danh mục công khai</p>
+        <h1>Những chốn nghỉ <em>đáng nhớ.</em></h1>
+        <p className="page-lead">Tìm cơ sở lưu trú theo điểm đến, rồi khám phá không gian và những lựa chọn phù hợp cho hành trình của bạn.</p>
       </header>
 
-      <form method="get" className="grid gap-3 rounded-xl border border-border/70 bg-card p-4 sm:grid-cols-[1fr_auto_auto] sm:items-end sm:p-5">
+      <form method="get" className="section-wrap page-filter">
         <Field label="Tỉnh / thành phố">
           <ProvinceSelect defaultValue={province} allLabel="Tất cả tỉnh / thành phố" />
         </Field>
-        <button className="min-h-12 rounded-md bg-primary px-5 font-medium text-primary-foreground transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" type="submit">Tìm cơ sở</button>
-        {province ? <Link href="/stays" className="inline-flex min-h-12 items-center justify-center rounded-md border border-border px-5 text-sm font-medium hover:bg-muted/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Xóa lọc</Link> : null}
+        <button className="button button-solid" type="submit">Tìm cơ sở</button>
+        {province ? <Link href="/stays" className="button button-light">Xóa lọc</Link> : null}
       </form>
 
-      <section className="grid gap-5" aria-labelledby="stays-heading">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">HH Travel · Việt Nam</p>
-            <h2 id="stays-heading" className="mt-1 font-serif text-2xl sm:text-3xl">{province ? `Gợi ý tại ${province}` : "Điểm dừng được tuyển chọn"}</h2>
-          </div>
-          <p className="text-sm text-muted-foreground" aria-live="polite">{stays.length} {stays.length === 1 ? "cơ sở" : "cơ sở"}</p>
+      <section className="section-wrap" aria-labelledby="stays-heading">
+        <div className="page-count">
+          <h2 id="stays-heading">{province ? `Gợi ý tại ${province}` : "Điểm dừng được tuyển chọn"}</h2>
+          <p aria-live="polite">{stays.length} cơ sở</p>
         </div>
-
         {stays.length ? (
-          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label="Cơ sở lưu trú">
-            {stays.map((stay) => (
-              <li key={stay.publicId} className="min-w-0">
-                <article className="group h-full overflow-hidden rounded-xl border border-border/60 bg-card transition hover:border-primary/50">
-                  <Link href={`/stays/${stay.publicId}`} className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" aria-label={`Khám phá ${stay.publicName}`}>
-                    <div className="relative aspect-[4/3] overflow-hidden bg-muted/10">
-                      {stay.coverMediaId ? (
-                        <Image src={`/api/public/media/${stay.coverMediaId}`} alt={`${stay.publicName} — ảnh đại diện`} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" unoptimized className="object-cover transition duration-500 group-hover:scale-[1.03]" />
-                      ) : (
-                        <div className="flex size-full items-center justify-center px-6 text-center text-sm text-muted-foreground">Hình ảnh đang được cập nhật</div>
-                      )}
-                      <span className="absolute left-3 top-3 bg-background/90 px-3 py-1.5 text-xs font-medium text-foreground">{stay.typeName}</span>
-                    </div>
-                    <div className="grid gap-3 p-4 sm:p-5">
-                      <div className="grid gap-1.5">
-                        <p className="text-xs font-medium tracking-wide text-muted-foreground">{stay.province}{stay.ward ? ` · ${stay.ward}` : ""}</p>
-                        <h3 className="font-serif text-2xl leading-tight">{stay.publicName}</h3>
-                      </div>
-                      {stay.description ? <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">{stay.description}</p> : <p className="text-sm leading-relaxed text-muted-foreground">Một điểm dừng để bạn khám phá nhịp sống và vẻ đẹp địa phương.</p>}
-                      <div className="flex items-center justify-between gap-3 border-t border-border/50 pt-3 text-sm">
-                        <span className="text-muted-foreground">{stay.productCount} lựa chọn lưu trú</span>
-                        <span className="font-medium text-primary">Khám phá <span aria-hidden="true">↗</span></span>
-                      </div>
-                    </div>
-                  </Link>
-                </article>
-              </li>
+          <div className="destination-grid" role="list" aria-label="Cơ sở lưu trú">
+            {stays.map((stay, index) => (
+              <div role="listitem" key={stay.publicId}>
+                <ListingCard
+                  href={`/stays/${stay.publicId}`}
+                  mediaId={stay.coverMediaId}
+                  alt={`${stay.publicName} — ảnh đại diện`}
+                  title={stay.publicName}
+                  meta={`${stay.typeName} · ${stay.province}${stay.ward ? ` · ${stay.ward}` : ""}`}
+                  aside={`${stay.productCount} lựa chọn`}
+                  index={index}
+                />
+              </div>
             ))}
-          </ul>
+          </div>
         ) : (
-          <div className="grid gap-2 rounded-xl border border-dashed border-border/70 px-5 py-10 text-center">
-            <h3 className="font-serif text-2xl">Chưa có điểm dừng phù hợp</h3>
-            <p className="text-sm leading-relaxed text-muted-foreground">Thử một tỉnh hoặc thành phố khác để xem các cơ sở đang hoạt động.</p>
-            {province ? <Link href="/stays" className="mx-auto mt-2 min-h-11 content-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground">Xem tất cả cơ sở</Link> : null}
+          <div className="page-empty">
+            <h3>Chưa có điểm dừng phù hợp</h3>
+            <p>Thử một tỉnh hoặc thành phố khác để xem các cơ sở đang hoạt động.</p>
+            {province ? <Link href="/stays" className="button button-solid">Xem tất cả cơ sở</Link> : null}
           </div>
         )}
       </section>
-      <footer className="border-t border-border/50 pt-5 text-xs text-muted-foreground">Mỗi hành trình, một miền ký ức.</footer>
-      <ContactCta />
-      <SiteFooter />
     </main>
   );
 }

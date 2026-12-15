@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ContactCta } from "@/app/contact-cta";
-import { SiteFooter } from "@/app/site-footer";
 import { getPublicProduct } from "@/server/catalog";
 import { ProductMediaGallery } from "./product-media-gallery";
 
@@ -17,20 +16,16 @@ export default async function PublicProductPage({
   if (!product) notFound();
 
   return (
-    <main className="mx-auto grid min-h-screen max-w-5xl content-start gap-8 px-5 py-8 sm:px-8 sm:py-12">
-      <header className="grid gap-4 border-b border-border/50 pb-7">
-        <div className="flex items-center justify-between gap-4">
-          <Link href="/" className="wordmark text-foreground" aria-label="HH Travel, về trang chủ">
-            <span className="wordmark-mark">HH</span><span className="wordmark-name">TRAVEL</span>
-          </Link>
-          <Link href={`/stays/${publicId}`} className="text-right text-sm font-medium text-muted-foreground underline-offset-4 hover:underline">← {product.propertyName}</Link>
-        </div>
-        <div className="grid gap-3 pt-2">
+    <main>
+      <section className="destinations page-band">
+        <header className="section-wrap page-heading">
+          <Link href={`/stays/${publicId}`} className="back-link">← {product.propertyName}</Link>
           <p className="eyebrow"><span /> {product.province}{product.ward ? ` · ${product.ward}` : ""}</p>
-          <h1 className="max-w-4xl font-serif text-4xl leading-none tracking-tight text-balance sm:text-6xl">{product.productName}</h1>
-          {product.description ? <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">{product.description}</p> : null}
-        </div>
-      </header>
+          <h1>{product.productName}</h1>
+          {product.description ? <p className="page-lead">{product.description}</p> : null}
+        </header>
+      </section>
+      <div className="section-wrap page-body grid gap-8">
       <ProductMediaGallery items={product.media} title={product.productName} />
       <section className="grid gap-4 rounded-xl border border-border/70 bg-card p-4 sm:p-6" aria-labelledby="details-title">
         <div>
@@ -44,7 +39,7 @@ export default async function PublicProductPage({
         </dl>
       </section>
       <ContactCta about={`${product.propertyName} — ${product.productName}`} />
-      <SiteFooter />
+      </div>
     </main>
   );
 }
