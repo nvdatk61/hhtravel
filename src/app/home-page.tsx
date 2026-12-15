@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-type Contact = { hotline: string; facebookUrl: string };
+import { hasAnyChannel, mailHref, telHref, zaloHref, type PublicContact } from "@/lib/contact";
 
 type FeaturedStay = {
   publicId: string;
@@ -13,9 +13,8 @@ type FeaturedStay = {
   coverMediaId: number | null;
 };
 
-export default function HomePage({ contact, stays }: { contact: Contact; stays: FeaturedStay[] }) {
-  const telHref = contact.hotline ? `tel:${contact.hotline.replace(/[^\d+]/g, "")}` : "";
-  const hasContact = Boolean(contact.hotline || contact.facebookUrl);
+export default function HomePage({ contact, stays }: { contact: PublicContact; stays: FeaturedStay[] }) {
+  const hasContact = hasAnyChannel(contact);
 
   return (
     <main>
@@ -99,13 +98,22 @@ export default function HomePage({ contact, stays }: { contact: Contact; stays: 
         <div className="closing-inner section-wrap">
           <p className="eyebrow"><span /> Liên hệ HH Travel</p>
           <h2 id="closing-title">Bạn đã thấy nơi ưng ý?<br /><em>Hãy nói với chúng tôi.</em></h2>
-          <div className="closing-actions">
-            {telHref ? <a className="button button-dark" href={telHref}>Gọi {contact.hotline} <span aria-hidden="true">↗</span></a> : null}
-            {contact.facebookUrl ? (
-              <a className="button button-dark" href={contact.facebookUrl} target="_blank" rel="noopener noreferrer">Nhắn qua Facebook <span aria-hidden="true">↗</span></a>
-            ) : null}
-            {!hasContact ? <Link className="button button-dark" href="/stays">Xem chỗ nghỉ <span aria-hidden="true">↗</span></Link> : null}
-          </div>
+          {hasContact ? (
+            <ul className="contact-list" aria-label="Các kênh liên hệ">
+              {contact.hotline ? <li><a href={telHref(contact.hotline)}><span>Hotline</span><strong>{contact.hotline}</strong></a></li> : null}
+              {contact.zalo ? <li><a href={zaloHref(contact.zalo)} target="_blank" rel="noopener noreferrer"><span>Zalo</span><strong>{contact.zalo}</strong></a></li> : null}
+              {contact.email ? <li><a href={mailHref(contact.email)}><span>Email</span><strong>{contact.email}</strong></a></li> : null}
+              {contact.facebookUrl ? <li><a href={contact.facebookUrl} target="_blank" rel="noopener noreferrer"><span>Facebook</span><strong>Nhắn tin cho chúng tôi</strong></a></li> : null}
+            </ul>
+          ) : (
+            <div className="closing-actions"><Link className="button button-dark" href="/stays">Xem chỗ nghỉ <span aria-hidden="true">↗</span></Link></div>
+          )}
+          {contact.address || contact.hours ? (
+            <dl className="contact-meta">
+              {contact.address ? <div><dt>Văn phòng</dt><dd>{contact.address}</dd></div> : null}
+              {contact.hours ? <div><dt>Giờ làm việc</dt><dd>{contact.hours}</dd></div> : null}
+            </dl>
+          ) : null}
           <p className="closing-note">Gửi kèm tên chỗ nghỉ, ngày đi và số người để chúng tôi tư vấn nhanh hơn.</p>
         </div>
       </section>

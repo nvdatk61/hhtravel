@@ -1,6 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
+import { Field, FormMessage, SaveButton, inputClass } from "@/components/form";
+import type { PublicContact } from "@/lib/contact";
 import { updateSettingsAction, type SettingsState } from "./actions";
 
 const days = [
@@ -12,19 +14,9 @@ const days = [
   { value: 6, label: "Thứ bảy" },
   { value: 0, label: "Chủ nhật" },
 ];
-const field =
-  "min-h-11 rounded-lg border border-input/60 bg-background px-3 font-normal outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/30";
 
-export function SettingsForm({
-  weekendDays,
-  hotline,
-  facebookUrl,
-}: {
-  weekendDays: number[];
-  hotline: string;
-  facebookUrl: string;
-}) {
-  const [state, action, pending] = useActionState<SettingsState, FormData>(updateSettingsAction, {});
+export function SettingsForm({ weekendDays, ...contact }: { weekendDays: number[] } & PublicContact) {
+  const [state, action] = useActionState<SettingsState, FormData>(updateSettingsAction, {});
   return (
     <form action={action} className="grid gap-5 rounded-xl border border-border/50 bg-card p-4 sm:p-6">
       <fieldset className="grid gap-2">
@@ -46,21 +38,18 @@ export function SettingsForm({
           ))}
         </div>
       </fieldset>
-      <label className="grid gap-1.5 text-sm font-medium">
-        Hotline
-        <input name="hotline" defaultValue={hotline} maxLength={30} className={`${field} sm:max-w-xs`} />
-      </label>
-      <label className="grid gap-1.5 text-sm font-medium">
-        Liên kết Facebook
-        <input name="facebookUrl" defaultValue={facebookUrl} maxLength={300} placeholder="https://" className={`${field} sm:max-w-lg`} />
-      </label>
-      {state.error && <p className="text-sm text-destructive" role="alert">{state.error}</p>}
-      {state.success && <p className="text-sm" role="status">{state.success}</p>}
-      <div>
-        <button disabled={pending} className="inline-flex min-h-11 items-center rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-60">
-          {pending ? "Đang lưu…" : "Lưu cài đặt"}
-        </button>
-      </div>
+      <fieldset className="grid gap-4 sm:grid-cols-2">
+        <legend className="mb-1 text-sm font-medium">Kênh liên hệ hiển thị công khai</legend>
+        <p className="text-xs text-muted-foreground sm:col-span-2">Khách hàng thấy các kênh này trên trang chủ và trang chỗ nghỉ. Để trống kênh nào thì kênh đó không hiện.</p>
+        <Field label="Hotline"><input name="hotline" defaultValue={contact.hotline} maxLength={30} inputMode="tel" className={inputClass} /></Field>
+        <Field label="Zalo (số điện thoại)"><input name="zalo" defaultValue={contact.zalo} maxLength={20} inputMode="tel" className={inputClass} /></Field>
+        <Field label="Email"><input name="email" type="email" defaultValue={contact.email} maxLength={150} className={inputClass} /></Field>
+        <Field label="Liên kết Facebook"><input name="facebookUrl" defaultValue={contact.facebookUrl} maxLength={300} placeholder="https://" className={inputClass} /></Field>
+        <Field label="Địa chỉ văn phòng" className="sm:col-span-2"><input name="address" defaultValue={contact.address} maxLength={300} className={inputClass} /></Field>
+        <Field label="Giờ làm việc" className="sm:col-span-2"><input name="hours" defaultValue={contact.hours} maxLength={100} placeholder="Ví dụ: 8:00 – 21:00 hằng ngày" className={inputClass} /></Field>
+      </fieldset>
+      <FormMessage error={state.error} success={state.success} />
+      <div><SaveButton label="Lưu cài đặt" /></div>
     </form>
   );
 }

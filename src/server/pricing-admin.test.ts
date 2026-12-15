@@ -23,6 +23,11 @@ describe("adjustments and settings", () => {
   it("needs at least one weekend day and an https Facebook link", () => {
     expect(settingsInputSchema.safeParse({ weekendDays: [], hotline: "", facebookUrl: "" }).success).toBe(false);
     expect(settingsInputSchema.safeParse({ weekendDays: ["5", "6"], hotline: "0900", facebookUrl: "https://facebook.com/x" }).success).toBe(true);
+    const base = { weekendDays: ["5"] };
+    expect(settingsInputSchema.safeParse({ ...base, email: "lienhe@example.com", zalo: "0900 123 456" }).success).toBe(true);
+    expect(settingsInputSchema.safeParse({ ...base, email: "not-an-email" }).success).toBe(false);
+    expect(settingsInputSchema.safeParse({ ...base, zalo: "abc" }).success).toBe(false);
+    expect(settingsInputSchema.safeParse({ ...base, facebookUrl: "javascript:alert(1)" }).success).toBe(false);
     expect(settingsInputSchema.safeParse({ weekendDays: ["5"], facebookUrl: "javascript:alert(1)" }).success).toBe(false);
   });
 });

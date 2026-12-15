@@ -114,6 +114,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .closing h2 em { color: var(--background); }
 .button-dark { background: var(--foreground); color: var(--background); }
 .button-dark:hover { background: var(--primary); }
+.contact-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .8rem; margin: 0; padding: 0; list-style: none; }
+.contact-list a { display: grid; gap: .35rem; height: 100%; border: 1px solid rgb(24 45 50 / .3); padding: 1.1rem 1.2rem; transition: background .2s ease, color .2s ease; }
+.contact-list a:hover { background: var(--foreground); color: var(--background); }
+.contact-list span { font-size: .64rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; opacity: .72; }
+.contact-list strong { overflow-wrap: anywhere; font-family: var(--font-display), serif; font-size: 1.35rem; font-weight: 500; }
+.contact-meta { display: flex; flex-wrap: wrap; gap: 1.5rem 3rem; margin: 1.6rem 0 0; }
+.contact-meta dt { font-size: .64rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; opacity: .72; }
+.contact-meta dd { margin: .25rem 0 0; font-size: .9rem; }
 .closing-actions { display: flex; flex-wrap: wrap; gap: .8rem; }
 .closing-note { display: block; max-width: 34rem; margin: 1.4rem 0 0; color: rgb(24 45 50 / .72); font-size: .72rem; }
 .footer-links { display: flex; gap: 1.6rem; }
