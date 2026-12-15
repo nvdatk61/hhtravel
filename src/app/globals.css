@@ -116,17 +116,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .button-dark:hover { background: var(--primary); }
 .closing-inner { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: end; }
 .closing .eyebrow > span { background: var(--foreground); }
-.contact-list { margin: 0; padding: 0; border-top: 1px solid rgb(24 45 50 / .35); list-style: none; }
-.contact-list li { border-bottom: 1px solid rgb(24 45 50 / .35); }
-.contact-list a { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: 1.15rem .2rem; transition: padding .2s ease, background .2s ease, color .2s ease; }
-.contact-list a:hover { background: var(--foreground); color: var(--background); padding-inline: 1rem; }
-.contact-list span { font-size: .64rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; opacity: .7; }
-.contact-list strong { overflow-wrap: anywhere; font-size: 1.05rem; font-weight: 500; letter-spacing: .01em; font-variant-numeric: lining-nums; }
-.contact-list i { font-style: normal; transition: transform .2s ease; }
-.contact-list a:hover i { transform: translate(2px, -2px); }
-.contact-meta { display: grid; gap: 1.1rem; margin: 1.8rem 0 0; }
-.contact-meta dt { font-size: .64rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; opacity: .7; }
-.contact-meta dd { margin: .3rem 0 0; font-size: .92rem; line-height: 1.6; }
+.contact-info { display: grid; margin: 0; border-top: 1px solid rgb(24 45 50 / .35); }
+.contact-info > div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1rem; border-bottom: 1px solid rgb(24 45 50 / .35); padding: 1rem 0; }
+.contact-info dt { padding-top: .2rem; font-size: .64rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; opacity: .7; }
+.contact-info dd { margin: 0; overflow-wrap: anywhere; font-size: 1.02rem; font-weight: 500; line-height: 1.55; font-variant-numeric: lining-nums; }
 .closing-actions { display: flex; flex-wrap: wrap; gap: .8rem; }
 .closing-note { display: block; max-width: 30rem; margin: 0; color: rgb(24 45 50 / .72); font-size: .72rem; }
 .footer-links { display: flex; gap: 1.6rem; }
@@ -161,7 +154,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .destination-image-wrap { aspect-ratio: 1.08 / 1; }
   .destination-info h3 { font-size: 1.7rem; }
   .closing-inner { grid-template-columns: 1fr; align-items: start; }
-  .contact-list a { grid-template-columns: 4.6rem minmax(0, 1fr) auto; }
+  .contact-info > div { grid-template-columns: 5.5rem minmax(0, 1fr); }
   .site-footer { flex-wrap: wrap; justify-content: flex-start; gap: 1rem 2rem; padding: 1.5rem 7vw; }
   .site-footer p { order: 3; width: 100%; }
   .site-footer > span { margin-left: auto; }

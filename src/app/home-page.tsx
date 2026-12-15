@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { hasAnyChannel, mailHref, telHref, zaloHref, type PublicContact } from "@/lib/contact";
+import { hasAnyChannel, type PublicContact } from "@/lib/contact";
 
 type FeaturedStay = {
   publicId: string;
@@ -103,21 +103,17 @@ export default function HomePage({ contact, stays }: { contact: PublicContact; s
           </div>
           <div className="closing-channels">
             {hasContact ? (
-              <ul className="contact-list" aria-label="Các kênh liên hệ">
-                {contact.hotline ? <li><a href={telHref(contact.hotline)}><span>Hotline</span><strong>{contact.hotline}</strong><i aria-hidden="true">↗</i></a></li> : null}
-                {contact.zalo ? <li><a href={zaloHref(contact.zalo)} target="_blank" rel="noopener noreferrer"><span>Zalo</span><strong>{contact.zalo}</strong><i aria-hidden="true">↗</i></a></li> : null}
-                {contact.email ? <li><a href={mailHref(contact.email)}><span>Email</span><strong>{contact.email}</strong><i aria-hidden="true">↗</i></a></li> : null}
-                {contact.facebookUrl ? <li><a href={contact.facebookUrl} target="_blank" rel="noopener noreferrer"><span>Facebook</span><strong>Nhắn tin cho chúng tôi</strong><i aria-hidden="true">↗</i></a></li> : null}
-              </ul>
-            ) : (
-              <div className="closing-actions"><Link className="button button-dark" href="/stays">Xem chỗ nghỉ <span aria-hidden="true">↗</span></Link></div>
-            )}
-            {contact.address || contact.hours ? (
-              <dl className="contact-meta">
+              <dl className="contact-info">
+                {contact.hotline ? <div><dt>Hotline</dt><dd>{contact.hotline}</dd></div> : null}
+                {contact.zalo ? <div><dt>Zalo</dt><dd>{contact.zalo}</dd></div> : null}
+                {contact.email ? <div><dt>Email</dt><dd>{contact.email}</dd></div> : null}
+                {contact.facebookUrl ? <div><dt>Facebook</dt><dd>{contact.facebookUrl.replace(/^https:\/\/(www\.)?/i, "")}</dd></div> : null}
                 {contact.address ? <div><dt>Văn phòng</dt><dd>{contact.address}</dd></div> : null}
                 {contact.hours ? <div><dt>Giờ làm việc</dt><dd>{contact.hours}</dd></div> : null}
               </dl>
-            ) : null}
+            ) : (
+              <div className="closing-actions"><Link className="button button-dark" href="/stays">Xem chỗ nghỉ <span aria-hidden="true">↗</span></Link></div>
+            )}
           </div>
         </div>
       </section>
