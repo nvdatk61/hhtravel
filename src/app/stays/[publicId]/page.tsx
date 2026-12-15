@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ContactCta } from "@/app/contact-cta";
-import { SiteFooter } from "@/app/site-footer";
 import { getPublicProperty } from "@/server/catalog";
 import { ProductMediaGallery } from "./rooms/[productId]/product-media-gallery";
 
@@ -13,12 +12,9 @@ export default async function PublicPropertyPage({ params }: { params: Promise<{
   const { property, propertyMedia, products } = result;
 
   return (
-    <main className="mx-auto grid min-h-screen max-w-6xl content-start gap-8 px-5 py-8 sm:px-8 sm:py-12">
+    <main className="mx-auto grid max-w-6xl content-start gap-8 px-5 py-8 sm:px-8 sm:py-12">
       <header className="grid gap-5 border-b border-border/50 pb-7 sm:pb-9">
-        <div className="flex items-center justify-between gap-4">
-          <Link href="/" className="wordmark text-foreground" aria-label="HH Travel, về trang chủ">
-            <span className="wordmark-mark">HH</span><span className="wordmark-name">TRAVEL</span>
-          </Link>
+        <div className="flex justify-start">
           <Link href="/stays" className="text-sm font-medium text-muted-foreground underline-offset-4 hover:underline">← Tất cả cơ sở</Link>
         </div>
         <div className="grid gap-3 pt-2">
@@ -68,7 +64,6 @@ export default async function PublicPropertyPage({ params }: { params: Promise<{
       </section>
       <footer className="border-t border-border/50 pt-5 text-xs text-muted-foreground">Thông tin được cung cấp bởi HH Travel. Liên hệ để được tư vấn thêm.</footer>
       <ContactCta about={property.publicName} />
-      <SiteFooter />
     </main>
   );
 }

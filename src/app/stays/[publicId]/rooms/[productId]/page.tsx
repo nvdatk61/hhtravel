@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ContactCta } from "@/app/contact-cta";
-import { SiteFooter } from "@/app/site-footer";
 import { getPublicProduct } from "@/server/catalog";
 import { ProductMediaGallery } from "./product-media-gallery";
 
@@ -17,13 +16,10 @@ export default async function PublicProductPage({
   if (!product) notFound();
 
   return (
-    <main className="mx-auto grid min-h-screen max-w-5xl content-start gap-8 px-5 py-8 sm:px-8 sm:py-12">
+    <main className="mx-auto grid max-w-5xl content-start gap-8 px-5 py-8 sm:px-8 sm:py-12">
       <header className="grid gap-4 border-b border-border/50 pb-7">
-        <div className="flex items-center justify-between gap-4">
-          <Link href="/" className="wordmark text-foreground" aria-label="HH Travel, về trang chủ">
-            <span className="wordmark-mark">HH</span><span className="wordmark-name">TRAVEL</span>
-          </Link>
-          <Link href={`/stays/${publicId}`} className="text-right text-sm font-medium text-muted-foreground underline-offset-4 hover:underline">← {product.propertyName}</Link>
+        <div className="flex justify-start">
+          <Link href={`/stays/${publicId}`} className="text-sm font-medium text-muted-foreground underline-offset-4 hover:underline">← {product.propertyName}</Link>
         </div>
         <div className="grid gap-3 pt-2">
           <p className="eyebrow"><span /> {product.province}{product.ward ? ` · ${product.ward}` : ""}</p>
@@ -44,7 +40,6 @@ export default async function PublicProductPage({
         </dl>
       </section>
       <ContactCta about={`${product.propertyName} — ${product.productName}`} />
-      <SiteFooter />
     </main>
   );
 }

@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ContactCta } from "@/app/contact-cta";
-import { SiteFooter } from "@/app/site-footer";
 import { Field, ProvinceSelect } from "@/components/form";
 import { listPublicProperties } from "@/server/catalog";
 
@@ -19,14 +18,8 @@ export default async function PublicStaysPage({ searchParams }: { searchParams: 
   const stays = await listPublicProperties(province || undefined);
 
   return (
-    <main className="mx-auto grid min-h-screen max-w-6xl content-start gap-8 px-5 py-8 sm:px-8 sm:py-12">
+    <main className="mx-auto grid max-w-6xl content-start gap-8 px-5 py-8 sm:px-8 sm:py-12">
       <header className="grid gap-5 border-b border-border/50 pb-7 sm:pb-10">
-        <div className="flex items-center justify-between gap-4">
-          <Link href="/" className="wordmark text-foreground" aria-label="HH Travel, về trang chủ">
-            <span className="wordmark-mark">HH</span><span className="wordmark-name">TRAVEL</span>
-          </Link>
-          <Link href="/" className="text-sm text-muted-foreground underline-offset-4 hover:underline">Trang chủ</Link>
-        </div>
         <div className="grid gap-3 pt-3">
           <p className="eyebrow"><span /> Danh mục công khai</p>
           <h1 className="max-w-3xl font-serif text-4xl leading-none tracking-tight text-balance sm:text-6xl">Những chốn nghỉ <em className="text-primary">đáng nhớ.</em></h1>
@@ -91,7 +84,6 @@ export default async function PublicStaysPage({ searchParams }: { searchParams: 
       </section>
       <footer className="border-t border-border/50 pt-5 text-xs text-muted-foreground">Mỗi hành trình, một miền ký ức.</footer>
       <ContactCta />
-      <SiteFooter />
     </main>
   );
 }

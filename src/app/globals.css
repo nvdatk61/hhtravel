@@ -48,6 +48,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .skip-link { position: fixed; z-index: 20; top: 1rem; left: 1rem; padding: .75rem 1rem; transform: translateY(-160%); background: var(--background); color: var(--foreground); }
 .skip-link:focus { transform: translateY(0); }
 .site-header { position: absolute; z-index: 5; top: 0; left: 0; display: flex; width: 100%; align-items: center; justify-content: space-between; padding: 1.5rem 5.4vw; color: var(--background); }
+.site-header-solid { position: relative; background: var(--primary); }
 .wordmark { display: inline-flex; align-items: center; gap: .65rem; }
 .wordmark-mark { display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border: 1px solid currentColor; border-radius: 50%; font-family: var(--font-display), serif; font-size: 1.1rem; font-weight: 600; letter-spacing: -.08em; }
 .wordmark-name { font-size: .68rem; font-weight: 600; letter-spacing: .2em; }

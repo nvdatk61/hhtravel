@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { hasAnyChannel, type PublicContact } from "@/lib/contact";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import type { PublicContact } from "@/lib/contact";
 
 type FeaturedStay = {
   publicId: string;
@@ -14,26 +16,12 @@ type FeaturedStay = {
 };
 
 export default function HomePage({ contact, stays }: { contact: PublicContact; stays: FeaturedStay[] }) {
-  const hasContact = hasAnyChannel(contact);
+  const hasContact = Boolean(contact.hotline || contact.zalo || contact.email || contact.facebookUrl);
 
   return (
     <main>
       <a className="skip-link" href="#main-content">Bỏ qua điều hướng</a>
-      <header className="site-header">
-        <a className="wordmark" href="#top" aria-label="HH Travel, về đầu trang">
-          <span className="wordmark-mark">HH</span>
-          <span className="wordmark-name">TRAVEL</span>
-        </a>
-        <nav className="main-nav" aria-label="Điều hướng chính">
-          {stays.length > 0 ? <a href="#destinations">Cơ sở nổi bật</a> : null}
-          <Link href="/stays">Tất cả chỗ nghỉ</Link>
-          <a href="#contact">Liên hệ</a>
-        </nav>
-        <div className="header-actions">
-          <Link className="header-cta" href="/stays">Xem chỗ nghỉ <span aria-hidden="true">↗</span></Link>
-          <Link className="header-login" href="/login" aria-label="Đăng nhập dành cho nhân viên và quản trị viên">Đăng nhập</Link>
-        </div>
-      </header>
+      <SiteHeader overlay featured={stays.length > 0} />
 
       <section className="hero" id="top" aria-labelledby="hero-title">
         <div className="hero-image-wrap">
@@ -94,32 +82,7 @@ export default function HomePage({ contact, stays }: { contact: PublicContact; s
         </section>
       ) : null}
 
-      <footer className="site-footer" id="contact" aria-labelledby="footer-title">
-        <div className="footer-inner section-wrap">
-          <div className="footer-brand">
-            <a className="wordmark footer-wordmark" href="#top" aria-label="HH Travel, về đầu trang">
-              <span className="wordmark-mark">HH</span><span className="wordmark-name">TRAVEL</span>
-            </a>
-            <p id="footer-title">Đơn vị kết nối khách hàng với các cơ sở lưu trú.</p>
-            <p className="footer-note">Gửi kèm tên chỗ nghỉ, ngày đi và số người để chúng tôi tư vấn nhanh hơn.</p>
-          </div>
-          {hasContact ? (
-            <dl className="footer-contact">
-              {contact.hotline ? <div><dt>Hotline</dt><dd>{contact.hotline}</dd></div> : null}
-              {contact.zalo ? <div><dt>Zalo</dt><dd>{contact.zalo}</dd></div> : null}
-              {contact.email ? <div><dt>Email</dt><dd>{contact.email}</dd></div> : null}
-              {contact.facebookUrl ? <div><dt>Facebook</dt><dd>{contact.facebookUrl.replace(/^https:\/\/(www\.)?/i, "")}</dd></div> : null}
-              {contact.address ? <div><dt>Văn phòng</dt><dd>{contact.address}</dd></div> : null}
-              {contact.hours ? <div><dt>Giờ làm việc</dt><dd>{contact.hours}</dd></div> : null}
-            </dl>
-          ) : null}
-          <nav className="footer-links" aria-label="Liên kết chân trang">
-            <Link href="/stays">Xem chỗ nghỉ</Link>
-            <Link href="/login">Nhân viên đăng nhập</Link>
-          </nav>
-        </div>
-        <p className="footer-copy section-wrap">© HH Travel</p>
-      </footer>
+      <SiteFooter contact={contact} />
     </main>
   );
 }
