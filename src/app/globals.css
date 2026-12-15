@@ -125,6 +125,27 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .footer-links a:hover { color: var(--accent); }
 .footer-copy { margin-top: 2.5rem; border-top: 1px solid rgb(242 244 241 / .14); padding-top: 1.2rem; color: rgb(242 244 241 / .5); font-size: .68rem; }
 
+.page-main { min-height: 60svh; }
+.page-band { padding-block: clamp(3rem, 6vw, 5rem) clamp(2.5rem, 5vw, 4rem); }
+.page-heading { display: grid; justify-items: start; gap: 0; margin-bottom: 2.5rem; }
+.page-band .page-heading { margin-bottom: 0; }
+.page-heading .eyebrow { color: rgb(242 244 241 / .7); }
+.page-heading h1 { margin: 0; font-family: var(--font-display), serif; font-size: clamp(3rem, 6.4vw, 6rem); font-weight: 400; letter-spacing: -.045em; line-height: .92; }
+.page-heading h1 em { color: var(--accent); font-weight: 400; }
+.page-lead { max-width: 38rem; margin: 1.4rem 0 0; color: rgb(242 244 241 / .78); font-size: .95rem; line-height: 1.8; }
+.back-link { margin-bottom: 2rem; color: rgb(242 244 241 / .75); font-size: .76rem; letter-spacing: .04em; transition: color .2s ease; }
+.back-link:hover { color: var(--accent); }
+.page-filter { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem; margin-bottom: 3.5rem; }
+.page-filter label { min-width: min(100%, 20rem); flex: 1 1 20rem; max-width: 26rem; color: rgb(242 244 241 / .85); font-size: .72rem; letter-spacing: .06em; }
+.page-count { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.8rem; border-bottom: 1px solid rgb(242 244 241 / .2); padding-bottom: 1rem; }
+.page-count h2 { margin: 0; font-family: var(--font-display), serif; font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 400; letter-spacing: -.02em; }
+.page-count p { margin: 0; color: rgb(242 244 241 / .65); font-size: .78rem; }
+.page-empty { display: grid; justify-items: start; gap: .8rem; border: 1px dashed rgb(242 244 241 / .35); padding: 2.5rem 1.5rem; }
+.page-empty h3 { margin: 0; font-family: var(--font-display), serif; font-size: 1.8rem; font-weight: 500; }
+.page-empty p { margin: 0; color: rgb(242 244 241 / .75); font-size: .9rem; }
+.page-body { padding-block: clamp(2.5rem, 5vw, 4rem); }
+.page-body + .page-body { padding-top: 0; }
+
 @media (max-width: 760px) {
   .site-header { padding: 1.1rem 5vw; }
   .main-nav { gap: 1rem; font-size: .66rem; }

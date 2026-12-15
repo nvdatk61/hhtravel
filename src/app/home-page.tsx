@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { ListingCard } from "@/components/listing-card";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import type { PublicContact } from "@/lib/contact";
@@ -62,21 +63,16 @@ export default function HomePage({ contact, stays }: { contact: PublicContact; s
           </div>
           <div className="destination-grid section-wrap">
             {stays.map((stay, index) => (
-              <Link className="destination-card" href={`/stays/${stay.publicId}`} key={stay.publicId}>
-                <div className="destination-image-wrap">
-                  {stay.coverMediaId ? (
-                    <Image src={`/api/public/media/${stay.coverMediaId}`} alt={`${stay.publicName} — ảnh đại diện`} fill sizes="(max-width: 700px) 100vw, 33vw" unoptimized className="destination-image" />
-                  ) : (
-                    <span className="destination-placeholder">Hình ảnh đang được cập nhật</span>
-                  )}
-                  <span className="destination-number">{String(index + 1).padStart(2, "0")}</span>
-                  <span className="destination-arrow" aria-hidden="true">↗</span>
-                </div>
-                <div className="destination-info">
-                  <div><h3>{stay.publicName}</h3><p>{stay.typeName} · {stay.province}{stay.ward ? ` · ${stay.ward}` : ""}</p></div>
-                  <span aria-hidden="true">{stay.productCount} lựa chọn</span>
-                </div>
-              </Link>
+              <ListingCard
+                key={stay.publicId}
+                href={`/stays/${stay.publicId}`}
+                mediaId={stay.coverMediaId}
+                alt={`${stay.publicName} — ảnh đại diện`}
+                title={stay.publicName}
+                meta={`${stay.typeName} · ${stay.province}${stay.ward ? ` · ${stay.ward}` : ""}`}
+                aside={`${stay.productCount} lựa chọn`}
+                index={index}
+              />
             ))}
           </div>
         </section>
