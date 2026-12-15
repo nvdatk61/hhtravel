@@ -137,6 +137,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .back-link:hover { color: var(--accent); }
 .page-filter { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem; margin-bottom: 3.5rem; }
 .page-filter label { min-width: min(100%, 20rem); flex: 1 1 20rem; max-width: 26rem; color: rgb(242 244 241 / .85); font-size: .72rem; letter-spacing: .06em; }
+.page-filter select, .page-filter option { color: var(--foreground); }
+.page-filter select { min-height: 3.4rem; background: var(--background); font-size: .9rem; }
 .page-count { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.8rem; border-bottom: 1px solid rgb(242 244 241 / .2); padding-bottom: 1rem; }
 .page-count h2 { margin: 0; font-family: var(--font-display), serif; font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 400; letter-spacing: -.02em; }
 .page-count p { margin: 0; color: rgb(242 244 241 / .65); font-size: .78rem; }
