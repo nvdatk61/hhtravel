@@ -5,6 +5,7 @@ import { ListingCard } from "@/components/listing-card";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import type { PublicContact } from "@/lib/contact";
+import { ArrowUpRightIcon } from "@/components/icons";
 
 type FeaturedStay = {
   publicId: string;
@@ -27,7 +28,7 @@ export default function HomePage({ contact, stays }: { contact: PublicContact; s
       <section className="hero" id="top" aria-labelledby="hero-title">
         <div className="hero-image-wrap">
           <Image
-            src="/images/hero-retreat.png"
+            src="/images/hero-retreat.jpg"
             alt="Khu nghỉ dưỡng yên tĩnh giữa thiên nhiên ven biển Quy Nhơn lúc hoàng hôn"
             fill
             priority
@@ -41,11 +42,11 @@ export default function HomePage({ contact, stays }: { contact: PublicContact; s
           <h1 id="hero-title">Có những nơi<br />khiến ta <em>muốn ở lại.</em></h1>
           <p className="hero-description">HH Travel đồng hành cùng bạn trên hành trình tìm kiếm những chốn nghỉ phù hợp, để mỗi chuyến đi thêm trọn vẹn và đáng nhớ.</p>
           <div className="hero-actions">
-            <Link className="button button-solid" href="/stays">Xem chỗ nghỉ <span aria-hidden="true">↗</span></Link>
+            <Link className="button button-solid" href="/stays">Xem chỗ nghỉ <ArrowUpRightIcon size={18} /></Link>
             {hasContact ? <a className="button button-light" href="#contact">Nhận tư vấn</a> : null}
           </div>
         </div>
-        <div className="hero-caption"><span>01 / 03</span><span>Những chốn nghỉ dành riêng cho hành trình của bạn</span></div>
+        <div className="hero-caption"><span>Những chốn nghỉ dành riêng cho hành trình của bạn</span></div>
         <span className="hero-side-note" aria-hidden="true">ĐI ĐỂ KHÁM PHÁ, NGHỈ ĐỂ CẢM NHẬN</span>
       </section>
 
@@ -58,7 +59,7 @@ export default function HomePage({ contact, stays }: { contact: PublicContact; s
             </div>
             <div className="destination-side">
               <p className="destination-blurb">Mỗi cơ sở đều có hình ảnh và thông tin chi tiết từng loại phòng để bạn dễ so sánh.</p>
-              <Link className="text-link-light" href="/stays">Xem tất cả cơ sở <span aria-hidden="true">↗</span></Link>
+              <Link className="text-link-light" href="/stays">Xem tất cả cơ sở <ArrowUpRightIcon size={14} className="inline" /></Link>
             </div>
           </div>
           <div className="destination-grid section-wrap">

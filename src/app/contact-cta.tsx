@@ -1,3 +1,5 @@
+import { ArrowDownIcon } from "@/components/icons";
+
 /** Short prompt on public pages; the contact channels themselves live in the shared footer. */
 export function ContactCta({ about }: { about?: string }) {
   return (
@@ -8,7 +10,9 @@ export function ContactCta({ about }: { about?: string }) {
         Gửi cho chúng tôi {about ? <>tên chỗ nghỉ <strong className="font-medium text-foreground">{about}</strong>, </> : "tên chỗ nghỉ, "}
         ngày đi và số người. Nhân viên sẽ tư vấn và báo giá từng đêm theo đúng ngày của bạn.
       </p>
-      <a className="inline-flex min-h-11 w-fit items-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" href="#contact">Xem cách liên hệ ↓</a>
+      <a className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" href="#contact">
+        Xem cách liên hệ <ArrowDownIcon size={16} />
+      </a>
     </section>
   );
 }

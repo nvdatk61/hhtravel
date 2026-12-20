@@ -5,8 +5,8 @@ export function EmployeeCatalogResults({ results }: { results: EmployeeCatalogRo
   if (results.length === 0) {
     return (
       <div className="grid gap-2 rounded-xl border border-dashed border-border/70 px-5 py-10 text-center">
-        <h3 className="font-serif text-2xl">Chưa tìm thấy lựa chọn phù hợp</h3>
-        <p className="text-sm leading-relaxed text-muted-foreground">Thử thay đổi từ khóa hoặc tỉnh / thành phố.</p>
+        <h3 className="text-lg font-semibold">Chưa tìm thấy lựa chọn phù hợp</h3>
+        <p className="text-sm leading-relaxed text-muted-foreground">Thử một tên gọi khác của địa danh, hoặc bỏ bớt từ khoá.</p>
       </div>
     );
   }
@@ -15,33 +15,47 @@ export function EmployeeCatalogResults({ results }: { results: EmployeeCatalogRo
     <ul className="grid gap-5" aria-label="Kết quả tra cứu nội bộ">
       {results.map((row) => (
         <li key={row.productId}>
-          <article className="overflow-hidden rounded-xl border border-border/70 bg-card">
+          <article className="overflow-hidden rounded-xl border border-border/60 bg-card">
             <div className="grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-              <MediaStrip items={row.media} title={row.productName} />
+              <MediaStrip items={row.media} title={`${row.roomClass} · Phòng ${row.roomNumber}`} />
               <div className="grid content-start gap-5 p-4 sm:p-6">
                 <header className="grid gap-3">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <p className="text-xs font-semibold uppercase tracking-[0.13em] text-muted-foreground">{row.province}{row.ward ? ` · ${row.ward}` : ""}</p>
-                    <span className="rounded-full border border-border/70 px-3 py-1 text-xs font-medium">{row.productCode}</span>
+                    <span className="rounded-md bg-background px-2.5 py-1 text-xs font-medium ring-1 ring-border/70">Phòng {row.roomNumber}</span>
                   </div>
                   <div className="grid gap-1">
-                    <p className="text-sm text-muted-foreground">{row.propertyName}</p>
-                    <h3 className="font-serif text-2xl leading-tight text-balance sm:text-3xl">{row.productName}</h3>
-                    <p className="text-sm text-muted-foreground">Tên công khai: {row.publicProductName}</p>
+                    <p className="text-sm font-medium text-primary">{row.propertyName}</p>
+                    <h3 className="text-2xl font-semibold leading-tight tracking-tight text-balance">{row.roomClass}</h3>
+                    {row.searchKeywords ? <p className="text-xs text-muted-foreground">Từ khoá: {row.searchKeywords}</p> : null}
                   </div>
                   {row.description ? <p className="text-sm leading-relaxed text-muted-foreground">{row.description}</p> : null}
                 </header>
 
                 <dl className="grid grid-cols-2 gap-3 border-y border-border/50 py-4 text-sm sm:grid-cols-3">
-                  <div><dt className="text-xs text-muted-foreground">Sức chứa</dt><dd className="mt-1 font-medium">{row.maxGuests ?? "—"} khách</dd></div>
-                  <div><dt className="text-xs text-muted-foreground">Phòng ngủ</dt><dd className="mt-1 font-medium">{row.bedrooms ?? "—"}</dd></div>
+                  <div><dt className="text-xs text-muted-foreground">Sức chứa</dt><dd className="mt-1 font-medium">{row.maxGuests ? `${row.maxGuests} khách` : "—"}</dd></div>
                   <div><dt className="text-xs text-muted-foreground">Giường</dt><dd className="mt-1 font-medium">{row.beds ?? "—"}</dd></div>
+                  <div><dt className="text-xs text-muted-foreground">View</dt><dd className="mt-1 font-medium">{row.view ?? "—"}</dd></div>
                 </dl>
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <AdjustmentList title="Phụ thu" items={row.surcharges} />
                   <AdjustmentList title="Ưu đãi" items={row.promotions} />
                 </div>
+
+                {row.extras.length ? (
+                  <section className="grid gap-2" aria-label="Mục khác">
+                    <h4 className="text-sm font-semibold">Mục khác</h4>
+                    <dl className="grid gap-1.5 text-sm">
+                      {row.extras.map((extra, index) => (
+                        <div key={`${extra.label}-${index}`} className="grid gap-x-3 sm:grid-cols-[10rem_1fr]">
+                          <dt className="font-medium">{extra.label}</dt>
+                          <dd className="leading-relaxed text-muted-foreground">{extra.content}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </section>
+                ) : null}
 
                 {row.exactAddress ? (
                   <div className="rounded-lg border border-border/50 bg-background p-3">

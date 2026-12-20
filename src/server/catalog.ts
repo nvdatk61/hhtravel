@@ -1,6 +1,7 @@
 import "server-only";
 
-import { and, asc, count, desc, eq, gte, ilike, inArray, isNotNull, isNull, lte, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNotNull, isNull, like, or, sql, type SQL } from "drizzle-orm";
+import type { AnyColumn } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import {
@@ -8,6 +9,7 @@ import {
   holidayPeriods,
   media,
   productHolidayPrices,
+  productExtras,
   productPrices,
   productPromotions,
   productSurcharges,
@@ -16,11 +18,27 @@ import {
   user,
 } from "@/db/schema";
 import { moneyField, provinceField } from "@/lib/validation";
-import { isProvince } from "@/lib/provinces";
+import { FOLD_FROM, FOLD_TO, foldForSearch, normalizeKeywords } from "@/lib/search";
+import { isWardOf } from "@/lib/wards";
 import { requireRole } from "@/server/auth/guard";
 
 /** Escapes LIKE wildcards so user input is matched literally. */
 export const escapeLike = (value: string) => value.replace(/[\\%_]/g, (c) => `\\${c}`);
+
+/** SQL twin of `foldForSearch`: lower case without Vietnamese diacritics. */
+const folded = (column: AnyColumn) =>
+  sql`lower(translate(coalesce(${column}, ''), ${FOLD_FROM}, ${FOLD_TO}))`;
+
+/**
+ * Accent- and case-insensitive "contains" match of the query against any of the columns.
+ * Returns undefined for an empty query.
+ */
+export function keywordMatch(query: string | undefined, columns: AnyColumn[]): SQL | undefined {
+  const term = foldForSearch(query ?? "");
+  if (!term) return undefined;
+  const pattern = `%${escapeLike(term)}%`;
+  return or(...columns.map((column) => like(folded(column), pattern)));
+}
 
 const optionalInteger = z.preprocess(
   (value) => (value === "" || value === null ? undefined : value),
@@ -31,24 +49,31 @@ const optionalGuestCount = z.preprocess(
   z.coerce.number().int().min(1).max(100).optional(),
 );
 
-export const propertyInputSchema = z.object({
-  typeId: z.coerce.number().int().positive(),
-  internalName: z.string().trim().min(2).max(150),
-  publicName: z.string().trim().min(2).max(150),
-  province: provinceField,
-  ward: z.string().trim().max(100).optional().or(z.literal("")),
-  exactAddress: z.string().trim().max(1000).optional().or(z.literal("")),
-  description: z.string().trim().max(5000).optional().or(z.literal("")),
-});
+const optionalText = (max: number, message: string) =>
+  z.string().trim().max(max, message).optional().or(z.literal(""));
+
+export const propertyInputSchema = z
+  .object({
+    typeId: z.coerce.number({ error: "Vui lòng chọn loại hình" }).int().positive("Vui lòng chọn loại hình"),
+    publicName: z.string().trim().min(2, "Tên cơ sở cần ít nhất 2 ký tự").max(150, "Tên cơ sở tối đa 150 ký tự"),
+    searchKeywords: optionalText(1000, "Từ khoá tìm kiếm tối đa 1000 ký tự"),
+    province: provinceField,
+    ward: optionalText(100, "Khu vực không hợp lệ"),
+    exactAddress: optionalText(1000, "Địa chỉ tối đa 1000 ký tự"),
+    description: optionalText(5000, "Mô tả tối đa 5000 ký tự"),
+  })
+  .refine((input) => !input.ward || isWardOf(input.province, input.ward), {
+    path: ["ward"],
+    message: "Hãy chọn khu vực trong danh sách của tỉnh/ thành phố đã chọn",
+  });
 
 export const productInputSchema = z.object({
-  productCode: z.string().trim().min(1).max(50),
-  productName: z.string().trim().min(2).max(150),
-  publicName: z.string().trim().min(2).max(150),
-  description: z.string().trim().max(5000).optional().or(z.literal("")),
+  productName: z.string().trim().min(1, "Vui lòng nhập mã phòng hoặc số phòng").max(150, "Tối đa 150 ký tự"),
+  publicName: z.string().trim().min(2, "Vui lòng chọn hoặc nhập hạng phòng").max(150, "Tối đa 150 ký tự"),
+  view: optionalText(100, "View tối đa 100 ký tự"),
+  description: optionalText(5000, "Mô tả tối đa 5000 ký tự"),
   maxGuests: optionalGuestCount,
-  bedrooms: optionalInteger.refine((value) => value === undefined || value <= 100),
-  beds: optionalInteger.refine((value) => value === undefined || value <= 200),
+  beds: optionalInteger.refine((value) => value === undefined || value <= 200, "Tối đa 200 giường"),
   weekdayPrice: moneyField,
   weekendPrice: moneyField,
 });
@@ -63,10 +88,9 @@ export const productPriceInputSchema = z.object({
   weekendPrice: moneyField,
 });
 
-// Employees can search by text and location only, never by price.
+// Employees search by keyword only (name, search keywords, place, room), never by price.
 export const employeeFilterSchema = z.object({
   q: z.string().trim().max(100).optional(),
-  province: z.string().trim().max(100).optional(),
 });
 
 export type PropertyInput = z.infer<typeof propertyInputSchema>;
@@ -74,6 +98,16 @@ export type ProductInput = z.infer<typeof productInputSchema>;
 export type ProductDetailsInput = z.infer<typeof productDetailsInputSchema>;
 export type EmployeeFilters = z.infer<typeof employeeFilterSchema>;
 export type ProductPriceInput = z.infer<typeof productPriceInputSchema>;
+
+/** First validation message per field, for showing errors next to the inputs. */
+export function fieldErrorsOf(error: z.ZodError): Record<string, string> {
+  const result: Record<string, string> = {};
+  for (const issue of error.issues) {
+    const key = String(issue.path[0] ?? "");
+    if (key && !result[key]) result[key] = issue.message;
+  }
+  return result;
+}
 
 export async function listAccommodationTypes() {
   await requireRole("ADMIN");
@@ -90,9 +124,10 @@ export async function listAdminProperties() {
     .select({
       id: properties.id,
       publicId: properties.publicId,
-      internalName: properties.internalName,
       publicName: properties.publicName,
+      searchKeywords: properties.searchKeywords,
       province: properties.province,
+      ward: properties.ward,
       isActive: properties.isActive,
       productCount: count(products.id),
     })
@@ -103,7 +138,7 @@ export async function listAdminProperties() {
     )
     .where(isNull(properties.deletedAt))
     .groupBy(properties.id)
-    .orderBy(asc(properties.internalName));
+    .orderBy(asc(properties.publicName));
 }
 
 export async function getAdminOverview() {
@@ -135,7 +170,6 @@ export async function getAdminOverview() {
     db
       .select({
         id: properties.id,
-        internalName: properties.internalName,
         publicName: properties.publicName,
         province: properties.province,
         isActive: properties.isActive,
@@ -167,8 +201,8 @@ export async function getAdminProperty(id: number) {
     .select({
       id: properties.id,
       typeId: properties.typeId,
-      internalName: properties.internalName,
       publicName: properties.publicName,
+      searchKeywords: properties.searchKeywords,
       province: properties.province,
       ward: properties.ward,
       exactAddress: properties.exactAddress,
@@ -189,12 +223,11 @@ export async function listAdminProducts(propertyId: number) {
   const productRows = await db
     .select({
       id: products.id,
-      productCode: products.productCode,
       productName: products.productName,
       publicName: products.publicName,
+      view: products.view,
       description: products.description,
       maxGuests: products.maxGuests,
-      bedrooms: products.bedrooms,
       beds: products.beds,
       isActive: products.isActive,
       weekdayPrice: productPrices.weekdayPrice,
@@ -203,7 +236,7 @@ export async function listAdminProducts(propertyId: number) {
     .from(products)
     .leftJoin(productPrices, eq(productPrices.productId, products.id))
     .where(and(eq(products.propertyId, propertyId), isNull(products.deletedAt)))
-    .orderBy(asc(products.productCode));
+    .orderBy(asc(products.productName), asc(products.id));
 
   const productMedia = await db
     .select({
@@ -242,8 +275,8 @@ export async function createProperty(input: PropertyInput) {
     .insert(properties)
     .values({
       typeId: input.typeId,
-      internalName: input.internalName,
       publicName: input.publicName,
+      searchKeywords: normalizeKeywords(input.searchKeywords),
       province: input.province,
       ward: input.ward || null,
       exactAddress: input.exactAddress || null,
@@ -259,8 +292,8 @@ export async function updateProperty(id: number, input: PropertyInput) {
     .update(properties)
     .set({
       typeId: input.typeId,
-      internalName: input.internalName,
       publicName: input.publicName,
+      searchKeywords: normalizeKeywords(input.searchKeywords),
       province: input.province,
       ward: input.ward || null,
       exactAddress: input.exactAddress || null,
@@ -302,12 +335,11 @@ export async function createProduct(propertyId: number, input: ProductInput) {
       .insert(products)
       .values({
         propertyId,
-        productCode: input.productCode,
         productName: input.productName,
         publicName: input.publicName,
+        view: input.view || null,
         description: input.description || null,
         maxGuests: Number.isInteger(input.maxGuests) ? input.maxGuests : null,
-        bedrooms: Number.isInteger(input.bedrooms) ? input.bedrooms : null,
         beds: Number.isInteger(input.beds) ? input.beds : null,
       })
       .returning({ id: products.id });
@@ -329,12 +361,11 @@ export async function updateProductDetails(
   const [updated] = await db
     .update(products)
     .set({
-      productCode: input.productCode,
       productName: input.productName,
       publicName: input.publicName,
+      view: input.view || null,
       description: input.description || null,
       maxGuests: input.maxGuests ?? null,
-      bedrooms: input.bedrooms ?? null,
       beds: input.beds ?? null,
       updatedAt: new Date(),
     })
@@ -419,47 +450,43 @@ export async function listEmployeeCatalog(filters: EmployeeFilters) {
     isNull(products.deletedAt),
   ];
 
-  if (isProvince(filters.province)) conditions.push(eq(properties.province, filters.province));
-  if (filters.q) {
-    const searchPattern = `%${escapeLike(filters.q)}%`;
-    conditions.push(
-      or(
-        ilike(properties.internalName, searchPattern),
-        ilike(properties.publicName, searchPattern),
-        ilike(products.productName, searchPattern),
-        ilike(products.publicName, searchPattern),
-        ilike(products.productCode, searchPattern),
-      )!,
-    );
-  }
+  const match = keywordMatch(filters.q, [
+    properties.publicName,
+    properties.searchKeywords,
+    properties.province,
+    properties.ward,
+    products.productName,
+    products.publicName,
+    products.view,
+  ]);
+  if (match) conditions.push(match);
 
   const rows = await db
     .select({
       propertyId: properties.id,
-      propertyName: properties.internalName,
-      publicPropertyName: properties.publicName,
+      propertyName: properties.publicName,
+      searchKeywords: properties.searchKeywords,
       province: properties.province,
       ward: properties.ward,
       exactAddress: properties.exactAddress,
       productId: products.id,
-      productCode: products.productCode,
-      productName: products.productName,
-      publicProductName: products.publicName,
+      roomNumber: products.productName,
+      roomClass: products.publicName,
+      view: products.view,
       description: products.description,
       maxGuests: products.maxGuests,
-      bedrooms: products.bedrooms,
       beds: products.beds,
     })
     .from(products)
     .innerJoin(properties, eq(products.propertyId, properties.id))
     .where(and(...conditions))
-    .orderBy(asc(properties.internalName), asc(products.productCode));
+    .orderBy(asc(properties.publicName), asc(products.productName), asc(products.id));
 
   if (rows.length === 0) return [];
 
   const productIds = [...new Set(rows.map((row) => row.productId))];
   const propertyIds = [...new Set(rows.map((row) => row.propertyId))];
-  const [mediaRows, surchargeRows, promotionRows] = await Promise.all([
+  const [mediaRows, surchargeRows, promotionRows, extraRows] = await Promise.all([
     db
       .select({
         id: media.id,
@@ -487,6 +514,11 @@ export async function listEmployeeCatalog(filters: EmployeeFilters) {
       .from(productPromotions)
       .where(inArray(productPromotions.productId, productIds))
       .orderBy(asc(productPromotions.id)),
+    db
+      .select({ productId: productExtras.productId, label: productExtras.label, content: productExtras.content })
+      .from(productExtras)
+      .where(inArray(productExtras.productId, productIds))
+      .orderBy(asc(productExtras.id)),
   ]);
 
   return rows.map((row) => ({
@@ -496,14 +528,26 @@ export async function listEmployeeCatalog(filters: EmployeeFilters) {
       .map(({ productId: _productId, propertyId: _propertyId, ...item }) => item),
     surcharges: surchargeRows.filter((item) => item.productId === row.productId),
     promotions: promotionRows.filter((item) => item.productId === row.productId),
+    extras: extraRows.filter((item) => item.productId === row.productId),
   }));
 }
 
 export type EmployeeCatalogRow = Awaited<ReturnType<typeof listEmployeeCatalog>>[number];
 
-export async function listPublicProperties(province?: string) {
+/**
+ * Public catalog. The keyword is matched, ignoring accents and case, against the public name,
+ * the hidden search keywords and the place, so "Sài Gòn" finds a property in TP. Hồ Chí Minh.
+ * The keywords themselves are never selected for customers.
+ */
+export async function listPublicProperties(query?: string) {
   const conditions = [eq(properties.isActive, true), isNull(properties.deletedAt)];
-  if (isProvince(province)) conditions.push(eq(properties.province, province));
+  const match = keywordMatch(query, [
+    properties.publicName,
+    properties.searchKeywords,
+    properties.province,
+    properties.ward,
+  ]);
+  if (match) conditions.push(match);
   const rows = await db
     .select({
       id: properties.id,
@@ -592,9 +636,9 @@ export async function getPublicProperty(publicId: string) {
     .select({
       id: products.id,
       publicName: products.publicName,
+      view: products.view,
       description: products.description,
       maxGuests: products.maxGuests,
-      bedrooms: products.bedrooms,
       beds: products.beds,
     })
     .from(products)
@@ -644,9 +688,9 @@ export async function getPublicProduct(publicId: string, productId: number) {
       ward: properties.ward,
       propertyPublicId: properties.publicId,
       productName: products.publicName,
+      view: products.view,
       description: products.description,
       maxGuests: products.maxGuests,
-      bedrooms: products.bedrooms,
       beds: products.beds,
     })
     .from(products)

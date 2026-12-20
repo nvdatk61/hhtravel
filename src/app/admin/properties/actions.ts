@@ -4,13 +4,21 @@ import { revalidatePath } from "next/cache";
 import { requireRole } from "@/server/auth/guard";
 import {
   createProperty,
+  fieldErrorsOf,
   propertyInputSchema,
   setPropertyActive,
   updateProperty,
   softDeleteProperty,
 } from "@/server/catalog";
 
-export type PropertyFormState = { error?: string; success?: string };
+export type PropertyFormState = {
+  error?: string;
+  success?: string;
+  /** First error per field name, shown next to that input. */
+  fieldErrors?: Record<string, string>;
+  /** Set on a successful create; the form uses it as its key to start empty again. */
+  savedAt?: number;
+};
 
 export async function createPropertyAction(
   _previousState: PropertyFormState,
@@ -18,13 +26,16 @@ export async function createPropertyAction(
 ): Promise<PropertyFormState> {
   await requireRole("ADMIN");
   const parsed = propertyInputSchema.safeParse(Object.fromEntries(formData.entries()));
-  if (!parsed.success) return { error: "Vui lòng kiểm tra lại các trường bắt buộc." };
+  if (!parsed.success) {
+    return { error: "Vui lòng kiểm tra lại các trường được đánh dấu.", fieldErrors: fieldErrorsOf(parsed.error) };
+  }
 
   try {
     await createProperty(parsed.data);
     revalidatePath("/admin/properties");
     revalidatePath("/stays");
-    return { success: "Đã tạo cơ sở lưu trú." };
+    revalidatePath("/");
+    return { success: "Đã tạo cơ sở lưu trú.", savedAt: Date.now() };
   } catch {
     return { error: "Không thể tạo cơ sở lưu trú. Vui lòng thử lại." };
   }
@@ -37,13 +48,17 @@ export async function updatePropertyAction(
 ): Promise<PropertyFormState> {
   await requireRole("ADMIN");
   const parsed = propertyInputSchema.safeParse(Object.fromEntries(formData.entries()));
-  if (!parsed.success) return { error: "Vui lòng kiểm tra lại các trường bắt buộc." };
+  if (!parsed.success) {
+    return { error: "Vui lòng kiểm tra lại các trường được đánh dấu.", fieldErrors: fieldErrorsOf(parsed.error) };
+  }
 
   try {
     await updateProperty(id, parsed.data);
     revalidatePath("/admin/properties");
     revalidatePath(`/admin/properties/${id}`);
     revalidatePath("/stays");
+    revalidatePath("/employee/catalog");
+    revalidatePath("/");
     return { success: "Đã cập nhật cơ sở lưu trú." };
   } catch {
     return { error: "Không thể cập nhật cơ sở lưu trú. Vui lòng thử lại." };

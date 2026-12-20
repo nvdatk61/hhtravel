@@ -123,8 +123,11 @@ export const properties = pgTable(
     typeId: integer("type_id")
       .notNull()
       .references(() => accommodationTypes.id),
-    internalName: varchar("internal_name", { length: 150 }).notNull(), // Admin/Employee only
-    publicName: varchar("public_name", { length: 150 }).notNull(), // shown to Customer
+    // Deprecated: replaced by searchKeywords (its values were copied there). Kept so no data is lost.
+    internalName: varchar("internal_name", { length: 150 }),
+    publicName: varchar("public_name", { length: 150 }).notNull(), // "Tên cơ sở lưu trú", shown to everyone
+    // Comma-separated search aliases ("Sài Gòn, Hồ Chí Minh"). Searchable, never shown to customers.
+    searchKeywords: text("search_keywords"),
     province: varchar("province", { length: 100 }).notNull(),
     ward: varchar("ward", { length: 100 }),
     exactAddress: text("exact_address"), // Admin only
@@ -143,22 +146,21 @@ export const products = pgTable(
     propertyId: integer("property_id")
       .notNull()
       .references(() => properties.id),
-    productCode: varchar("product_code", { length: 50 }).notNull(),
-    productName: varchar("product_name", { length: 150 }).notNull(), // internal
-    publicName: varchar("public_name", { length: 150 }).notNull(), // shown to Customer
+    // Deprecated: no longer entered or shown. Kept so existing codes are not lost.
+    productCode: varchar("product_code", { length: 50 }),
+    productName: varchar("product_name", { length: 150 }).notNull(), // "Mã phòng/ Số phòng", internal
+    publicName: varchar("public_name", { length: 150 }).notNull(), // "Hạng phòng", shown to Customer
     description: text("description"),
     maxGuests: integer("max_guests"),
+    // Deprecated: no longer entered or shown.
     bedrooms: integer("bedrooms"),
     beds: integer("beds"),
+    view: varchar("view", { length: 100 }), // e.g. "Hướng biển"
     isActive: boolean("is_active").notNull().default(true),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     ...timestamps,
   },
   (t) => [
-    // Code is unique per property among non-deleted products.
-    uniqueIndex("products_property_code_uq")
-      .on(t.propertyId, t.productCode)
-      .where(sql`${t.deletedAt} is null`),
     index("products_property_active_idx").on(t.propertyId, t.isActive),
   ],
 );
@@ -268,6 +270,21 @@ const adjustment = (table: string) =>
 
 export const productSurcharges = adjustment("product_surcharges");
 export const productPromotions = adjustment("product_promotions");
+
+/** Free-form extra notes per product ("Phát sinh thêm người: …"). Admin and Employee only. */
+export const productExtras = pgTable(
+  "product_extras",
+  {
+    id: serial("id").primaryKey(),
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id),
+    label: varchar("label", { length: 100 }).notNull(),
+    content: text("content").notNull(),
+    ...timestamps,
+  },
+  (t) => [index("product_extras_product_idx").on(t.productId)],
+);
 
 export const systemSettings = pgTable("system_settings", {
   id: serial("id").primaryKey(),
