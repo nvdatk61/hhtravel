@@ -32,7 +32,7 @@ export default async function HolidaysPage() {
               <div>
                 <h2 className="font-semibold">{h.name}</h2>
                 <p className="text-sm text-muted-foreground">
-                  {h.startDate} → {h.endDate} · {h.isActive ? "Đang bật" : "Đang tắt"}
+                  {h.startDate} – {h.endDate} · {h.isActive ? "Đang bật" : "Đang tắt"}
                 </p>
               </div>
               <form action={setHolidayActiveAction}>

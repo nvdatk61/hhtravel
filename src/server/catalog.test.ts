@@ -6,6 +6,7 @@ vi.mock("@/server/auth/guard", () => ({ requireRole: vi.fn() }));
 
 import {
   employeeFilterSchema,
+  fieldErrorsOf,
   productDetailsInputSchema,
   productInputSchema,
   productPriceInputSchema,
@@ -13,50 +14,63 @@ import {
 } from "./catalog";
 
 describe("catalog input validation", () => {
-  it("requires a valid property name, location, and accommodation type", () => {
+  it("requires a property name, location and type; keywords and area are optional", () => {
     expect(propertyInputSchema.safeParse({
       typeId: "1",
-      internalName: "Villa ven biển",
       publicName: "Nhà bên sóng",
+      searchKeywords: "Quy Nhơn, Bình Định",
       province: "Gia Lai",
-      ward: "Quy Nhơn",
+      ward: "Phường Quy Nhơn",
       exactAddress: "Địa chỉ nội bộ",
       description: "Mô tả",
     }).success).toBe(true);
-    expect(propertyInputSchema.safeParse({ typeId: "0", internalName: "", publicName: "", province: "" }).success).toBe(false);
+    expect(propertyInputSchema.safeParse({ typeId: "1", publicName: "Villa A", province: "Lâm Đồng" }).success).toBe(true);
+    expect(propertyInputSchema.safeParse({ typeId: "0", publicName: "", province: "" }).success).toBe(false);
   });
 
-  it("accepts optional capacity fields but validates supplied values", () => {
+  it("only accepts an area (khu vực) that belongs to the chosen province", () => {
+    const base = { typeId: "1", publicName: "Homestay mây", province: "Lào Cai" };
+    expect(propertyInputSchema.safeParse({ ...base, ward: "Phường Sa Pa" }).success).toBe(true);
+    const wrong = propertyInputSchema.safeParse({ ...base, ward: "Phường Ba Đình" });
+    expect(wrong.success).toBe(false);
+    if (!wrong.success) expect(fieldErrorsOf(wrong.error)).toHaveProperty("ward");
+    expect(propertyInputSchema.safeParse({ ...base, ward: "Sapa town" }).success).toBe(false);
+  });
+
+  it("reports the first error per field in Vietnamese", () => {
+    const result = propertyInputSchema.safeParse({ typeId: "1", publicName: "A", province: "Lâm Đồng" });
+    expect(result.success).toBe(false);
+    if (!result.success) expect(fieldErrorsOf(result.error).publicName).toBe("Tên cơ sở cần ít nhất 2 ký tự");
+  });
+
+  it("accepts a product with room number, room class, view and optional capacity", () => {
     const valid = productInputSchema.safeParse({
-      productCode: "ROOM-01",
-      productName: "Phòng hướng biển",
-      publicName: "Phòng nhìn ra biển",
+      productName: "101",
+      publicName: "Deluxe",
+      view: "Hướng biển",
       maxGuests: "",
-      bedrooms: "2",
       beds: "2",
       weekdayPrice: "1200000",
       weekendPrice: "1600000",
     });
     expect(valid.success).toBe(true);
-    if (valid.success) expect(valid.data.maxGuests).toBeUndefined();
-    expect(productInputSchema.safeParse({ productCode: "", productName: "x", publicName: "x", weekdayPrice: "-1", weekendPrice: "1" }).success).toBe(false);
+    if (valid.success) {
+      expect(valid.data.maxGuests).toBeUndefined();
+      expect(valid.data).not.toHaveProperty("productCode");
+      expect(valid.data).not.toHaveProperty("bedrooms");
+    }
+    expect(productInputSchema.safeParse({ productName: "", publicName: "x", weekdayPrice: "-1", weekendPrice: "1" }).success).toBe(false);
   });
 
   it("validates editable product details without requiring prices", () => {
     expect(productDetailsInputSchema.safeParse({
-      productCode: "ROOM-02",
-      productName: "Phòng hướng vườn",
-      publicName: "Phòng vườn",
+      productName: "A2",
+      publicName: "Suite",
       description: "Mô tả phòng",
       maxGuests: "4",
-      bedrooms: "2",
       beds: "2",
     }).success).toBe(true);
-    expect(productDetailsInputSchema.safeParse({
-      productCode: "ROOM-02",
-      productName: "x",
-      publicName: "Phòng vườn",
-    }).success).toBe(false);
+    expect(productDetailsInputSchema.safeParse({ productName: "A2", publicName: "x" }).success).toBe(false);
   });
 
   it("accepts non-negative whole-number prices only", () => {
@@ -65,11 +79,12 @@ describe("catalog input validation", () => {
     expect(productPriceInputSchema.safeParse({ weekdayPrice: "1.25", weekendPrice: "1" }).success).toBe(false);
   });
 
-  it("parses employee search filters and ignores any price filter", () => {
+  it("parses the employee keyword and ignores price or province filters", () => {
     const result = employeeFilterSchema.safeParse({ q: "  room  ", province: "Đà Nẵng", minPrice: "1", maxPrice: "2000000" });
     expect(result.success).toBe(true);
     if (result.success) {
       expect(result.data.q).toBe("room");
+      expect(result.data).not.toHaveProperty("province");
       expect(result.data).not.toHaveProperty("minPrice");
       expect(result.data).not.toHaveProperty("maxPrice");
     }
@@ -77,7 +92,7 @@ describe("catalog input validation", () => {
   });
 
   it("only accepts provinces from the official list", () => {
-    const base = { typeId: "1", internalName: "Villa A", publicName: "Villa A" };
+    const base = { typeId: "1", publicName: "Villa A" };
     expect(propertyInputSchema.safeParse({ ...base, province: "Lâm Đồng" }).success).toBe(true);
     expect(propertyInputSchema.safeParse({ ...base, province: "Bình Định" }).success).toBe(false);
     expect(propertyInputSchema.safeParse({ ...base, province: "" }).success).toBe(false);

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ContactCta } from "@/app/contact-cta";
 import { ListingCard } from "@/components/listing-card";
+import { ArrowLeftIcon } from "@/components/icons";
 import { getPublicProperty } from "@/server/catalog";
 import { ProductMediaGallery } from "./rooms/[productId]/product-media-gallery";
 
@@ -15,7 +16,7 @@ export default async function PublicPropertyPage({ params }: { params: Promise<{
     <main>
       <section className="destinations page-band">
         <header className="section-wrap page-heading">
-          <Link href="/stays" className="back-link">← Tất cả cơ sở</Link>
+          <Link href="/stays" className="back-link"><ArrowLeftIcon size={16} /> Tất cả cơ sở</Link>
           <p className="eyebrow"><span /> {property.typeName} · {property.province}{property.ward ? ` · ${property.ward}` : ""}</p>
           <h1>{property.publicName}</h1>
           {property.description ? <p className="page-lead">{property.description}</p> : null}
@@ -48,7 +49,7 @@ export default async function PublicPropertyPage({ params }: { params: Promise<{
                       alt={`${product.publicName} — ảnh`}
                       placeholder="Chưa có ảnh đại diện"
                       title={product.publicName}
-                      meta={`${product.maxGuests ?? "—"} khách · ${product.bedrooms ?? "—"} phòng ngủ · ${product.beds ?? "—"} giường`}
+                      meta={productMeta(product)}
                       aside="Xem chi tiết"
                       index={index}
                     />
@@ -65,4 +66,14 @@ export default async function PublicPropertyPage({ params }: { params: Promise<{
       </div>
     </main>
   );
+}
+
+function productMeta(product: { maxGuests: number | null; beds: number | null; view: string | null }) {
+  return [
+    product.maxGuests ? `${product.maxGuests} khách` : null,
+    product.beds ? `${product.beds} giường` : null,
+    product.view,
+  ]
+    .filter(Boolean)
+    .join(" · ") || "Thông tin đang được cập nhật";
 }

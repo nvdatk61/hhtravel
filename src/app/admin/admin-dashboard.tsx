@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getAdminOverview } from "@/server/catalog";
+import { ArrowUpRightIcon } from "@/components/icons";
 
 type AdminOverviewData = Awaited<ReturnType<typeof getAdminOverview>>;
 
@@ -49,7 +50,7 @@ export function AdminDashboard({ data }: { data: AdminOverviewData }) {
           href="/admin/properties"
           className="inline-flex min-h-11 shrink-0 items-center justify-center gap-3 rounded-full bg-background px-5 text-sm font-medium !text-foreground transition-colors hover:bg-accent/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
-          Mở danh mục <span aria-hidden="true">→</span>
+          Mở danh mục <ArrowUpRightIcon size={16} className="rotate-45" />
         </Link>
       </header>
 
@@ -120,7 +121,7 @@ export function AdminDashboard({ data }: { data: AdminOverviewData }) {
                 Tạo cơ sở lưu trú đầu tiên để bắt đầu quản lý sản phẩm.
               </p>
               <Link href="/admin/properties" className="mt-4 inline-flex text-sm font-medium underline decoration-accent underline-offset-4">
-                Thêm cơ sở <span aria-hidden="true" className="ml-2">→</span>
+                Thêm cơ sở <ArrowUpRightIcon size={16} className="ml-1.5 inline rotate-45" />
               </Link>
             </div>
           ) : (
@@ -132,10 +133,8 @@ export function AdminDashboard({ data }: { data: AdminOverviewData }) {
                     className="flex flex-col gap-3 py-4 first:pt-0 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="min-w-0">
-                      <p className="truncate font-medium text-foreground">{property.internalName}</p>
-                      <p className="mt-1 truncate text-sm text-muted-foreground">
-                        {property.publicName} · {property.province}
-                      </p>
+                      <p className="truncate font-medium text-foreground">{property.publicName}</p>
+                      <p className="mt-1 truncate text-sm text-muted-foreground">{property.province}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-4 text-xs text-muted-foreground">
                       <span>{numberFormat.format(property.productCount)} sản phẩm</span>
@@ -171,7 +170,7 @@ function QuickLink({
         <span className="block font-medium text-foreground">{title}</span>
         <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{description}</span>
       </span>
-      <span aria-hidden="true" className="shrink-0 text-lg text-accent transition-transform group-hover:translate-x-1">→</span>
+      <ArrowUpRightIcon size={18} className="shrink-0 rotate-45 text-primary" />
     </Link>
   );
 }

@@ -22,6 +22,13 @@
       "when": 1797217733721,
       "tag": "0002_seed_accommodation_types",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797783748064,
+      "tag": "0003_feedback_keywords_view_extras",
+      "breakpoints": true
     }
   ]
 }

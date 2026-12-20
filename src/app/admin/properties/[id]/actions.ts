@@ -9,6 +9,7 @@ import { ALLOWED_MEDIA_TYPES, maxBytesFor, productMediaPathPattern } from "@/lib
 import { requireRole } from "@/server/auth/guard";
 import {
   createProduct,
+  fieldErrorsOf,
   productDetailsInputSchema,
   productInputSchema,
   productPriceInputSchema,
@@ -26,7 +27,9 @@ export async function createProductAction(
 ): Promise<PropertyFormState> {
   await requireRole("ADMIN");
   const parsed = productInputSchema.safeParse(Object.fromEntries(formData.entries()));
-  if (!parsed.success) return { error: "Vui lòng kiểm tra lại thông tin sản phẩm và giá." };
+  if (!parsed.success) {
+    return { error: "Vui lòng kiểm tra lại các trường được đánh dấu.", fieldErrors: fieldErrorsOf(parsed.error) };
+  }
 
   try {
     await createProduct(propertyId, parsed.data);
@@ -34,12 +37,12 @@ export async function createProductAction(
     revalidatePath("/admin/properties");
     revalidatePath("/employee/catalog");
     revalidatePath("/stays");
-    return { success: "Đã tạo sản phẩm và bảng giá." };
+    return { success: "Đã tạo sản phẩm và bảng giá.", savedAt: Date.now() };
   } catch (error) {
     if (error instanceof Error && error.message === "PROPERTY_NOT_FOUND") {
       return { error: "Không tìm thấy cơ sở lưu trú." };
     }
-    return { error: "Không thể tạo sản phẩm. Mã sản phẩm có thể đã được sử dụng." };
+    return { error: "Không thể tạo sản phẩm. Vui lòng thử lại." };
   }
 }
 
@@ -195,7 +198,7 @@ export async function updateProductDetailsAction(
   await requireRole("ADMIN");
   const parsed = productDetailsInputSchema.safeParse(Object.fromEntries(formData.entries()));
   if (!parsed.success) {
-    return { error: "Vui lòng kiểm tra lại thông tin sản phẩm." };
+    return { error: "Vui lòng kiểm tra lại các trường được đánh dấu.", fieldErrors: fieldErrorsOf(parsed.error) };
   }
 
   try {
@@ -208,7 +211,7 @@ export async function updateProductDetailsAction(
     if (error instanceof Error && error.message === "PRODUCT_NOT_FOUND") {
       return { error: "Không tìm thấy sản phẩm." };
     }
-    return { error: "Không thể lưu sản phẩm. Mã sản phẩm có thể đã được sử dụng." };
+    return { error: "Không thể lưu sản phẩm. Vui lòng thử lại." };
   }
 }
 
@@ -220,7 +223,9 @@ export async function updateProductPricesAction(
 ): Promise<PropertyFormState> {
   await requireRole("ADMIN");
   const parsed = productPriceInputSchema.safeParse(Object.fromEntries(formData.entries()));
-  if (!parsed.success) return { error: "Giá phải là số nguyên không âm hợp lệ." };
+  if (!parsed.success) {
+    return { error: "Giá phải là số nguyên không âm hợp lệ.", fieldErrors: fieldErrorsOf(parsed.error) };
+  }
 
   try {
     await updateProductPrices(propertyId, productId, parsed.data);

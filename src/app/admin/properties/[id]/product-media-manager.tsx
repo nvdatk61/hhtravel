@@ -5,6 +5,7 @@ import { upload } from "@vercel/blob/client";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { ALLOWED_MEDIA_TYPES, EXTENSION_BY_TYPE, maxBytesFor } from "@/lib/media";
+import { ConfirmButton, secondaryButtonClass } from "@/components/form";
 import {
   addProductMediaAction,
   deleteProductMediaAction,
@@ -98,13 +99,10 @@ export function ProductMediaManager({
   }
 
   return (
-    <section className="grid gap-3 border-t border-border/40 pt-4" aria-label="Ảnh và video sản phẩm">
-      <div>
-        <h4 className="font-semibold">Ảnh và video</h4>
-        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-          Ảnh tối đa 15 MB; video MP4 hoặc MOV tối đa 500 MB. Tệp được lưu ở Blob.
-        </p>
-      </div>
+    <section className="grid gap-3" aria-label="Ảnh và video sản phẩm">
+      <p className="text-sm leading-relaxed text-muted-foreground">
+        Ảnh JPEG, PNG, WebP hoặc AVIF tối đa 15 MB; video MP4 hoặc MOV tối đa 500 MB.
+      </p>
 
       {items.length ? (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -140,7 +138,7 @@ export function ProductMediaManager({
                 <div className="flex flex-wrap gap-2">
                   {!item.isCover ? (
                     <button
-                      className="min-h-9 rounded-md border border-border/60 px-2 text-xs font-medium hover:bg-accent/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+                      className="min-h-10 rounded-md border border-border/70 px-2 text-xs font-medium transition-colors hover:bg-accent/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
                       disabled={pending}
                       onClick={() => void setCover(item.id)}
                       type="button"
@@ -148,14 +146,20 @@ export function ProductMediaManager({
                       Chọn ảnh đại diện
                     </button>
                   ) : null}
-                  <button
-                    className="min-h-9 rounded-md px-2 text-xs font-medium text-destructive underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
-                    disabled={pending}
-                    onClick={() => void removeMedia(item.id)}
-                    type="button"
+                  <form
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      void removeMedia(item.id);
+                    }}
                   >
-                    Xóa
-                  </button>
+                    <ConfirmButton
+                      title="Xoá tệp này?"
+                      message={`“${item.fileName}” sẽ bị xoá vĩnh viễn khỏi kho lưu trữ và không thể khôi phục.`}
+                      className="inline-flex min-h-10 items-center rounded-md px-2 text-xs font-medium text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+                    >
+                      Xoá
+                    </ConfirmButton>
+                  </form>
                 </div>
               </div>
             </li>
@@ -179,7 +183,7 @@ export function ProductMediaManager({
           aria-label="Chọn ảnh hoặc video sản phẩm"
         />
         <button
-          className="inline-flex min-h-10 items-center justify-center rounded-lg border border-border/60 px-3 text-sm font-medium hover:bg-accent/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+          className={secondaryButtonClass}
           disabled={pending}
           onClick={() => inputRef.current?.click()}
           type="button"
@@ -187,7 +191,7 @@ export function ProductMediaManager({
           {pending ? "Đang tải lên…" : "Thêm ảnh hoặc video"}
         </button>
         {feedback.error ? <p className="text-sm text-destructive" role="alert">{feedback.error}</p> : null}
-        {feedback.success ? <p className="text-sm text-muted-foreground" role="status">{feedback.success}</p> : null}
+        {feedback.success ? <p className="text-sm text-primary" role="status">{feedback.success}</p> : null}
       </div>
     </section>
   );

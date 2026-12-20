@@ -12,4 +12,4 @@ export const moneyField = z.preprocess(
 
 export const provinceField = z
   .string()
-  .refine(isProvince, "Vui lòng chọn tỉnh / thành phố trong danh sách");
+  .refine(isProvince, "Vui lòng chọn tỉnh/ thành phố trong danh sách");

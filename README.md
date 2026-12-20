@@ -7,8 +7,8 @@ HH Travel is an accommodation **intermediary**: it connects customers with villa
 ### Users and responsibilities
 
 - **Administrator (ADMIN):** manages properties and lodging products, weekday/weekend/holiday prices, surcharges and promotions, holiday periods, system settings (weekend days, hotline, Facebook), media, and employee accounts. There is exactly one administrator account.
-- **Employee (EMPLOYEE):** read-only lookup of active properties and products (internal names, exact address, photos/videos, capacity, surcharge/promotion descriptions) to advise customers. **Employees never see or search prices**: the lookup query does not select any price, holiday price or surcharge/promotion amount.
-- **Customer / public visitor:** browses active properties and products with photos and videos, without an account. Customers do not see prices, surcharges, promotions, internal names or exact addresses, and contact HH Travel (hotline / Facebook) for a quote.
+- **Employee (EMPLOYEE):** read-only lookup of active properties and products (search keywords, room numbers, exact address, photos/videos, capacity, view, surcharge/promotion descriptions and "other" notes) to advise customers. **Employees never see or search prices**: the lookup query does not select any price, holiday price or surcharge/promotion amount.
+- **Customer / public visitor:** browses active properties and products with photos and videos, without an account. Customers do not see prices, surcharges, promotions, search keywords, room numbers, "other" notes or exact addresses, and contact HH Travel (hotline / Facebook) for a quote.
 
 Authentication and role checks are enforced on the server for every protected page, server action and route handler. Public queries return only approved public fields.
 
@@ -25,17 +25,17 @@ Active holiday periods may not overlap. The rule lives in `src/lib/pricing.ts` (
 ### Main workflows
 
 1. The administrator sets weekend days and the public contact channels (hotline, Zalo, email, Facebook, office address, working hours) in `/admin/settings` and defines holiday periods in `/admin/holidays`.
-2. The administrator creates a property (type, internal and public names, province from the official list, optional ward and exact address, description) and adds products (code, names, capacity, bedrooms, beds, weekday/weekend prices).
-3. Per product the administrator enters holiday prices, surcharges and promotions, and uploads images or videos (MP4/MOV) and chooses the cover.
-4. Employees search by keyword and province and review the internal details, without prices.
-5. Visitors filter by province, open a property and a room, and use the contact buttons to reach HH Travel.
+2. The administrator creates a property (name, type, optional search keywords, province from the official list, optional area from that province's post-2025 commune list, exact address, description) and adds products (room class such as Deluxe, internal room number, capacity, beds, view, weekday/weekend prices).
+3. Per product the administrator enters holiday prices, surcharges, promotions and free-form "other" notes (for example extra-guest rules), and uploads images or videos (MP4/MOV) and chooses the cover.
+4. Employees search by keyword and review the internal details, without prices.
+5. Visitors search by keyword (a place such as Sapa, Tam Đảo or Sài Gòn), open a property and a room, and use the contact channels to reach HH Travel.
 
 ### Application areas
 
 | Route | Audience | Purpose |
 |---|---|---|
 | `/` | Public | Landing page (HH Travel as intermediary, how it works, contact) |
-| `/stays` | Public | Browse active properties, filter by province |
+| `/stays` | Public | Browse active properties, search by keyword |
 | `/stays/[publicId]` | Public | Property details and public product list |
 | `/stays/[publicId]/rooms/[productId]` | Public | Product description, capacity and media gallery (no pricing) |
 | `/api/public/media/[mediaId]` | Public | Streams media only while its property and product are active |
@@ -53,7 +53,8 @@ Active holiday periods may not overlap. The rule lives in `src/lib/pricing.ts` (
 - **Web:** Next.js 16 App Router, React 19, TypeScript 6, Tailwind CSS 4.
 - **Database:** PostgreSQL (Neon in production) with `pg` and Drizzle ORM / Drizzle Kit. The pool uses short idle and bounded connect timeouts for serverless Postgres.
 - **Authentication:** Better Auth (username plugin), Argon2 password hashing, database-backed sessions plus a 60 s cookie cache, rate limits stored in the database, and a 15-minute lockout after 5 failed sign-ins.
-- **Validation:** Zod on every server action; money fields accept digits only; provinces must be one of the 34 current provincial-level units (`src/lib/provinces.ts`).
+- **Validation:** Zod on every server action; money fields accept digits only; provinces must be one of the 34 current provincial-level units (`src/lib/provinces.ts`) and an area must belong to its province (`src/lib/wards.ts`, 3,321 communes from provinces.open-api.vn v2, served to the admin form by `/api/admin/wards`).
+- **Search:** public and employee search match the keyword against the property name, the hidden search keywords, the province and area (and, for employees, room class, room number and view), ignoring Vietnamese accents and case (`src/lib/search.ts`; the SQL side uses `translate()`, no database extension). "Sài Gòn", "sai gon" and "SÀI GÒN" all match.
 - **Media:** a **private** Vercel Blob store. Browsers upload directly with a short-lived client token; files are only readable through authorized routes (`/api/public/media`, `/api/admin/media`) that stream them with the server-side token and support byte ranges for video.
 - **Quality:** Vitest, ESLint, `tsc --noEmit`.
 - **Hosting:** Vercel. Keep the Vercel function region and the Neon region the same (ideally Singapore) to avoid slow database round trips.
@@ -61,8 +62,9 @@ Active holiday periods may not overlap. The rule lives in `src/lib/pricing.ts` (
 ### Core data concepts
 
 - `user`, `session`, `account`, `verification`, `rate_limit`: authentication; users have a role and active flag.
-- `accommodation_types` (seeded by migration), `properties` (soft delete via `deleted_at`), `products` (unique code per property).
-- `product_prices` (weekday/weekend), `holiday_periods`, `product_holiday_prices`, `product_surcharges`, `product_promotions`.
+- `accommodation_types` (seeded by migration), `properties` (soft delete via `deleted_at`; `public_name` is the name everyone sees, `search_keywords` holds hidden search aliases), `products` (`public_name` is the room class, `product_name` the internal room number, plus `view`).
+- Deprecated columns kept so no data is lost (no longer written or shown): `properties.internal_name` (copied into `search_keywords` by migration 0003), `products.product_code`, `products.bedrooms`.
+- `product_prices` (weekday/weekend), `holiday_periods`, `product_holiday_prices`, `product_surcharges`, `product_promotions`, `product_extras` (label + text, no amount).
 - `media`: one image or video owned by exactly one property or product; at most one cover per owner.
 - `system_settings`: key/value JSON (`weekend_days`, `hotline`, `zalo`, `email`, `facebook_url`, `address`, `hours`).
 

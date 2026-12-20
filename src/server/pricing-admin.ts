@@ -6,6 +6,7 @@ import type { PublicContact } from "@/lib/contact";
 import { db } from "@/db";
 import {
   holidayPeriods,
+  productExtras,
   productHolidayPrices,
   productPromotions,
   productSurcharges,
@@ -38,6 +39,12 @@ export const adjustmentInputSchema = z.object({
 });
 
 export const holidayPriceInputSchema = z.object({ price: money });
+
+/** "Other" rows: a short label and free text, no amount ("Phát sinh thêm người" → "Từ người thứ 3…"). */
+export const extraInputSchema = z.object({
+  label: z.string().trim().min(1, "Vui lòng nhập tên mục").max(100, "Tên mục tối đa 100 ký tự"),
+  content: z.string().trim().min(1, "Vui lòng nhập nội dung").max(1000, "Nội dung tối đa 1000 ký tự"),
+});
 
 export const settingsInputSchema = z.object({
   weekendDays: z
@@ -197,8 +204,8 @@ async function assertProduct(propertyId: number, productId: number) {
 
 export async function getProductAdjustments(productIds: number[]) {
   await requireRole("ADMIN");
-  if (productIds.length === 0) return { holidayPrices: [], surcharges: [], promotions: [] };
-  const [holidayPrices, surcharges, promotions] = await Promise.all([
+  if (productIds.length === 0) return { holidayPrices: [], surcharges: [], promotions: [], extras: [] };
+  const [holidayPrices, surcharges, promotions, extras] = await Promise.all([
     db.select().from(productHolidayPrices).where(inArray(productHolidayPrices.productId, productIds)),
     db
       .select()
@@ -210,8 +217,13 @@ export async function getProductAdjustments(productIds: number[]) {
       .from(productPromotions)
       .where(inArray(productPromotions.productId, productIds))
       .orderBy(asc(productPromotions.id)),
+    db
+      .select()
+      .from(productExtras)
+      .where(inArray(productExtras.productId, productIds))
+      .orderBy(asc(productExtras.id)),
   ]);
-  return { holidayPrices, surcharges, promotions };
+  return { holidayPrices, surcharges, promotions, extras };
 }
 
 export async function setProductHolidayPrice(
@@ -267,4 +279,22 @@ export async function deleteAdjustment(
   await assertProduct(propertyId, productId);
   const table = adjustmentTable(kind);
   await db.delete(table).where(and(eq(table.id, id), eq(table.productId, productId)));
+}
+
+export async function addExtra(
+  propertyId: number,
+  productId: number,
+  input: z.infer<typeof extraInputSchema>,
+) {
+  await requireRole("ADMIN");
+  await assertProduct(propertyId, productId);
+  await db.insert(productExtras).values({ productId, ...input });
+}
+
+export async function deleteExtra(propertyId: number, productId: number, id: number) {
+  await requireRole("ADMIN");
+  await assertProduct(propertyId, productId);
+  await db
+    .delete(productExtras)
+    .where(and(eq(productExtras.id, id), eq(productExtras.productId, productId)));
 }

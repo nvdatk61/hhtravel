@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ListingCard } from "@/components/listing-card";
-import { Field, ProvinceSelect } from "@/components/form";
+import { SearchIcon } from "@/components/icons";
 import { listPublicProperties } from "@/server/catalog";
 
 export const metadata = {
@@ -10,31 +10,45 @@ export const metadata = {
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
+const SUGGESTIONS = ["Sapa", "Tam Đảo", "Đà Lạt", "Phú Quốc", "Sài Gòn"];
+
 export default async function PublicStaysPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
-  const rawProvince = Array.isArray(params.province) ? params.province[0] : params.province;
-  const province = typeof rawProvince === "string" ? rawProvince.trim().slice(0, 100) : "";
-  const stays = await listPublicProperties(province || undefined);
+  const rawQuery = Array.isArray(params.q) ? params.q[0] : params.q;
+  const query = typeof rawQuery === "string" ? rawQuery.trim().slice(0, 100) : "";
+  const stays = await listPublicProperties(query || undefined);
 
   return (
     <main className="destinations page-main">
       <header className="section-wrap page-heading">
         <p className="eyebrow"><span /> Danh mục công khai</p>
         <h1>Những chốn nghỉ <em>đáng nhớ.</em></h1>
-        <p className="page-lead">Tìm cơ sở lưu trú theo điểm đến, rồi khám phá không gian và những lựa chọn phù hợp cho hành trình của bạn.</p>
+        <p className="page-lead">Gõ nơi bạn muốn đến, như Sapa, Tam Đảo hay Sài Gòn, rồi khám phá không gian và những lựa chọn phù hợp cho hành trình của bạn.</p>
       </header>
 
-      <form method="get" className="section-wrap page-filter">
-        <Field label="Tỉnh / thành phố">
-          <ProvinceSelect defaultValue={province} allLabel="Tất cả tỉnh / thành phố" />
-        </Field>
-        <button className="button button-solid" type="submit">Tìm cơ sở</button>
-        {province ? <Link href="/stays" className="button button-light">Xóa lọc</Link> : null}
+      <form method="get" role="search" className="section-wrap page-filter">
+        <label className="page-search">
+          <span>Bạn muốn đi đâu?</span>
+          <span className="page-search-box">
+            <SearchIcon size={20} />
+            <input
+              type="search"
+              name="q"
+              defaultValue={query}
+              maxLength={100}
+              placeholder="Ví dụ: Sapa, Tam Đảo, Sài Gòn…"
+              autoComplete="off"
+              enterKeyHint="search"
+            />
+          </span>
+        </label>
+        <button className="button button-solid" type="submit">Tìm chỗ nghỉ</button>
+        {query ? <Link href="/stays" className="button button-light">Xoá tìm kiếm</Link> : null}
       </form>
 
       <section className="section-wrap" aria-labelledby="stays-heading">
         <div className="page-count">
-          <h2 id="stays-heading">{province ? `Gợi ý tại ${province}` : "Điểm dừng được tuyển chọn"}</h2>
+          <h2 id="stays-heading">{query ? `Kết quả cho “${query}”` : "Điểm dừng được tuyển chọn"}</h2>
           <p aria-live="polite">{stays.length} cơ sở</p>
         </div>
         {stays.length ? (
@@ -55,9 +69,18 @@ export default async function PublicStaysPage({ searchParams }: { searchParams: 
           </div>
         ) : (
           <div className="page-empty">
-            <h3>Chưa có điểm dừng phù hợp</h3>
-            <p>Thử một tỉnh hoặc thành phố khác để xem các cơ sở đang hoạt động.</p>
-            {province ? <Link href="/stays" className="button button-solid">Xem tất cả cơ sở</Link> : null}
+            <h3>{query ? `Chưa có chỗ nghỉ cho “${query}”` : "Chưa có chỗ nghỉ đang mở"}</h3>
+            <p>{query ? "Thử một tên gọi khác của điểm đến, hoặc một trong các gợi ý dưới đây." : "Danh sách đang được cập nhật. Hãy quay lại sau."}</p>
+            {query ? (
+              <ul className="page-suggestions" aria-label="Gợi ý tìm kiếm">
+                {SUGGESTIONS.map((suggestion) => (
+                  <li key={suggestion}>
+                    <Link href={`/stays?q=${encodeURIComponent(suggestion)}`}>{suggestion}</Link>
+                  </li>
+                ))}
+                <li><Link href="/stays">Xem tất cả</Link></li>
+              </ul>
+            ) : null}
           </div>
         )}
       </section>

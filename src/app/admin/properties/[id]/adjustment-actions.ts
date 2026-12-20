@@ -5,8 +5,11 @@ import { z } from "zod";
 import { requireRole } from "@/server/auth/guard";
 import {
   addAdjustment,
+  addExtra,
   adjustmentInputSchema,
   deleteAdjustment,
+  deleteExtra,
+  extraInputSchema,
   holidayPriceInputSchema,
   setProductHolidayPrice,
 } from "@/server/pricing-admin";
@@ -75,4 +78,29 @@ export async function setHolidayPriceAction(
   }
   refresh(propertyId);
   return { success: price === null ? "Đã xóa giá lễ." : "Đã lưu." };
+}
+
+export async function addExtraAction(
+  propertyId: number,
+  productId: number,
+  _: AdjustmentState,
+  form: FormData,
+): Promise<AdjustmentState> {
+  await requireRole("ADMIN");
+  const parsed = extraInputSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Vui lòng nhập tên mục và nội dung." };
+  try {
+    await addExtra(propertyId, productId, parsed.data);
+  } catch {
+    return { error: "Không thể lưu. Vui lòng thử lại." };
+  }
+  refresh(propertyId);
+  return { success: "Đã thêm." };
+}
+
+export async function deleteExtraAction(propertyId: number, productId: number, id: number) {
+  await requireRole("ADMIN");
+  idSchema.parse(id);
+  await deleteExtra(propertyId, productId, id);
+  refresh(propertyId);
 }
