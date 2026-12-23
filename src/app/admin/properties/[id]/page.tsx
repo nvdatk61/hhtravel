@@ -181,7 +181,7 @@ export default async function AdminPropertyDetailPage({
 
                       <ProductSection
                         title="Giá mỗi đêm"
-                        hint="Giá ngày thường và cuối tuần. Nhân viên không nhìn thấy các mức giá này."
+                        hint="Giá ngày thường và cuối tuần. Nhân viên xem được để báo giá; khách hàng không nhìn thấy."
                         edit={{
                           label: `Chỉnh sửa giá ${product.publicName} · Phòng ${product.productName}`,
                           form: <PriceForm propertyId={id} productId={product.id} weekdayPrice={product.weekdayPrice} weekendPrice={product.weekendPrice} />,

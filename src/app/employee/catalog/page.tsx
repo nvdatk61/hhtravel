@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Field } from "@/components/form";
 import { inputClass, primaryButtonClass, secondaryButtonClass } from "@/components/ui-classes";
 import { employeeFilterSchema, listEmployeeCatalog } from "@/server/catalog";
+import { getWeekendDays } from "@/server/pricing-admin";
 import { EmployeeCatalogResults } from "./catalog-results";
 
 export const metadata = { title: "Tra cứu cơ sở lưu trú | HH Travel" };
@@ -12,7 +13,10 @@ export default async function EmployeeCatalogPage({ searchParams }: { searchPara
   const params = await searchParams;
   const filters = employeeFilterSchema.safeParse({ q: first(params.q) });
   const activeFilters = filters.success ? filters.data : {};
-  const results = filters.success ? await listEmployeeCatalog(activeFilters) : [];
+  const [results, weekendDays] = await Promise.all([
+    filters.success ? listEmployeeCatalog(activeFilters) : Promise.resolve([]),
+    getWeekendDays(),
+  ]);
 
   return (
     <main className="grid gap-7 pb-10">
@@ -20,7 +24,7 @@ export default async function EmployeeCatalogPage({ searchParams }: { searchPara
         <p className="text-sm font-medium text-muted-foreground">Không gian làm việc</p>
         <h1 className="text-3xl font-semibold tracking-tight">Tra cứu cơ sở và sản phẩm</h1>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Thông tin nội bộ để tư vấn: địa chỉ, hình ảnh, video, sức chứa, view, phụ thu, ưu đãi và các ghi chú khác.
+          Thông tin nội bộ để tư vấn và báo giá: giá mỗi đêm, giá ngày lễ, phụ thu, ưu đãi, địa chỉ, hình ảnh, video, sức chứa, view và các ghi chú khác.
         </p>
       </header>
 
@@ -54,7 +58,7 @@ export default async function EmployeeCatalogPage({ searchParams }: { searchPara
           </h2>
           <p className="text-sm text-muted-foreground" aria-live="polite">{results.length} sản phẩm</p>
         </div>
-        <EmployeeCatalogResults results={results} />
+        <EmployeeCatalogResults results={results} weekendDays={weekendDays} />
       </section>
     </main>
   );
