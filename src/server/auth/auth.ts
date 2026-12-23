@@ -75,7 +75,11 @@ export const auth = betterAuth({
       const [u] = await db.select().from(schema.user).where(eq(schema.user.username, name));
       if (!u) return; // let the normal flow return the generic invalid-credentials error
       if (u.lockedUntil && u.lockedUntil > new Date()) {
-        // Same response as a wrong password, so locked accounts are not revealed.
+        // Same response AND same timing as a wrong password: skipping the hash below
+        // would answer locked accounts near-instantly, letting an attacker learn a
+        // username is real (and currently locked) just by timing the request.
+        const password = String((ctx.body as { password?: string } | undefined)?.password ?? "");
+        await hash(password);
         throw new APIError("UNAUTHORIZED", { message: "Invalid username or password" });
       }
     }),
