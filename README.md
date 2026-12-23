@@ -7,7 +7,7 @@ HH Travel is an accommodation **intermediary**: it connects customers with villa
 ### Users and responsibilities
 
 - **Administrator (ADMIN):** manages properties and lodging products, weekday/weekend/holiday prices, surcharges and promotions, holiday periods, system settings (weekend days, hotline, Facebook), media, and employee accounts. There is exactly one administrator account.
-- **Employee (EMPLOYEE):** read-only lookup of active properties and products (search keywords, room numbers, exact address, photos/videos, capacity, view, "other" notes) **with prices** to advise and quote customers: weekday and weekend prices, holiday prices of active holidays that have not ended, and surcharge/promotion amounts. Employees cannot change anything and cannot filter by price.
+- **Employee (EMPLOYEE):** read-only lookup of active properties and products (room numbers, exact address, photos/videos, capacity, view, "other" notes) **with prices** to advise and quote customers: weekday and weekend prices, holiday prices of active holidays that have not ended, and surcharge/promotion amounts. Employees cannot change anything. Employees and admins can filter the lookup by keyword and by a nightly price range (weekday or weekend price inside the range). Search keywords are used for matching but not shown.
 - **Customer / public visitor:** browses active properties and products with photos and videos, without an account. Customers do not see prices, surcharges, promotions, search keywords, room numbers, "other" notes or exact addresses, and contact HH Travel (hotline / Facebook) for a quote.
 
 Authentication and role checks are enforced on the server for every protected page, server action and route handler. Public queries return only approved public fields.
@@ -46,7 +46,7 @@ Active holiday periods may not overlap. The rule lives in `src/lib/pricing.ts` (
 | `/admin/employees` | Admin | Employee accounts |
 | `/admin/settings` | Admin | Weekend days and public contact channels |
 | `/api/admin/media/[mediaId]` | Admin | Preview of any uploaded file |
-| `/employee/catalog` | Employees, Admin | Read-only lookup with prices |
+| `/employee/catalog` | Employees, Admin | Read-only lookup with prices and price-range search |
 
 ## Technology stack
 

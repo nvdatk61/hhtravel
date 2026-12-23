@@ -79,16 +79,18 @@ describe("catalog input validation", () => {
     expect(productPriceInputSchema.safeParse({ weekdayPrice: "1.25", weekendPrice: "1" }).success).toBe(false);
   });
 
-  it("parses the employee keyword and ignores price or province filters", () => {
-    const result = employeeFilterSchema.safeParse({ q: "  room  ", province: "Đà Nẵng", minPrice: "1", maxPrice: "2000000" });
+  it("parses the employee keyword and price range, ignoring province", () => {
+    const result = employeeFilterSchema.safeParse({ q: "  room  ", province: "Đà Nẵng", minPrice: "500000", maxPrice: "2000000" });
     expect(result.success).toBe(true);
     if (result.success) {
-      expect(result.data.q).toBe("room");
-      expect(result.data).not.toHaveProperty("province");
-      expect(result.data).not.toHaveProperty("minPrice");
-      expect(result.data).not.toHaveProperty("maxPrice");
+      expect(result.data).toEqual({ q: "room", minPrice: 500_000, maxPrice: 2_000_000 });
     }
+    expect(employeeFilterSchema.parse({ minPrice: "", maxPrice: "" })).toEqual({});
+    expect(employeeFilterSchema.parse({ maxPrice: "800000" })).toEqual({ maxPrice: 800_000 });
     expect(employeeFilterSchema.safeParse({ q: "x".repeat(101) }).success).toBe(false);
+    expect(employeeFilterSchema.safeParse({ minPrice: "-1" }).success).toBe(false);
+    expect(employeeFilterSchema.safeParse({ minPrice: "abc" }).success).toBe(false);
+    expect(employeeFilterSchema.safeParse({ minPrice: "2000000", maxPrice: "1000000" }).success).toBe(false);
   });
 
   it("only accepts provinces from the official list", () => {
