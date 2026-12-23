@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { EMPTY_CONTACT, hasAnyChannel, type PublicContact } from "@/lib/contact";
+import type { ReactNode } from "react";
+import { ArrowUpRightIcon, ChatIcon, ClockIcon, FacebookIcon, MailIcon, MapPinIcon, PhoneIcon } from "@/components/icons";
+import { EMPTY_CONTACT, hasAnyChannel, mailHref, telHref, zaloHref, type PublicContact } from "@/lib/contact";
 import { getPublicContact } from "@/server/pricing-admin";
 
 /** Footer shared by every public page; carries the real contact channels. */
@@ -17,14 +19,17 @@ export async function SiteFooter({ contact: given }: { contact?: PublicContact }
               <p className="footer-note">Gửi kèm tên chỗ nghỉ, ngày đi và số người để chúng tôi tư vấn nhanh hơn.</p>
             </div>
             {hasContact ? (
-              <dl className="footer-contact">
-                {contact.hotline ? <div><dt>Hotline</dt><dd>{contact.hotline}</dd></div> : null}
-                {contact.zalo ? <div><dt>Zalo</dt><dd>{contact.zalo}</dd></div> : null}
-                {contact.email ? <div><dt>Email</dt><dd>{contact.email}</dd></div> : null}
-                {contact.facebookUrl ? <div><dt>Facebook</dt><dd>{contact.facebookUrl.replace(/^https:\/\/(www\.)?/i, "")}</dd></div> : null}
-                {contact.address ? <div><dt>Văn phòng</dt><dd>{contact.address}</dd></div> : null}
-                {contact.hours ? <div><dt>Giờ làm việc</dt><dd>{contact.hours}</dd></div> : null}
-              </dl>
+              <div className="footer-contact">
+                <p className="footer-contact-title">Liên hệ tư vấn</p>
+                <ul className="contact-grid">
+                  {contact.hotline ? <ContactCard icon={<PhoneIcon size={20} />} label="Hotline" value={contact.hotline} href={telHref(contact.hotline)} /> : null}
+                  {contact.zalo ? <ContactCard icon={<ChatIcon size={20} />} label="Zalo" value={contact.zalo} href={zaloHref(contact.zalo)} external /> : null}
+                  {contact.email ? <ContactCard icon={<MailIcon size={20} />} label="Email" value={contact.email} href={mailHref(contact.email)} wide={contact.email.length > 20} /> : null}
+                  {contact.facebookUrl ? <ContactCard icon={<FacebookIcon size={20} />} label="Facebook" value={contact.facebookUrl.replace(/^https:\/\/(www\.)?/i, "").replace(/\/$/, "")} href={contact.facebookUrl} external wide={contact.facebookUrl.length > 30} /> : null}
+                  {contact.address ? <ContactCard icon={<MapPinIcon size={20} />} label="Văn phòng" value={contact.address} wide /> : null}
+                  {contact.hours ? <ContactCard icon={<ClockIcon size={20} />} label="Giờ làm việc" value={contact.hours} wide /> : null}
+                </ul>
+              </div>
             ) : null}
             <nav className="footer-links" aria-label="Liên kết chân trang">
               <Link href="/stays">Xem chỗ nghỉ</Link>
@@ -33,5 +38,44 @@ export async function SiteFooter({ contact: given }: { contact?: PublicContact }
           </div>
           <p className="footer-copy section-wrap">© HH Travel</p>
         </footer>
+  );
+}
+
+/** One contact channel: a tappable card when it has a link, plain otherwise. */
+function ContactCard({
+  icon,
+  label,
+  value,
+  href,
+  external = false,
+  wide = false,
+}: {
+  icon: ReactNode;
+  label: string;
+  value: string;
+  href?: string;
+  external?: boolean;
+  wide?: boolean;
+}) {
+  const body = (
+    <>
+      <span className="contact-icon" aria-hidden="true">{icon}</span>
+      <span className="contact-text">
+        <span className="contact-label">{label}</span>
+        <span className="contact-value">{value}</span>
+      </span>
+      {href ? <ArrowUpRightIcon size={16} className="contact-arrow" /> : null}
+    </>
+  );
+  return (
+    <li className={wide ? "contact-wide" : undefined}>
+      {href ? (
+        <a className="contact-card" href={href} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+          {body}
+        </a>
+      ) : (
+        <div className="contact-card">{body}</div>
+      )}
+    </li>
   );
 }
