@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Field, FormMessage, SaveButton, inputClass } from "@/components/form";
+import { Field, FormMessage, HelpTip, SaveButton, inputClass } from "@/components/form";
 import type { PublicContact } from "@/lib/contact";
 import { updateSettingsAction, type SettingsState } from "./actions";
 
@@ -39,8 +39,10 @@ export function SettingsForm({ weekendDays, ...contact }: { weekendDays: number[
         </div>
       </fieldset>
       <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-1 text-sm font-medium">Kênh liên hệ hiển thị công khai</legend>
-        <p className="text-xs text-muted-foreground sm:col-span-2">Khách hàng thấy các kênh này trên trang chủ và trang chỗ nghỉ. Để trống kênh nào thì kênh đó không hiện.</p>
+        <legend className="mb-1 flex items-center gap-1 text-sm font-medium">
+          Kênh liên hệ hiển thị công khai
+          <HelpTip label="Kênh liên hệ" text="Khách hàng thấy các kênh này trên trang chủ và trang chỗ nghỉ. Để trống kênh nào thì kênh đó không hiện." />
+        </legend>
         <Field label="Hotline"><input name="hotline" defaultValue={contact.hotline} maxLength={30} inputMode="tel" className={inputClass} /></Field>
         <Field label="Zalo (số điện thoại)"><input name="zalo" defaultValue={contact.zalo} maxLength={20} inputMode="tel" className={inputClass} /></Field>
         <Field label="Email"><input name="email" type="email" defaultValue={contact.email} maxLength={150} className={inputClass} /></Field>

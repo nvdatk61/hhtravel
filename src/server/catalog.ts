@@ -11,7 +11,6 @@ import {
   productHolidayPrices,
   productExtras,
   productPrices,
-  productPromotions,
   productSurcharges,
   products,
   properties,
@@ -453,7 +452,7 @@ export async function softDeleteProduct(propertyId: number, productId: number) {
 /**
  * Employee lookup, used to advise customers and quote them. Includes the nightly prices
  * (weekday, weekend, holiday prices of active holidays that have not ended yet) and the
- * surcharge/promotion amounts. Customers never see any of this: public queries select no price.
+ * surcharge amounts. Customers never see any of this: public queries select no price.
  */
 export async function listEmployeeCatalog(filters: EmployeeFilters) {
   await requireRole("ADMIN", "EMPLOYEE");
@@ -514,7 +513,7 @@ export async function listEmployeeCatalog(filters: EmployeeFilters) {
   const productIds = [...new Set(rows.map((row) => row.productId))];
   const propertyIds = [...new Set(rows.map((row) => row.propertyId))];
   const todayInVietnam = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
-  const [mediaRows, surchargeRows, promotionRows, extraRows, holidayRows] = await Promise.all([
+  const [mediaRows, surchargeRows, extraRows, holidayRows] = await Promise.all([
     db
       .select({
         id: media.id,
@@ -537,11 +536,6 @@ export async function listEmployeeCatalog(filters: EmployeeFilters) {
       .from(productSurcharges)
       .where(inArray(productSurcharges.productId, productIds))
       .orderBy(asc(productSurcharges.id)),
-    db
-      .select({ productId: productPromotions.productId, content: productPromotions.content, amount: productPromotions.amount })
-      .from(productPromotions)
-      .where(inArray(productPromotions.productId, productIds))
-      .orderBy(asc(productPromotions.id)),
     db
       .select({ productId: productExtras.productId, label: productExtras.label, content: productExtras.content })
       .from(productExtras)
@@ -573,7 +567,6 @@ export async function listEmployeeCatalog(filters: EmployeeFilters) {
       .filter((item) => item.productId === row.productId || item.propertyId === row.propertyId)
       .map(({ productId: _productId, propertyId: _propertyId, ...item }) => item),
     surcharges: surchargeRows.filter((item) => item.productId === row.productId),
-    promotions: promotionRows.filter((item) => item.productId === row.productId),
     extras: extraRows.filter((item) => item.productId === row.productId),
     holidayPrices: holidayRows
       .filter((item) => item.productId === row.productId)
