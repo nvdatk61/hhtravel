@@ -109,11 +109,13 @@ export default async function AdminPropertyDetailPage({
           <p className="text-sm text-muted-foreground">{products.length} sản phẩm</p>
         </div>
 
+        <ProductForm propertyId={id} />
+
         <div className="grid gap-5 border-l-2 border-border/60 pl-3 sm:pl-6">
           {products.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border/80 bg-card p-6">
               <h3 className="font-semibold">Chưa có sản phẩm</h3>
-              <p className="mt-1 text-sm text-muted-foreground">Thêm sản phẩm đầu tiên ở biểu mẫu bên dưới.</p>
+              <p className="mt-1 text-sm text-muted-foreground">Thêm sản phẩm đầu tiên bằng nút “Thêm sản phẩm lưu trú” ở trên.</p>
             </div>
           ) : (
             <ul className="grid gap-5">
@@ -217,7 +219,6 @@ export default async function AdminPropertyDetailPage({
             </ul>
           )}
 
-          <ProductForm propertyId={id} />
         </div>
       </section>
     </main>

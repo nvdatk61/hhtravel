@@ -33,6 +33,8 @@ export default async function AdminPropertiesPage() {
         </Link>
       </header>
 
+      <PropertyForm types={types} />
+
       <section aria-label="Tóm tắt danh mục" className="grid gap-3 sm:grid-cols-3">
         <Summary label="Tổng cơ sở" value={properties.length} />
         <Summary label="Đang hoạt động" value={activeCount} />
@@ -52,7 +54,7 @@ export default async function AdminPropertiesPage() {
           <div className="rounded-xl border border-dashed border-border/70 bg-card p-6 sm:p-8">
             <h3 className="font-semibold">Chưa có cơ sở lưu trú</h3>
             <p className="mt-1 max-w-lg text-sm leading-relaxed text-muted-foreground">
-              Tạo hồ sơ đầu tiên ở mục bên dưới. Sau đó bạn có thể thêm sản phẩm và thiết lập giá.
+              Tạo hồ sơ đầu tiên bằng nút “Thêm cơ sở lưu trú” ở trên. Sau đó bạn có thể thêm sản phẩm và thiết lập giá.
             </p>
           </div>
         ) : (
@@ -103,7 +105,6 @@ export default async function AdminPropertiesPage() {
         )}
       </section>
 
-      <PropertyForm types={types} />
     </main>
   );
 }
