@@ -7,7 +7,7 @@ import { ProductForm } from "./product-form";
 import { ProductEditForm } from "./product-edit-form";
 import { PriceForm } from "./price-form";
 import { PropertyEditForm } from "./property-edit-form";
-import { ConfirmButton, EditDisclosure, EditPanel } from "@/components/form";
+import { ConfirmButton, EditPanel } from "@/components/form";
 import { dangerTextButtonClass, secondaryButtonClass } from "@/components/ui-classes";
 import { ArrowLeftIcon, TrashIcon } from "@/components/icons";
 import { ProductMediaManager } from "./product-media-manager";
@@ -65,7 +65,7 @@ export default async function AdminPropertyDetailPage({
             />
           }
         >
-          <div className="min-w-0 pr-14">
+          <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Cơ sở lưu trú</p>
             <div className="mt-2 flex flex-wrap items-center gap-3">
               <h1 id="property-title" className="text-3xl font-semibold tracking-tight sm:text-4xl">{property.publicName}</h1>
@@ -148,37 +148,47 @@ export default async function AdminPropertyDetailPage({
                     </header>
 
                     <div className="divide-y divide-border/50">
-                      <ProductSection title="Thông tin" hint="Sức chứa, view và mô tả hiển thị cho khách.">
+                      <ProductSection
+                        title="Thông tin"
+                        hint="Sức chứa, view và mô tả hiển thị cho khách."
+                        edit={{
+                          label: `Chỉnh sửa thông tin ${product.publicName} · Phòng ${product.productName}`,
+                          form: (
+                            <ProductEditForm
+                              propertyId={id}
+                              product={{
+                                id: product.id,
+                                productName: product.productName,
+                                publicName: product.publicName,
+                                view: product.view,
+                                description: product.description,
+                                maxGuests: product.maxGuests,
+                                beds: product.beds,
+                              }}
+                            />
+                          ),
+                        }}
+                      >
                         <dl className="grid gap-3 sm:grid-cols-3">
                           <ProductFact label="Sức chứa" value={product.maxGuests ? `${product.maxGuests} khách` : "—"} />
                           <ProductFact label="Số giường" value={product.beds ? `${product.beds} giường` : "—"} />
                           <ProductFact label="View" value={product.view ?? "—"} />
                         </dl>
                         {product.description ? <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">{product.description}</p> : null}
-                        <EditDisclosure label="Chỉnh sửa thông tin">
-                          <ProductEditForm
-                            propertyId={id}
-                            product={{
-                              id: product.id,
-                              productName: product.productName,
-                              publicName: product.publicName,
-                              view: product.view,
-                              description: product.description,
-                              maxGuests: product.maxGuests,
-                              beds: product.beds,
-                            }}
-                          />
-                        </EditDisclosure>
                       </ProductSection>
 
-                      <ProductSection title="Giá mỗi đêm" hint="Giá ngày thường và cuối tuần. Nhân viên không nhìn thấy các mức giá này.">
+                      <ProductSection
+                        title="Giá mỗi đêm"
+                        hint="Giá ngày thường và cuối tuần. Nhân viên không nhìn thấy các mức giá này."
+                        edit={{
+                          label: `Chỉnh sửa giá ${product.publicName} · Phòng ${product.productName}`,
+                          form: <PriceForm propertyId={id} productId={product.id} weekdayPrice={product.weekdayPrice} weekendPrice={product.weekendPrice} />,
+                        }}
+                      >
                         <div className="grid gap-3 sm:grid-cols-2">
                           <PriceTile label="Ngày thường" value={product.weekdayPrice} />
                           <PriceTile label="Cuối tuần" value={product.weekendPrice} />
                         </div>
-                        <EditDisclosure label="Chỉnh sửa giá">
-                          <PriceForm propertyId={id} productId={product.id} weekdayPrice={product.weekdayPrice} weekendPrice={product.weekendPrice} />
-                        </EditDisclosure>
                       </ProductSection>
 
                       <ProductSection title="Giá ngày lễ, phụ thu, ưu đãi và mục khác" hint="Mỗi mục có nút Lưu riêng.">
@@ -222,14 +232,30 @@ function StatusPill({ active, small = false }: { active: boolean; small?: boolea
   );
 }
 
-function ProductSection({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
-  return (
-    <section className="grid gap-4 p-4 sm:p-5">
+/** A section of a product card. With `edit`, a pencil next to the title opens that edit form. */
+function ProductSection({
+  title,
+  hint,
+  edit,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  edit?: { label: string; form: React.ReactNode };
+  children: React.ReactNode;
+}) {
+  const body = (
+    <div className="grid gap-4">
       <div>
         <h4 className="text-sm font-semibold">{title}</h4>
         {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
       </div>
       {children}
+    </div>
+  );
+  return (
+    <section className="p-4 sm:p-5">
+      {edit ? <EditPanel editLabel={edit.label} form={edit.form}>{body}</EditPanel> : body}
     </section>
   );
 }

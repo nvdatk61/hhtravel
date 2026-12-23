@@ -14,7 +14,7 @@ import {
 import { useFormStatus } from "react-dom";
 import { PROVINCES } from "@/lib/provinces";
 import { ROOM_CLASSES } from "@/lib/rooms";
-import { CheckIcon, CloseIcon, HelpIcon, PencilIcon, PlusIcon } from "@/components/icons";
+import { CheckIcon, CloseIcon, HelpIcon, PencilIcon } from "@/components/icons";
 import { inputClass, primaryButtonClass, secondaryButtonClass } from "@/components/ui-classes";
 
 export {
@@ -439,7 +439,7 @@ export function ConfirmButton({
 
 const CloseEditorContext = createContext<(() => void) | null>(null);
 
-/** Call from a form inside an EditDisclosure or EditPanel: closes it when the save succeeded. */
+/** Call from a form inside an EditPanel: closes it when the save succeeded. */
 export function useCloseOnSuccess(state: { success?: string }) {
   const close = useContext(CloseEditorContext);
   useEffect(() => {
@@ -447,73 +447,46 @@ export function useCloseOnSuccess(state: { success?: string }) {
   }, [state, close]);
 }
 
-/** Collapsible "Chỉnh sửa …" block (a native <details>) that closes after a successful save. */
-export function EditDisclosure({
-  label,
-  description,
-  children,
-  className = "",
-}: {
-  label: string;
-  description?: string;
-  children: ReactNode;
-  className?: string;
-}) {
-  const [open, setOpen] = useState(false);
-  return (
-    <details
-      open={open}
-      onToggle={(event) => setOpen(event.currentTarget.open)}
-      className={`group/edit rounded-lg border border-border/60 bg-background ${className}`}
-    >
-      <summary className="flex min-h-11 list-none items-center justify-between gap-3 rounded-lg px-4 py-2.5 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-        <span>
-          <span className="block">{label}</span>
-          {description ? <span className="mt-0.5 block text-xs font-normal text-muted-foreground">{description}</span> : null}
-        </span>
-        <PlusIcon size={18} className="shrink-0 text-muted-foreground transition-transform group-open/edit:rotate-45" />
-      </summary>
-      <div className="border-t border-border/50 p-4">
-        <CloseEditorContext.Provider value={() => setOpen(false)}>{open ? children : null}</CloseEditorContext.Provider>
-      </div>
-    </details>
-  );
-}
-
 /**
- * A summary block with a pencil button in its top-right corner. The pencil opens the edit
- * form below the summary; it closes on "Đóng" or after a successful save.
+ * Content with a minimal pencil button on its right. The pencil opens the edit form below the
+ * content; the button turns into a close (×) while open, and the form closes after a successful save.
+ * `actions` are extra controls shown just before the pencil.
  */
 export function EditPanel({
   editLabel,
   children,
   form,
+  actions,
   className = "",
 }: {
   editLabel: string;
   children: ReactNode;
   form: ReactNode;
+  actions?: ReactNode;
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   return (
     <div className={className}>
-      <div className="relative">
-        {children}
-        <button
-          type="button"
-          onClick={() => setOpen((value) => !value)}
-          aria-expanded={open}
-          aria-controls={panelId}
-          aria-label={open ? "Đóng chỉnh sửa" : editLabel}
-          title={open ? "Đóng chỉnh sửa" : editLabel}
-          className="absolute right-0 top-0 grid size-11 place-items-center rounded-full border border-border/70 bg-background text-foreground transition-colors hover:bg-accent/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {open ? <CloseIcon size={18} /> : <PencilIcon size={18} />}
-        </button>
+      <div className="flex items-start gap-2">
+        <div className="min-w-0 flex-1">{children}</div>
+        <div className="flex shrink-0 items-center gap-2">
+          {actions}
+          <button
+            type="button"
+            onClick={() => setOpen((value) => !value)}
+            aria-expanded={open}
+            aria-controls={panelId}
+            aria-label={open ? "Đóng chỉnh sửa" : editLabel}
+            title={open ? "Đóng chỉnh sửa" : editLabel}
+            className={`-mr-2 -mt-2 grid size-11 place-items-center rounded-full transition-colors hover:bg-accent/15 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${open ? "bg-accent/15 text-foreground" : "text-muted-foreground"}`}
+          >
+            {open ? <CloseIcon size={18} /> : <PencilIcon size={18} />}
+          </button>
+        </div>
       </div>
-      <div id={panelId} hidden={!open} className="mt-5 border-t border-border/50 pt-5">
+      <div id={panelId} hidden={!open} className="mt-4 border-t border-border/50 pt-4">
         <CloseEditorContext.Provider value={() => setOpen(false)}>{open ? form : null}</CloseEditorContext.Provider>
       </div>
     </div>

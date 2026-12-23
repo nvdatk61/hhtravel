@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { useCloseOnSuccess } from "@/components/form";
 import { primaryButtonClass } from "@/components/ui-classes";
 import { createHolidayAction, updateHolidayAction, type FormState } from "./actions";
 
@@ -51,8 +52,10 @@ export function HolidayEditForm({
     updateHolidayAction.bind(null, id),
     {},
   );
+  // Closes the pencil editor after a successful save.
+  useCloseOnSuccess(state);
   return (
-    <form action={action} className="mt-3 grid gap-3 sm:grid-cols-3">
+    <form action={action} className="grid gap-3 sm:grid-cols-3">
       <Fields defaults={defaults} />
       {state.error && <p className="text-sm text-destructive sm:col-span-3" role="alert">{state.error}</p>}
       {state.success && <p className="text-sm sm:col-span-3" role="status">{state.success}</p>}
