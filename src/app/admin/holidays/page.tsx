@@ -1,6 +1,8 @@
 import { listHolidays } from "@/server/pricing-admin";
 import { setHolidayActiveAction } from "./actions";
 import { HolidayCreateForm, HolidayEditForm } from "./holiday-forms";
+import { EditPanel } from "@/components/form";
+import { secondaryButtonClass } from "@/components/ui-classes";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Kỳ nghỉ và lễ | HH Travel" };
@@ -28,28 +30,29 @@ export default async function HolidaysPage() {
         )}
         {holidays.map((h) => (
           <li key={h.id} className="rounded-xl border border-border/50 bg-card p-4 sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="font-semibold">{h.name}</h2>
-                <p className="text-sm text-muted-foreground">
-                  {h.startDate} – {h.endDate} · {h.isActive ? "Đang bật" : "Đang tắt"}
-                </p>
-              </div>
-              <form action={setHolidayActiveAction}>
-                <input type="hidden" name="id" value={h.id} />
-                <input type="hidden" name="isActive" value={String(!h.isActive)} />
-                <button className="min-h-10 rounded-lg border border-border/60 px-3 text-sm font-medium hover:bg-accent/15">
-                  {h.isActive ? "Tắt" : "Bật"}
-                </button>
-              </form>
-            </div>
-            <details className="mt-3">
-              <summary className="cursor-pointer text-sm font-medium underline underline-offset-4">Chỉnh sửa</summary>
-              <HolidayEditForm
-                id={h.id}
-                defaults={{ name: h.name, startDate: h.startDate, endDate: h.endDate }}
-              />
-            </details>
+            <EditPanel
+              editLabel={`Chỉnh sửa kỳ nghỉ ${h.name}`}
+              actions={
+                <form action={setHolidayActiveAction}>
+                  <input type="hidden" name="id" value={h.id} />
+                  <input type="hidden" name="isActive" value={String(!h.isActive)} />
+                  <button type="submit" className={secondaryButtonClass}>
+                    {h.isActive ? "Tắt" : "Bật"}
+                  </button>
+                </form>
+              }
+              form={
+                <HolidayEditForm
+                  id={h.id}
+                  defaults={{ name: h.name, startDate: h.startDate, endDate: h.endDate }}
+                />
+              }
+            >
+              <h2 className="font-semibold">{h.name}</h2>
+              <p className="text-sm text-muted-foreground">
+                {h.startDate} – {h.endDate} · {h.isActive ? "Đang bật" : "Đang tắt"}
+              </p>
+            </EditPanel>
           </li>
         ))}
       </ul>
