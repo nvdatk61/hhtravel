@@ -97,7 +97,7 @@ const priceBound = z.preprocess(
 
 export const employeeFilterSchema = z
   .object({
-    q: z.string().trim().max(100, "Từ khoá quá dài. Hãy rút gọn lại.").optional(),
+    q: z.string().trim().max(100, "Nội dung tìm kiếm quá dài. Hãy rút gọn lại.").optional(),
     minPrice: priceBound,
     maxPrice: priceBound,
   })

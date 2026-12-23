@@ -35,8 +35,8 @@ export default async function EmployeeCatalogPage({ searchParams }: { searchPara
 
       <section className="grid gap-4" aria-labelledby="filters-heading">
         <h2 id="filters-heading" className="sr-only">Tìm kiếm</h2>
-        <form role="search" className="grid gap-4 rounded-xl border border-border/60 bg-card p-4 sm:p-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end" method="get">
-          <Field label="Từ khoá" hint="Tên cơ sở, địa danh (Sapa, Sài Gòn…), hạng phòng, số phòng hoặc view. Không phân biệt dấu.">
+        <form role="search" className="grid gap-4 rounded-xl border border-border/60 bg-card p-4 sm:p-5 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end" method="get">
+          <Field label="Tìm kiếm" className="sm:col-span-2 lg:col-span-1">
             <input
               type="search"
               className={inputClass}
@@ -48,16 +48,19 @@ export default async function EmployeeCatalogPage({ searchParams }: { searchPara
               enterKeyHint="search"
             />
           </Field>
-          <Field label="Giá từ (mỗi đêm)" hint="Để trống nếu không giới hạn.">
+          <Field label="Giá từ (mỗi đêm)">
             <MoneyInput name="minPrice" defaultValue={priceDefault(raw.minPrice)} placeholder="Ví dụ: 500.000" />
           </Field>
-          <Field label="Giá đến (mỗi đêm)" hint="Giá ngày thường hoặc cuối tuần.">
+          <Field label="Giá đến (mỗi đêm)">
             <MoneyInput name="maxPrice" defaultValue={priceDefault(raw.maxPrice)} placeholder="Ví dụ: 2.000.000" />
           </Field>
-          <div className="flex gap-2 lg:pb-6">
+          <div className="flex gap-2 sm:col-span-2 lg:col-span-1">
             <button className={primaryButtonClass} type="submit">Tìm kiếm</button>
             {hasFilters || !filters.success ? <Link className={secondaryButtonClass} href="/employee/catalog">Xoá</Link> : null}
           </div>
+          <p className="text-xs text-muted-foreground sm:col-span-2 lg:col-span-4">
+            Tìm theo tên cơ sở, địa danh (Sapa, Sài Gòn…), hạng phòng, số phòng hoặc view, không phân biệt dấu. Khoảng giá so với giá ngày thường hoặc cuối tuần; để trống nếu không giới hạn.
+          </p>
         </form>
         {formError ? <p className="text-sm text-destructive" role="alert">{formError}</p> : null}
       </section>
