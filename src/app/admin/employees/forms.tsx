@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState } from "react";
-import { HelpTip } from "@/components/form";
 import {
   createEmployeeAction,
   resetPasswordAction,
@@ -18,7 +17,6 @@ export function CreateEmployeeForm() {
       <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-5 [&::-webkit-details-marker]:hidden">
         <span>
           <span className="block font-semibold">Thêm nhân viên</span>
-          <span className="mt-1 block text-sm font-normal text-muted-foreground">Tạo thông tin đăng nhập cho thành viên mới.</span>
         </span>
         <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-lg border border-border/60 text-lg transition-transform group-open:rotate-45">+</span>
       </summary>
@@ -32,10 +30,7 @@ export function CreateEmployeeForm() {
           <input name="username" autoComplete="username" required maxLength={100} className={`${fieldClass} font-normal`} />
         </label>
         <label className="grid gap-1.5 text-sm font-medium sm:col-span-2">
-          <span className="flex items-center gap-1">
-            Mật khẩu tạm thời
-            <HelpTip label="Mật khẩu tạm thời" text="Tối thiểu 10 ký tự. Nhân viên có thể đổi sau khi đăng nhập." />
-          </span>
+          Mật khẩu tạm thời
           <input name="password" type="password" autoComplete="new-password" minLength={10} required className={`${fieldClass} font-normal sm:max-w-md`} />
         </label>
         {state.error && <p className="text-sm text-destructive sm:col-span-2" role="alert">{state.error}</p>}

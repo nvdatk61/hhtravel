@@ -13,9 +13,6 @@ export type PropertyValues = {
   description?: string | null;
 };
 
-export const SEARCH_KEYWORDS_HELP =
-  "Các tên gọi khác để khách tìm ra cơ sở này, cách nhau bằng dấu phẩy. Ví dụ: Sài Gòn, Hồ Chí Minh, HCM. Tìm kiếm không phân biệt dấu và chữ hoa. Khách hàng không nhìn thấy các từ khoá này.";
-
 /** The fields shared by the create and edit property forms. */
 export function PropertyFields({
   values = {},
@@ -29,7 +26,7 @@ export function PropertyFields({
   const keywordsId = useId();
   return (
     <>
-      <Field label="Tên cơ sở lưu trú" hint="Tên khách hàng nhìn thấy." error={errors.publicName}>
+      <Field label="Tên cơ sở lưu trú" error={errors.publicName}>
         <input
           className={inputClass}
           name="publicName"
@@ -54,7 +51,6 @@ export function PropertyFields({
       </Field>
       <Field
         label="Từ khoá tìm kiếm"
-        help={SEARCH_KEYWORDS_HELP}
         inputId={keywordsId}
         error={errors.searchKeywords}
         className="sm:col-span-2"
@@ -74,7 +70,6 @@ export function PropertyFields({
       <LocationFields defaultProvince={values.province} defaultWard={values.ward} errors={errors} />
       <Field
         label="Địa chỉ chính xác"
-        hint="Chỉ hiển thị trong khu vực quản trị và tra cứu nội bộ."
         error={errors.exactAddress}
         className="sm:col-span-2"
       >

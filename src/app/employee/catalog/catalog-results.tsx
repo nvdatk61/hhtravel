@@ -18,7 +18,6 @@ export function EmployeeCatalogResults({
     return (
       <div className="grid gap-2 rounded-xl border border-dashed border-border/70 px-5 py-10 text-center">
         <h3 className="text-lg font-semibold">Chưa tìm thấy lựa chọn phù hợp</h3>
-        <p className="text-sm leading-relaxed text-muted-foreground">Thử một tên gọi khác của địa danh, hoặc bỏ bớt từ khoá.</p>
       </div>
     );
   }
@@ -68,7 +67,6 @@ export function EmployeeCatalogResults({
                       ))}
                     </dl>
                   ) : null}
-                  <p className="text-xs text-muted-foreground">Giá ngày lễ áp dụng trước, sau đó đến giá cuối tuần, còn lại là giá ngày thường.</p>
                 </section>
 
                 <AdjustmentList title="Phụ thu" items={row.surcharges} />

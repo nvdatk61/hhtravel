@@ -25,9 +25,6 @@ export default async function AdminPropertiesPage() {
         <div>
           <p className="text-sm font-medium text-muted-foreground">Quản lý danh mục</p>
           <h1 className="mt-1 text-3xl font-semibold tracking-tight">Cơ sở lưu trú</h1>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
-            Theo dõi thông tin, trạng thái và sản phẩm của từng cơ sở.
-          </p>
         </div>
         <Link href="/stays" className={secondaryButtonClass}>
           Xem trang công khai
@@ -46,7 +43,6 @@ export default async function AdminPropertiesPage() {
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 id="property-list-title" className="text-xl font-semibold">Danh sách cơ sở</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Chọn một cơ sở để quản lý giá và sản phẩm.</p>
           </div>
           <p className="text-sm text-muted-foreground">{properties.length} cơ sở</p>
         </div>
@@ -54,9 +50,6 @@ export default async function AdminPropertiesPage() {
         {properties.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border/70 bg-card p-6 sm:p-8">
             <h3 className="font-semibold">Chưa có cơ sở lưu trú</h3>
-            <p className="mt-1 max-w-lg text-sm leading-relaxed text-muted-foreground">
-              Tạo hồ sơ đầu tiên bằng nút “Thêm cơ sở lưu trú” ở trên. Sau đó bạn có thể thêm sản phẩm và thiết lập giá.
-            </p>
           </div>
         ) : (
           <ul className="grid gap-3">

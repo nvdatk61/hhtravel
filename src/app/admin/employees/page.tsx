@@ -15,9 +15,6 @@ export default async function EmployeesPage() {
       <header className="rounded-2xl border border-border/50 bg-card p-5 sm:p-7">
         <p className="text-sm font-medium text-muted-foreground">Quản lý quyền truy cập</p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight">Nhân viên</h1>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
-          Tạo tài khoản, đặt lại mật khẩu và quản lý trạng thái truy cập của đội ngũ.
-        </p>
       </header>
 
       <section aria-label="Tóm tắt nhân viên" className="grid gap-3 sm:grid-cols-2">
@@ -31,7 +28,6 @@ export default async function EmployeesPage() {
         <div className="flex items-end justify-between gap-3">
           <div>
             <h2 id="employee-list-title" className="text-xl font-semibold">Danh sách tài khoản</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Mật khẩu chỉ được thay đổi bởi quản trị viên.</p>
           </div>
           <p className="shrink-0 text-sm text-muted-foreground">{employees.length} tài khoản</p>
         </div>
@@ -39,7 +35,6 @@ export default async function EmployeesPage() {
         {employees.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border/70 bg-card p-6">
             <h3 className="font-semibold">Chưa có tài khoản nhân viên</h3>
-            <p className="mt-1 text-sm text-muted-foreground">Mở biểu mẫu ở trên để tạo tài khoản đầu tiên.</p>
           </div>
         ) : (
           <ul className="grid gap-3">

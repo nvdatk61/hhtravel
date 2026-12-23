@@ -100,9 +100,6 @@ export function ProductMediaManager({
 
   return (
     <section className="grid gap-3" aria-label="Ảnh và video sản phẩm">
-      <p className="text-sm leading-relaxed text-muted-foreground">
-        Ảnh JPEG, PNG, WebP hoặc AVIF tối đa 15 MB; video MP4 hoặc MOV tối đa 500 MB.
-      </p>
 
       {items.length ? (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">

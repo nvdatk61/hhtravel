@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { FormMessage, HelpTip, MoneyInput, dangerTextButtonClass, inputClass, primaryButtonClass } from "@/components/form";
+import { FormMessage, MoneyInput, dangerTextButtonClass, inputClass, primaryButtonClass } from "@/components/form";
 import {
   addAdjustmentAction,
   addExtraAction,
@@ -145,10 +145,7 @@ function ExtraList({ items, propertyId, productId }: { items: Extra[]; propertyI
   );
   return (
     <section aria-label="Mục khác" className="grid gap-2">
-      <div className="flex items-center gap-1">
-        <h4 className="text-sm font-semibold">Mục khác</h4>
-        <HelpTip label="Mục khác" text="Ghi chú tự do cho nhân viên, ví dụ “Phát sinh thêm người”. Khách hàng không nhìn thấy." />
-      </div>
+      <h4 className="text-sm font-semibold">Mục khác</h4>
       {items.length > 0 && (
         <ul className="grid gap-1">
           {items.map((item) => (

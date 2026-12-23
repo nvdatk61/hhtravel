@@ -13,11 +13,6 @@ export default async function HolidaysPage() {
     <main className="grid gap-7">
       <header className="rounded-2xl border border-border/50 bg-card p-5 sm:p-7">
         <h1 className="text-3xl font-semibold tracking-tight">Kỳ nghỉ và lễ</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Các khoảng ngày dùng giá ngày lễ. Các kỳ nghỉ đang bật không được trùng nhau. Giá ngày lễ
-          của từng sản phẩm được nhập ở trang chi tiết cơ sở; nếu sản phẩm chưa có giá cho kỳ nghỉ
-          thì dùng giá cuối tuần hoặc ngày thường.
-        </p>
       </header>
 
       <HolidayCreateForm />
