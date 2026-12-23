@@ -1,3 +1,4 @@
+import { StatusBadge } from "@/components/status-badge";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/server/auth/guard";
@@ -227,9 +228,7 @@ export default async function AdminPropertyDetailPage({
 
 function StatusPill({ active, small = false }: { active: boolean; small?: boolean }) {
   return (
-    <span className={`inline-flex w-fit shrink-0 items-center rounded-full font-medium ${small ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-sm"} ${active ? "bg-primary/10 text-primary" : "bg-muted/15 text-foreground"}`}>
-      {active ? "Đang hoạt động" : "Đã tạm ẩn"}
-    </span>
+    <StatusBadge active={active} inactiveLabel="Đã tạm ẩn" size={small ? "sm" : "md"} />
   );
 }
 
