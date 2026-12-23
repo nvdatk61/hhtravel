@@ -1,12 +1,11 @@
 "use client";
 
 import { useActionState } from "react";
+import { primaryButtonClass } from "@/components/ui-classes";
 import { createHolidayAction, updateHolidayAction, type FormState } from "./actions";
 
 const field =
   "min-h-11 rounded-lg border border-input/60 bg-background px-3 font-normal outline-none transition focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30";
-const primary =
-  "inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-60";
 
 function Fields({ defaults }: { defaults?: { name: string; startDate: string; endDate: string } }) {
   return (
@@ -35,7 +34,7 @@ export function HolidayCreateForm() {
       {state.error && <p className="text-sm text-destructive sm:col-span-3" role="alert">{state.error}</p>}
       {state.success && <p className="text-sm sm:col-span-3" role="status">{state.success}</p>}
       <div className="sm:col-span-3">
-        <button disabled={pending} className={primary}>{pending ? "Đang lưu…" : "Lưu kỳ nghỉ"}</button>
+        <button disabled={pending} className={primaryButtonClass}>{pending ? "Đang lưu…" : "Lưu kỳ nghỉ"}</button>
       </div>
     </form>
   );
@@ -58,7 +57,7 @@ export function HolidayEditForm({
       {state.error && <p className="text-sm text-destructive sm:col-span-3" role="alert">{state.error}</p>}
       {state.success && <p className="text-sm sm:col-span-3" role="status">{state.success}</p>}
       <div className="sm:col-span-3">
-        <button disabled={pending} className={primary}>{pending ? "Đang lưu…" : "Lưu thay đổi"}</button>
+        <button disabled={pending} className={primaryButtonClass}>{pending ? "Đang lưu…" : "Lưu thay đổi"}</button>
       </div>
     </form>
   );
