@@ -8,7 +8,7 @@ import { ProductForm } from "./product-form";
 import { ProductEditForm } from "./product-edit-form";
 import { PriceForm } from "./price-form";
 import { PropertyEditForm } from "./property-edit-form";
-import { ConfirmButton, EditPanel, HelpTip } from "@/components/form";
+import { ConfirmButton, EditPanel } from "@/components/form";
 import { dangerTextButtonClass, secondaryButtonClass } from "@/components/ui-classes";
 import { ArrowLeftIcon, TrashIcon } from "@/components/icons";
 import { ProductMediaManager } from "./product-media-manager";
@@ -105,7 +105,6 @@ export default async function AdminPropertyDetailPage({
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 id="products-title" className="text-xl font-semibold">Sản phẩm lưu trú</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Thông tin, giá và trạng thái của từng phòng thuộc {property.publicName}.</p>
           </div>
           <p className="text-sm text-muted-foreground">{products.length} sản phẩm</p>
         </div>
@@ -116,7 +115,6 @@ export default async function AdminPropertyDetailPage({
           {products.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border/80 bg-card p-6">
               <h3 className="font-semibold">Chưa có sản phẩm</h3>
-              <p className="mt-1 text-sm text-muted-foreground">Thêm sản phẩm đầu tiên bằng nút “Thêm sản phẩm lưu trú” ở trên.</p>
             </div>
           ) : (
             <ul className="grid gap-5">
@@ -153,7 +151,6 @@ export default async function AdminPropertyDetailPage({
                     <div className="divide-y divide-border/50">
                       <ProductSection
                         title="Thông tin"
-                        hint="Sức chứa, view và mô tả hiển thị cho khách."
                         edit={{
                           label: `Chỉnh sửa thông tin ${product.publicName} · Phòng ${product.productName}`,
                           form: (
@@ -182,7 +179,6 @@ export default async function AdminPropertyDetailPage({
 
                       <ProductSection
                         title="Giá mỗi đêm"
-                        hint="Giá ngày thường và cuối tuần. Nhân viên xem được để báo giá; khách hàng không nhìn thấy."
                         edit={{
                           label: `Chỉnh sửa giá ${product.publicName} · Phòng ${product.productName}`,
                           form: <PriceForm propertyId={id} productId={product.id} weekdayPrice={product.weekdayPrice} weekendPrice={product.weekendPrice} />,
@@ -194,7 +190,7 @@ export default async function AdminPropertyDetailPage({
                         </div>
                       </ProductSection>
 
-                      <ProductSection title="Giá ngày lễ, phụ thu và mục khác" hint="Mỗi mục có nút Lưu riêng.">
+                      <ProductSection title="Giá ngày lễ, phụ thu và mục khác">
                         <ProductAdjustments
                           propertyId={id}
                           productId={product.id}
@@ -209,7 +205,7 @@ export default async function AdminPropertyDetailPage({
                         />
                       </ProductSection>
 
-                      <ProductSection title="Ảnh và video" hint="Ảnh đại diện hiển thị đầu tiên.">
+                      <ProductSection title="Ảnh và video">
                         <ProductMediaManager propertyId={id} productId={product.id} items={product.media} />
                       </ProductSection>
                     </div>
@@ -234,21 +230,16 @@ function StatusPill({ active, small = false }: { active: boolean; small?: boolea
 /** A section of a product card. With `edit`, a pencil next to the title opens that edit form. */
 function ProductSection({
   title,
-  hint,
   edit,
   children,
 }: {
   title: string;
-  hint?: string;
   edit?: { label: string; form: React.ReactNode };
   children: React.ReactNode;
 }) {
   const body = (
     <div className="grid gap-4">
-      <div className="flex items-center gap-1">
-        <h4 className="text-sm font-semibold">{title}</h4>
-        {hint ? <HelpTip label={title} text={hint} /> : null}
-      </div>
+      <h4 className="text-sm font-semibold">{title}</h4>
       {children}
     </div>
   );

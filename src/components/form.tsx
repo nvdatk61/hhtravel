@@ -327,7 +327,6 @@ export function LocationFields({
       <Field
         label="Khu vực"
         error={errors.ward ?? (loadError ? "Không tải được danh sách khu vực. Hãy thử lại." : undefined)}
-        hint={province ? undefined : "Chọn tỉnh/ thành phố trước."}
       >
         <select
           key={`${province}-${wards ? "ready" : "loading"}`}

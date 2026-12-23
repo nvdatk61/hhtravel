@@ -20,7 +20,6 @@ export function ProductForm({ propertyId }: { propertyId: number }) {
       <summary className="flex list-none items-center justify-between gap-4 bg-primary p-4 text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent sm:p-5 [&::-webkit-details-marker]:hidden">
         <span>
           <span className="block text-lg font-semibold">Thêm sản phẩm lưu trú</span>
-          <span className="mt-1 block text-sm text-primary-foreground/85">Khai báo thông tin và giá cho phòng hoặc căn mới.</span>
         </span>
         <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-foreground text-primary transition-transform group-open:rotate-45">
           <PlusIcon size={18} />

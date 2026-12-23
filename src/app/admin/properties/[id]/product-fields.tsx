@@ -15,10 +15,10 @@ export type ProductValues = {
 export function ProductFields({ values = {}, errors = {} }: { values?: ProductValues; errors?: Record<string, string> }) {
   return (
     <>
-      <Field label="Hạng phòng" hint="Tên khách hàng nhìn thấy." error={errors.publicName}>
+      <Field label="Hạng phòng" error={errors.publicName}>
         <RoomClassInput defaultValue={values.publicName} invalid={Boolean(errors.publicName)} />
       </Field>
-      <Field label="Mã phòng/ Số phòng" hint="Chỉ dùng nội bộ, khách hàng không nhìn thấy." error={errors.productName}>
+      <Field label="Mã phòng/ Số phòng" error={errors.productName}>
         <input
           className={inputClass}
           name="productName"

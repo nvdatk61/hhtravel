@@ -43,9 +43,6 @@ export function AdminDashboard({ data }: { data: AdminOverviewData }) {
           <h1 className="font-serif text-4xl leading-tight tracking-tight sm:text-5xl">
             Tổng quan quản trị
           </h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-primary-foreground/80">
-            Theo dõi danh mục lưu trú, sản phẩm và quyền truy cập của đội ngũ tại một nơi.
-          </p>
         </div>
         <Link
           href="/admin/properties"
@@ -118,9 +115,6 @@ export function AdminDashboard({ data }: { data: AdminOverviewData }) {
           {data.recentProperties.length === 0 ? (
             <div className="mt-5 rounded-xl border border-dashed border-border/50 p-5">
               <p className="font-medium">Danh mục đang trống</p>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                Tạo cơ sở lưu trú đầu tiên để bắt đầu quản lý sản phẩm.
-              </p>
               <Link href="/admin/properties" className="mt-4 inline-flex text-sm font-medium underline decoration-accent underline-offset-4">
                 Thêm cơ sở <ArrowUpRightIcon size={16} className="ml-1.5 inline rotate-45" />
               </Link>

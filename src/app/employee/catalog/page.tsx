@@ -28,9 +28,6 @@ export default async function EmployeeCatalogPage({ searchParams }: { searchPara
       <header className="grid gap-2 border-b border-border/60 pb-6">
         <p className="text-sm font-medium text-muted-foreground">Không gian làm việc</p>
         <h1 className="text-3xl font-semibold tracking-tight">Tra cứu cơ sở và sản phẩm</h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Thông tin nội bộ để tư vấn và báo giá: giá mỗi đêm, giá ngày lễ, phụ thu, địa chỉ, hình ảnh, video, sức chứa, view và các ghi chú khác.
-        </p>
       </header>
 
       <section className="grid gap-4" aria-labelledby="filters-heading">
@@ -58,9 +55,6 @@ export default async function EmployeeCatalogPage({ searchParams }: { searchPara
             <button className={primaryButtonClass} type="submit">Tìm kiếm</button>
             {hasFilters || !filters.success ? <Link className={secondaryButtonClass} href="/employee/catalog">Xoá</Link> : null}
           </div>
-          <p className="text-xs text-muted-foreground sm:col-span-2 lg:col-span-4">
-            Tìm theo tên cơ sở, địa danh (Sapa, Sài Gòn…), hạng phòng, số phòng hoặc view, không phân biệt dấu. Khoảng giá so với giá ngày thường hoặc cuối tuần; để trống nếu không giới hạn.
-          </p>
         </form>
         {formError ? <p className="text-sm text-destructive" role="alert">{formError}</p> : null}
       </section>
