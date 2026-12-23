@@ -39,7 +39,6 @@ export function EmployeeCatalogResults({
                   <div className="grid gap-1">
                     <p className="text-sm font-medium text-primary">{row.propertyName}</p>
                     <h3 className="text-2xl font-semibold leading-tight tracking-tight text-balance">{row.roomClass}</h3>
-                    {row.searchKeywords ? <p className="text-xs text-muted-foreground">Từ khoá: {row.searchKeywords}</p> : null}
                   </div>
                   {row.description ? <p className="text-sm leading-relaxed text-muted-foreground">{row.description}</p> : null}
                 </header>

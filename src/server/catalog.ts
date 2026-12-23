@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, like, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, lte, isNotNull, isNull, like, or, sql, type SQL } from "drizzle-orm";
 import type { AnyColumn } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
@@ -88,10 +88,23 @@ export const productPriceInputSchema = z.object({
   weekendPrice: moneyField,
 });
 
-// Employees search by keyword only (name, search keywords, place, room); prices are shown, not filtered.
-export const employeeFilterSchema = z.object({
-  q: z.string().trim().max(100).optional(),
-});
+// Employees and admins search by keyword (name, search keywords, place, room) and by nightly price range.
+/** Empty form fields ("") mean "no bound". */
+const priceBound = z.preprocess(
+  (value) => (value === "" || value === null ? undefined : value),
+  z.coerce.number({ message: "Giá phải là số." }).int("Giá phải là số nguyên.").min(0, "Giá không được âm.").max(1_000_000_000_000).optional(),
+);
+
+export const employeeFilterSchema = z
+  .object({
+    q: z.string().trim().max(100, "Từ khoá quá dài. Hãy rút gọn lại.").optional(),
+    minPrice: priceBound,
+    maxPrice: priceBound,
+  })
+  .refine((value) => value.minPrice === undefined || value.maxPrice === undefined || value.minPrice <= value.maxPrice, {
+    message: "Giá từ phải nhỏ hơn hoặc bằng giá đến.",
+    path: ["maxPrice"],
+  });
 
 export type PropertyInput = z.infer<typeof propertyInputSchema>;
 export type ProductInput = z.infer<typeof productInputSchema>;
@@ -462,11 +475,21 @@ export async function listEmployeeCatalog(filters: EmployeeFilters) {
   ]);
   if (match) conditions.push(match);
 
+  // Price range: the weekday or the weekend price falls inside it. Products without a price never match.
+  const { minPrice, maxPrice } = filters;
+  if (minPrice !== undefined || maxPrice !== undefined) {
+    const inRange = (column: typeof productPrices.weekdayPrice) =>
+      and(
+        minPrice === undefined ? undefined : gte(column, minPrice),
+        maxPrice === undefined ? undefined : lte(column, maxPrice),
+      )!;
+    conditions.push(or(inRange(productPrices.weekdayPrice), inRange(productPrices.weekendPrice))!);
+  }
+
   const rows = await db
     .select({
       propertyId: properties.id,
       propertyName: properties.publicName,
-      searchKeywords: properties.searchKeywords,
       province: properties.province,
       ward: properties.ward,
       exactAddress: properties.exactAddress,
