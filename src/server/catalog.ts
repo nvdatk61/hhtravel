@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, count, desc, eq, inArray, isNotNull, isNull, like, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, like, or, sql, type SQL } from "drizzle-orm";
 import type { AnyColumn } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
@@ -88,7 +88,7 @@ export const productPriceInputSchema = z.object({
   weekendPrice: moneyField,
 });
 
-// Employees search by keyword only (name, search keywords, place, room), never by price.
+// Employees search by keyword only (name, search keywords, place, room); prices are shown, not filtered.
 export const employeeFilterSchema = z.object({
   q: z.string().trim().max(100).optional(),
 });
@@ -438,8 +438,9 @@ export async function softDeleteProduct(propertyId: number, productId: number) {
 }
 
 /**
- * Employee lookup. Deliberately selects no price, surcharge amount or holiday price:
- * Employees must not see or search prices, so they never leave the database for this role.
+ * Employee lookup, used to advise customers and quote them. Includes the nightly prices
+ * (weekday, weekend, holiday prices of active holidays that have not ended yet) and the
+ * surcharge/promotion amounts. Customers never see any of this: public queries select no price.
  */
 export async function listEmployeeCatalog(filters: EmployeeFilters) {
   await requireRole("ADMIN", "EMPLOYEE");
@@ -476,9 +477,12 @@ export async function listEmployeeCatalog(filters: EmployeeFilters) {
       description: products.description,
       maxGuests: products.maxGuests,
       beds: products.beds,
+      weekdayPrice: productPrices.weekdayPrice,
+      weekendPrice: productPrices.weekendPrice,
     })
     .from(products)
     .innerJoin(properties, eq(products.propertyId, properties.id))
+    .leftJoin(productPrices, eq(productPrices.productId, products.id))
     .where(and(...conditions))
     .orderBy(asc(properties.publicName), asc(products.productName), asc(products.id));
 
@@ -486,7 +490,8 @@ export async function listEmployeeCatalog(filters: EmployeeFilters) {
 
   const productIds = [...new Set(rows.map((row) => row.productId))];
   const propertyIds = [...new Set(rows.map((row) => row.propertyId))];
-  const [mediaRows, surchargeRows, promotionRows, extraRows] = await Promise.all([
+  const todayInVietnam = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
+  const [mediaRows, surchargeRows, promotionRows, extraRows, holidayRows] = await Promise.all([
     db
       .select({
         id: media.id,
@@ -505,12 +510,12 @@ export async function listEmployeeCatalog(filters: EmployeeFilters) {
       )
       .orderBy(desc(media.isCover), asc(media.displayOrder), asc(media.createdAt)),
     db
-      .select({ productId: productSurcharges.productId, content: productSurcharges.content })
+      .select({ productId: productSurcharges.productId, content: productSurcharges.content, amount: productSurcharges.amount })
       .from(productSurcharges)
       .where(inArray(productSurcharges.productId, productIds))
       .orderBy(asc(productSurcharges.id)),
     db
-      .select({ productId: productPromotions.productId, content: productPromotions.content })
+      .select({ productId: productPromotions.productId, content: productPromotions.content, amount: productPromotions.amount })
       .from(productPromotions)
       .where(inArray(productPromotions.productId, productIds))
       .orderBy(asc(productPromotions.id)),
@@ -519,6 +524,24 @@ export async function listEmployeeCatalog(filters: EmployeeFilters) {
       .from(productExtras)
       .where(inArray(productExtras.productId, productIds))
       .orderBy(asc(productExtras.id)),
+    db
+      .select({
+        productId: productHolidayPrices.productId,
+        name: holidayPeriods.name,
+        startDate: holidayPeriods.startDate,
+        endDate: holidayPeriods.endDate,
+        price: productHolidayPrices.price,
+      })
+      .from(productHolidayPrices)
+      .innerJoin(holidayPeriods, eq(productHolidayPrices.holidayId, holidayPeriods.id))
+      .where(
+        and(
+          inArray(productHolidayPrices.productId, productIds),
+          eq(holidayPeriods.isActive, true),
+          gte(holidayPeriods.endDate, todayInVietnam),
+        ),
+      )
+      .orderBy(asc(holidayPeriods.startDate)),
   ]);
 
   return rows.map((row) => ({
@@ -529,6 +552,9 @@ export async function listEmployeeCatalog(filters: EmployeeFilters) {
     surcharges: surchargeRows.filter((item) => item.productId === row.productId),
     promotions: promotionRows.filter((item) => item.productId === row.productId),
     extras: extraRows.filter((item) => item.productId === row.productId),
+    holidayPrices: holidayRows
+      .filter((item) => item.productId === row.productId)
+      .map(({ productId: _productId, ...item }) => item),
   }));
 }
 

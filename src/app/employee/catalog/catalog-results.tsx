@@ -1,7 +1,19 @@
 import Image from "next/image";
 import type { EmployeeCatalogRow } from "@/server/catalog";
 
-export function EmployeeCatalogResults({ results }: { results: EmployeeCatalogRow[] }) {
+const vnd = (value: number) => `${new Intl.NumberFormat("vi-VN").format(value)} ₫`;
+const DAY_LABELS = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+const formatDate = (value: string) => value.split("-").reverse().join("/");
+
+export function EmployeeCatalogResults({
+  results,
+  weekendDays,
+}: {
+  results: EmployeeCatalogRow[];
+  /** 0 = Sunday … 6 = Saturday, from the admin settings. */
+  weekendDays: number[];
+}) {
+  const weekendLabel = weekendDays.map((day) => DAY_LABELS[day]).join(", ");
   if (results.length === 0) {
     return (
       <div className="grid gap-2 rounded-xl border border-dashed border-border/70 px-5 py-10 text-center">
@@ -37,6 +49,28 @@ export function EmployeeCatalogResults({ results }: { results: EmployeeCatalogRo
                   <div><dt className="text-xs text-muted-foreground">Giường</dt><dd className="mt-1 font-medium">{row.beds ?? "—"}</dd></div>
                   <div><dt className="text-xs text-muted-foreground">View</dt><dd className="mt-1 font-medium">{row.view ?? "—"}</dd></div>
                 </dl>
+
+                <section className="grid gap-3" aria-label="Giá mỗi đêm">
+                  <h4 className="text-sm font-semibold">Giá mỗi đêm</h4>
+                  <dl className="grid gap-3 sm:grid-cols-2">
+                    <PriceTile label="Ngày thường" value={row.weekdayPrice} />
+                    <PriceTile label={`Cuối tuần (${weekendLabel})`} value={row.weekendPrice} />
+                  </dl>
+                  {row.holidayPrices.length ? (
+                    <dl className="grid gap-1.5 text-sm">
+                      {row.holidayPrices.map((holiday) => (
+                        <div key={`${holiday.name}-${holiday.startDate}`} className="flex flex-wrap items-baseline justify-between gap-x-3">
+                          <dt>
+                            <span className="font-medium">{holiday.name}</span>{" "}
+                            <span className="text-muted-foreground">({formatDate(holiday.startDate)} – {formatDate(holiday.endDate)})</span>
+                          </dt>
+                          <dd className="font-semibold tabular-nums">{vnd(holiday.price)}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  ) : null}
+                  <p className="text-xs text-muted-foreground">Giá ngày lễ áp dụng trước, sau đó đến giá cuối tuần, còn lại là giá ngày thường.</p>
+                </section>
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <AdjustmentList title="Phụ thu" items={row.surcharges} />
@@ -106,12 +140,22 @@ function AdjustmentList({
       {items.length ? (
         <ul className="grid gap-2">
           {items.map((item, index) => (
-            <li key={`${item.content}-${index}`} className="text-sm">
+            <li key={`${item.content}-${index}`} className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
               <span className="leading-relaxed text-muted-foreground">{item.content}</span>
+              <span className="font-semibold tabular-nums">{vnd(item.amount)}</span>
             </li>
           ))}
         </ul>
       ) : <p className="text-sm text-muted-foreground">Chưa cập nhật</p>}
     </section>
+  );
+}
+
+function PriceTile({ label, value }: { label: string; value: number | null }) {
+  return (
+    <div className="rounded-lg border border-border/60 bg-background p-3">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="mt-1 text-lg font-semibold tabular-nums">{value === null ? "Chưa có giá" : vnd(value)}</dd>
+    </div>
   );
 }
