@@ -28,14 +28,14 @@
   --card-foreground: #182d32;
   --primary: #244650;
   --primary-foreground: #f2f4f1;
-  --muted: #566766;
-  --muted-foreground: #566766;
+  --muted: #677978;
+  --muted-foreground: #677978;
   --accent: #bf8b5b;
   --border: #677978;
   --input: #677978;
   --ring: #bf8b5b;
-  --destructive: #a33a2b;
-  --destructive-foreground: #ffffff;
+  --destructive: #bf8b5b;
+  --destructive-foreground: #182d32;
 }
 
 * { box-sizing: border-box; }
@@ -45,9 +45,6 @@ body { margin: 0; background: var(--background); color: var(--foreground); font-
    Unlayered, `a { color: inherit }` forced dark text onto teal links such as the active sidebar item. */
 @layer base {
   a { color: inherit; text-decoration: none; }
-  /* No lone word left on the last line: headings balance their lines, text avoids orphans. */
-  h1, h2, h3, h4 { text-wrap: balance; }
-  p, li, dd, dt, figcaption, blockquote { text-wrap: pretty; }
   /* Tailwind 4 gives buttons the default cursor; everything clickable gets the pointer back. */
   button:not(:disabled), [role="button"]:not([aria-disabled="true"]), summary, select:not(:disabled), label:has(> input[type="checkbox"]), input[type="file"] { cursor: pointer; }
 }
@@ -81,8 +78,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .hero-eyebrow { color: rgb(242 244 241 / .86); }
 .hero h1, .destination-heading h2 { margin: 0; font-family: var(--font-display), serif; font-weight: 400; letter-spacing: -.045em; }
 .hero h1 { font-size: clamp(4rem, 8.4vw, 8.2rem); line-height: .86; }
-/* Keeps a phrase on one line, so a heading never leaves a single word on its own line. */
-.nowrap { white-space: nowrap; }
 .hero h1 em, .destination-heading h2 em { color: var(--accent); font-weight: 400; }
 .hero-description { max-width: 440px; margin: 2rem 0 2.2rem; color: rgb(242 244 241 / .88); font-size: .95rem; line-height: 1.8; }
 .button { display: inline-flex; min-height: 3.4rem; align-items: center; justify-content: space-between; gap: 2rem; padding: 0 1.25rem; font-size: .76rem; font-weight: 600; transition: background .2s ease, color .2s ease, transform .2s ease; }
@@ -157,10 +152,10 @@ a.contact-card:hover .contact-arrow { color: var(--accent); }
 .back-link:hover { color: var(--accent); }
 .page-filter { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem; margin-bottom: 3.5rem; }
 .page-search { display: grid; gap: .5rem; min-width: min(100%, 20rem); flex: 1 1 22rem; max-width: 34rem; color: rgb(242 244 241 / .9); font-size: .875rem; letter-spacing: .03em; }
-.page-search-box { position: relative; display: flex; align-items: center; color: var(--muted); }
+.page-search-box { position: relative; display: flex; align-items: center; color: #566766; }
 .page-search-box svg { position: absolute; left: 1rem; pointer-events: none; }
 .page-search-box input { width: 100%; min-height: 3.4rem; border: 1px solid transparent; background: var(--background); padding: 0 1rem 0 3rem; color: var(--foreground); font-size: 1rem; outline: none; }
-.page-search-box input::placeholder { color: var(--muted); }
+.page-search-box input::placeholder { color: #566766; }
 .page-search-box input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px rgb(191 139 91 / .45); }
 .page-suggestions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .4rem 0 0; padding: 0; list-style: none; }
 .page-suggestions a { display: inline-flex; min-height: 2.75rem; align-items: center; border: 1px solid rgb(242 244 241 / .45); border-radius: 999px; padding: 0 1rem; color: var(--background); font-size: .875rem; transition: background-color .2s ease, color .2s ease; }
@@ -189,8 +184,7 @@ a.contact-card:hover .contact-arrow { color: var(--accent); }
   .hero-image { object-position: 60% center; }
   .hero-shade { background: linear-gradient(90deg, rgb(15 34 39 / .7), rgb(15 34 39 / .24)), linear-gradient(0deg, rgb(15 34 39 / .36), transparent 40%); }
   .hero-copy { width: 88vw; margin: 4rem 0 3rem 7vw; }
-  /* 14vw keeps "Có những nơi" on one line on small phones (no overflow with .nowrap). */
-  .hero h1 { font-size: clamp(3rem, 14vw, 7rem); }
+  .hero h1 { font-size: clamp(4rem, 14vw, 7rem); }
   .hero-description { max-width: 360px; font-size: .88rem; }
   .hero-caption { right: 6vw; left: 6vw; font-size: .58rem; }
   .hero-caption span:last-child { max-width: 58%; text-align: right; }
