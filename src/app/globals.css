@@ -45,6 +45,9 @@ body { margin: 0; background: var(--background); color: var(--foreground); font-
    Unlayered, `a { color: inherit }` forced dark text onto teal links such as the active sidebar item. */
 @layer base {
   a { color: inherit; text-decoration: none; }
+  /* No lone word left on the last line: headings balance their lines, text avoids orphans. */
+  h1, h2, h3, h4 { text-wrap: balance; }
+  p, li, dd, dt, figcaption, blockquote { text-wrap: pretty; }
   /* Tailwind 4 gives buttons the default cursor; everything clickable gets the pointer back. */
   button:not(:disabled), [role="button"]:not([aria-disabled="true"]), summary, select:not(:disabled), label:has(> input[type="checkbox"]), input[type="file"] { cursor: pointer; }
 }
