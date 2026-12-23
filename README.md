@@ -101,7 +101,7 @@ Open `http://localhost:3000`. Never commit secrets.
 ### Create the initial administrator
 
 ```bash
-ADMIN_USERNAME=admin ADMIN_PASSWORD='<at least 10 characters>' DATABASE_URL='<connection string>' npm run db:seed-admin
+ADMIN_USERNAME=admin ADMIN_PASSWORD='<at least 8 characters>' DATABASE_URL='<connection string>' npm run db:seed-admin
 ```
 
 The script does nothing if an administrator already exists. The administrator then creates employees at `/admin/employees`.

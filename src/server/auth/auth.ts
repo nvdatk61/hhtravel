@@ -43,7 +43,7 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     disableSignUp: true, // accounts are created by the Admin only
-    minPasswordLength: 10,
+    minPasswordLength: 8,
     maxPasswordLength: 128,
     password: {
       hash: (password) => hash(password),

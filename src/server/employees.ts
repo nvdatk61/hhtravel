@@ -9,7 +9,7 @@ export const usernameSchema = z
   .trim()
   .toLowerCase()
   .regex(/^[a-z0-9_.]{3,50}$/, "3-50 characters: a-z, 0-9, _ or .");
-export const passwordSchema = z.string().min(10, "At least 10 characters").max(128);
+export const passwordSchema = z.string().min(8, "Mật khẩu tối thiểu 8 ký tự.").max(128);
 export const createEmployeeSchema = z.object({
   username: usernameSchema,
   fullName: z.string().trim().min(1).max(100),
