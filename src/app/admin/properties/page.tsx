@@ -1,3 +1,4 @@
+import { StatusBadge } from "@/components/status-badge";
 import Link from "next/link";
 import { requireRole } from "@/server/auth/guard";
 import { listAccommodationTypes, listAdminProperties } from "@/server/catalog";
@@ -65,9 +66,7 @@ export default async function AdminPropertiesPage() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="truncate text-lg font-semibold">{property.publicName}</h3>
-                      <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${property.isActive ? "bg-primary/10 text-primary" : "bg-muted/20 text-muted-foreground"}`}>
-                        {property.isActive ? "Đang hoạt động" : "Đã tạm ẩn"}
-                      </span>
+                      <StatusBadge active={property.isActive} inactiveLabel="Đã tạm ẩn" />
                     </div>
                     {property.searchKeywords ? (
                       <p className="mt-1 truncate text-sm text-muted-foreground" title={property.searchKeywords}>

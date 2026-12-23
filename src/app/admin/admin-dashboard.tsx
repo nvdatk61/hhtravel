@@ -1,3 +1,4 @@
+import { StatusBadge } from "@/components/status-badge";
 import Link from "next/link";
 import { getAdminOverview } from "@/server/catalog";
 import { ArrowUpRightIcon } from "@/components/icons";
@@ -138,7 +139,7 @@ export function AdminDashboard({ data }: { data: AdminOverviewData }) {
                     </div>
                     <div className="flex shrink-0 items-center gap-4 text-xs text-muted-foreground">
                       <span>{numberFormat.format(property.productCount)} sản phẩm</span>
-                      <span className="text-foreground">{property.isActive ? "Đang hoạt động" : "Tạm ẩn"}</span>
+                      <StatusBadge active={property.isActive} inactiveLabel="Tạm ẩn" />
                       <time dateTime={property.updatedAt.toISOString()}>{dateFormat.format(property.updatedAt)}</time>
                     </div>
                   </Link>

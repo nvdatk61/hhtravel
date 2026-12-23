@@ -1,3 +1,4 @@
+import { StatusBadge } from "@/components/status-badge";
 import { listEmployees } from "@/server/employees";
 import { setActiveAction } from "./actions";
 import { CreateEmployeeForm, ResetPasswordForm } from "./forms";
@@ -48,9 +49,7 @@ export default async function EmployeesPage() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="font-semibold">{employee.fullName}</h3>
-                      <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${employee.isActive ? "bg-primary/10 text-primary" : "bg-muted/20 text-muted-foreground"}`}>
-                        {employee.isActive ? "Đang hoạt động" : "Đã khóa"}
-                      </span>
+                      <StatusBadge active={employee.isActive} inactiveLabel="Đã khóa" />
                     </div>
                     <p className="mt-1 text-sm text-muted-foreground">Tên đăng nhập: {employee.username}</p>
                   </div>
