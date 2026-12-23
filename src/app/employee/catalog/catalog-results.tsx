@@ -71,10 +71,7 @@ export function EmployeeCatalogResults({
                   <p className="text-xs text-muted-foreground">Giá ngày lễ áp dụng trước, sau đó đến giá cuối tuần, còn lại là giá ngày thường.</p>
                 </section>
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <AdjustmentList title="Phụ thu" items={row.surcharges} />
-                  <AdjustmentList title="Ưu đãi" items={row.promotions} />
-                </div>
+                <AdjustmentList title="Phụ thu" items={row.surcharges} />
 
                 {row.extras.length ? (
                   <section className="grid gap-2" aria-label="Mục khác">

@@ -55,24 +55,27 @@ export function Field({
   className?: string;
   children: ReactNode;
 }) {
-  if (help && inputId) {
+  // Hints and help texts both show behind a "?" next to the label, to keep forms compact.
+  const tip = [help, hint].filter(Boolean).join(" ");
+  if (inputId) {
     return (
       <div className={`grid content-start gap-1.5 text-sm font-medium ${className}`}>
         <div className="flex items-center gap-1">
           <label htmlFor={inputId}>{label}</label>
-          <HelpTip id={helpId(inputId)} label={label} text={help} />
+          {tip ? <HelpTip id={helpId(inputId)} label={label} text={tip} /> : null}
         </div>
         {children}
-        {hint ? <span className="text-xs font-normal text-muted-foreground">{hint}</span> : null}
         <FieldError message={error} />
       </div>
     );
   }
   return (
     <label className={`grid content-start gap-1.5 text-sm font-medium ${className}`}>
-      <span>{label}</span>
+      <span className="flex items-center gap-1">
+        {label}
+        {tip ? <HelpTip label={label} text={tip} /> : null}
+      </span>
       {children}
-      {hint ? <span className="text-xs font-normal text-muted-foreground">{hint}</span> : null}
       <FieldError message={error} />
     </label>
   );
@@ -84,26 +87,41 @@ export const helpId = (inputId: string) => `${inputId}-help`;
  * "?" explanation that works with a mouse (hover), keyboard (focus) and touch (tap toggles).
  * Its text has a stable id so the related input can reference it with aria-describedby.
  */
-export function HelpTip({ id, label, text }: { id: string; label: string; text: string }) {
+/**
+ * "?" that shows an explanation on hover, focus or tap. The trigger is a span with role="button",
+ * not a <button>: a <button> inside a <label> would steal the label from the input.
+ */
+export function HelpTip({ id, label, text }: { id?: string; label: string; text: string }) {
   const [open, setOpen] = useState(false);
+  const generatedId = useId();
+  const tipId = id ?? generatedId;
   return (
-    <span className="group relative inline-flex">
-      <button
-        type="button"
+    <span className="group relative inline-flex align-middle font-normal">
+      <span
+        role="button"
+        tabIndex={0}
         aria-label={`Giải thích: ${label}`}
         aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen((value) => !value)}
+        aria-controls={tipId}
+        aria-describedby={tipId}
+        onClick={(event) => {
+          event.preventDefault();
+          setOpen((value) => !value);
+        }}
         onBlur={() => setOpen(false)}
         onKeyDown={(event) => {
           if (event.key === "Escape") setOpen(false);
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            setOpen((value) => !value);
+          }
         }}
-        className="grid size-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-accent/15 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="-my-1.5 grid size-8 cursor-help place-items-center rounded-full text-muted-foreground transition-colors hover:bg-accent/15 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <HelpIcon size={16} />
-      </button>
+      </span>
       <span
-        id={id}
+        id={tipId}
         role="tooltip"
         className={`absolute left-1/2 top-full z-30 mt-1 w-72 max-w-[80vw] -translate-x-1/2 rounded-lg border border-border/60 bg-foreground px-3 py-2 text-xs font-normal leading-relaxed text-background shadow-lg group-hover:block group-focus-within:block ${open ? "block" : "hidden"}`}
       >

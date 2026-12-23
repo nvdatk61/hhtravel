@@ -8,7 +8,7 @@ import { ProductForm } from "./product-form";
 import { ProductEditForm } from "./product-edit-form";
 import { PriceForm } from "./price-form";
 import { PropertyEditForm } from "./property-edit-form";
-import { ConfirmButton, EditPanel } from "@/components/form";
+import { ConfirmButton, EditPanel, HelpTip } from "@/components/form";
 import { dangerTextButtonClass, secondaryButtonClass } from "@/components/ui-classes";
 import { ArrowLeftIcon, TrashIcon } from "@/components/icons";
 import { ProductMediaManager } from "./product-media-manager";
@@ -194,7 +194,7 @@ export default async function AdminPropertyDetailPage({
                         </div>
                       </ProductSection>
 
-                      <ProductSection title="Giá ngày lễ, phụ thu, ưu đãi và mục khác" hint="Mỗi mục có nút Lưu riêng.">
+                      <ProductSection title="Giá ngày lễ, phụ thu và mục khác" hint="Mỗi mục có nút Lưu riêng.">
                         <ProductAdjustments
                           propertyId={id}
                           productId={product.id}
@@ -205,7 +205,6 @@ export default async function AdminPropertyDetailPage({
                               .map((item) => [item.holidayId, item.price]),
                           )}
                           surcharges={adjustments.surcharges.filter((item) => item.productId === product.id)}
-                          promotions={adjustments.promotions.filter((item) => item.productId === product.id)}
                           extras={adjustments.extras.filter((item) => item.productId === product.id)}
                         />
                       </ProductSection>
@@ -246,9 +245,9 @@ function ProductSection({
 }) {
   const body = (
     <div className="grid gap-4">
-      <div>
+      <div className="flex items-center gap-1">
         <h4 className="text-sm font-semibold">{title}</h4>
-        {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
+        {hint ? <HelpTip label={title} text={hint} /> : null}
       </div>
       {children}
     </div>

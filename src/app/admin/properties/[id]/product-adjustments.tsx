@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { FormMessage, MoneyInput, dangerTextButtonClass, inputClass, primaryButtonClass } from "@/components/form";
+import { FormMessage, HelpTip, MoneyInput, dangerTextButtonClass, inputClass, primaryButtonClass } from "@/components/form";
 import {
   addAdjustmentAction,
   addExtraAction,
@@ -24,7 +24,6 @@ export function ProductAdjustments({
   holidays,
   holidayPrices,
   surcharges,
-  promotions,
   extras,
 }: {
   propertyId: number;
@@ -32,7 +31,6 @@ export function ProductAdjustments({
   holidays: Holiday[];
   holidayPrices: Record<number, number>;
   surcharges: Adjustment[];
-  promotions: Adjustment[];
   extras: Extra[];
 }) {
   return (
@@ -56,7 +54,6 @@ export function ProductAdjustments({
         )}
       </section>
       <AdjustmentList kind="surcharge" title="Phụ thu" items={surcharges} propertyId={propertyId} productId={productId} />
-      <AdjustmentList kind="promotion" title="Ưu đãi" items={promotions} propertyId={propertyId} productId={productId} />
       <ExtraList items={extras} propertyId={propertyId} productId={productId} />
     </div>
   );
@@ -148,9 +145,9 @@ function ExtraList({ items, propertyId, productId }: { items: Extra[]; propertyI
   );
   return (
     <section aria-label="Mục khác" className="grid gap-2">
-      <div>
+      <div className="flex items-center gap-1">
         <h4 className="text-sm font-semibold">Mục khác</h4>
-        <p className="text-xs text-muted-foreground">Ghi chú tự do cho nhân viên, ví dụ “Phát sinh thêm người”. Khách hàng không nhìn thấy.</p>
+        <HelpTip label="Mục khác" text="Ghi chú tự do cho nhân viên, ví dụ “Phát sinh thêm người”. Khách hàng không nhìn thấy." />
       </div>
       {items.length > 0 && (
         <ul className="grid gap-1">

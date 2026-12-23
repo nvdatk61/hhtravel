@@ -6,8 +6,8 @@ HH Travel is an accommodation **intermediary**: it connects customers with villa
 
 ### Users and responsibilities
 
-- **Administrator (ADMIN):** manages properties and lodging products, weekday/weekend/holiday prices, surcharges and promotions, holiday periods, system settings (weekend days, hotline, Facebook), media, and employee accounts. There is exactly one administrator account.
-- **Employee (EMPLOYEE):** read-only lookup of active properties and products (room numbers, exact address, photos/videos, capacity, view, "other" notes) **with prices** to advise and quote customers: weekday and weekend prices, holiday prices of active holidays that have not ended, and surcharge/promotion amounts. Employees cannot change anything. Employees and admins can filter the lookup by keyword and by a nightly price range (weekday or weekend price inside the range). Search keywords are used for matching but not shown.
+- **Administrator (ADMIN):** manages properties and lodging products, weekday/weekend/holiday prices, surcharges, holiday periods, system settings (weekend days, hotline, Facebook), media, and employee accounts. There is exactly one administrator account.
+- **Employee (EMPLOYEE):** read-only lookup of active properties and products (room numbers, exact address, photos/videos, capacity, view, "other" notes) **with prices** to advise and quote customers: weekday and weekend prices, holiday prices of active holidays that have not ended, and surcharge amounts. Employees cannot change anything. Employees and admins can filter the lookup by keyword and by a nightly price range (weekday or weekend price inside the range). Search keywords are used for matching but not shown.
 - **Customer / public visitor:** browses active properties and products with photos and videos, without an account. Customers do not see prices, surcharges, promotions, search keywords, room numbers, "other" notes or exact addresses, and contact HH Travel (hotline / Facebook) for a quote.
 
 Authentication and role checks are enforced on the server for every protected page, server action and route handler. Public queries return only approved public fields.
@@ -26,7 +26,7 @@ Active holiday periods may not overlap. The rule lives in `src/lib/pricing.ts` (
 
 1. The administrator sets weekend days and the public contact channels (hotline, Zalo, email, Facebook, office address, working hours) in `/admin/settings` and defines holiday periods in `/admin/holidays`.
 2. The administrator creates a property (name, type, optional search keywords, province from the official list, optional area from that province's post-2025 commune list, exact address, description) and adds products (room class such as Deluxe, internal room number, capacity, beds, view, weekday/weekend prices).
-3. Per product the administrator enters holiday prices, surcharges, promotions and free-form "other" notes (for example extra-guest rules), and uploads images or videos (MP4/MOV) and chooses the cover.
+3. Per product the administrator enters holiday prices, surcharges and free-form "other" notes (for example extra-guest rules), and uploads images or videos (MP4/MOV) and chooses the cover.
 4. Employees search by keyword and review the internal details and prices.
 5. Visitors search by keyword (a place such as Sapa, Tam Đảo or Sài Gòn), open a property and a room, and use the contact channels to reach HH Travel.
 
@@ -41,7 +41,7 @@ Active holiday periods may not overlap. The rule lives in `src/lib/pricing.ts` (
 | `/api/public/media/[mediaId]` | Public | Streams media only while its property and product are active |
 | `/login` | Admin, employees | Username/password sign-in; `/post-login` routes by role |
 | `/admin` | Admin | Overview |
-| `/admin/properties`, `/admin/properties/[id]` | Admin | Properties, products, prices, holiday prices, surcharges, promotions, media |
+| `/admin/properties`, `/admin/properties/[id]` | Admin | Properties, products, prices, holiday prices, surcharges, media |
 | `/admin/holidays` | Admin | Holiday periods |
 | `/admin/employees` | Admin | Employee accounts |
 | `/admin/settings` | Admin | Weekend days and public contact channels |
@@ -64,7 +64,7 @@ Active holiday periods may not overlap. The rule lives in `src/lib/pricing.ts` (
 - `user`, `session`, `account`, `verification`, `rate_limit`: authentication; users have a role and active flag.
 - `accommodation_types` (seeded by migration), `properties` (soft delete via `deleted_at`; `public_name` is the name everyone sees, `search_keywords` holds hidden search aliases), `products` (`public_name` is the room class, `product_name` the internal room number, plus `view`).
 - Deprecated columns kept so no data is lost (no longer written or shown): `properties.internal_name` (copied into `search_keywords` by migration 0003), `products.product_code`, `products.bedrooms`.
-- `product_prices` (weekday/weekend), `holiday_periods`, `product_holiday_prices`, `product_surcharges`, `product_promotions`, `product_extras` (label + text, no amount).
+- `product_prices` (weekday/weekend), `holiday_periods`, `product_holiday_prices`, `product_surcharges`, `product_promotions` (no longer shown in the UI; data kept), `product_extras` (label + text, no amount).
 - `media`: one image or video owned by exactly one property or product; at most one cover per owner.
 - `system_settings`: key/value JSON (`weekend_days`, `hotline`, `zalo`, `email`, `facebook_url`, `address`, `hours`).
 
@@ -108,7 +108,7 @@ The script does nothing if an administrator already exists. The administrator th
 
 ### Try the full flow with data
 
-Settings (hotline, Facebook) → holiday period → property → product with prices → holiday price, surcharge, promotion → upload media → create an employee. Then check `/stays` in a private window (no prices) and `/employee/catalog` as the employee (prices shown, nothing editable).
+Settings (hotline, Facebook) → holiday period → property → product with prices → holiday price, surcharge → upload media → create an employee. Then check `/stays` in a private window (no prices) and `/employee/catalog` as the employee (prices shown, nothing editable).
 
 ## Database and migrations
 
