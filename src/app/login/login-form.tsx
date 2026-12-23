@@ -21,9 +21,12 @@ export function LoginForm() {
     });
     setBusy(false);
     if (error) {
+      // A locked account answers exactly like a wrong password (401), on purpose, so a
+      // failed login never reveals whether an account exists or is currently locked. 429
+      // only comes from the shared request-rate limit, unrelated to any one account.
       setError(
         error.status === 429
-          ? "Tài khoản tạm khóa hoặc thử quá nhiều lần. Vui lòng thử lại sau."
+          ? "Bạn đã thử quá nhiều lần. Vui lòng đợi một chút rồi thử lại."
           : "Sai tên đăng nhập hoặc mật khẩu.",
       );
       return;
