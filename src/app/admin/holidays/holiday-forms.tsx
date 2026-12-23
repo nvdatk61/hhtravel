@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { createHolidayAction, updateHolidayAction, type FormState } from "./actions";
 
 const field =
-  "min-h-11 rounded-lg border border-input/60 bg-background px-3 font-normal outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/30";
+  "min-h-11 rounded-lg border border-input/60 bg-background px-3 font-normal outline-none transition focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30";
 const primary =
   "inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-60";
 

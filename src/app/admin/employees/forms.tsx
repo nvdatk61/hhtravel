@@ -8,7 +8,7 @@ import {
 } from "./actions";
 
 const initial: ActionState = {};
-const fieldClass = "min-h-11 rounded-lg border border-input/60 bg-background px-3 outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/30";
+const fieldClass = "min-h-11 rounded-lg border border-input/60 bg-background px-3 outline-none transition focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30";
 
 export function CreateEmployeeForm() {
   const [state, action, pending] = useActionState(createEmployeeAction, initial);
