@@ -31,7 +31,7 @@ export function CreateEmployeeForm() {
         </label>
         <label className="grid gap-1.5 text-sm font-medium sm:col-span-2">
           Mật khẩu tạm thời
-          <input name="password" type="password" autoComplete="new-password" minLength={10} required className={`${fieldClass} font-normal sm:max-w-md`} />
+          <input name="password" type="password" autoComplete="new-password" minLength={8} required className={`${fieldClass} font-normal sm:max-w-md`} />
         </label>
         {state.error && <p className="text-sm text-destructive sm:col-span-2" role="alert">{state.error}</p>}
         {state.ok && <p className="text-sm text-foreground sm:col-span-2" role="status">Đã tạo nhân viên.</p>}
@@ -59,7 +59,7 @@ export function ResetPasswordForm({ id }: { id: string }) {
           name="password"
           type="password"
           autoComplete="new-password"
-          minLength={10}
+          minLength={8}
           required
           className={`${fieldClass} text-sm font-normal`}
         />
