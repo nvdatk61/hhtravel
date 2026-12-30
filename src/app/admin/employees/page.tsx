@@ -48,12 +48,12 @@ export default async function EmployeesPage() {
                     </div>
                     <p className="mt-1 text-sm text-muted-foreground">Tên đăng nhập: {employee.username}</p>
                   </div>
-                  <div className="flex flex-col gap-3 border-t border-border/40 pt-3 sm:flex-row sm:items-center lg:border-0 lg:pt-0">
+                  <div className="flex flex-col gap-3 border-t border-border/40 pt-3 sm:flex-row sm:items-end lg:border-0 lg:pt-0">
                     <ResetPasswordForm id={employee.id} />
                     <form action={setActiveAction}>
                       <input type="hidden" name="id" value={employee.id} />
                       <input type="hidden" name="isActive" value={String(!employee.isActive)} />
-                      <button className="inline-flex min-h-10 items-center justify-center rounded-lg border border-border/60 px-3 text-sm font-medium transition-colors hover:bg-accent/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" type="submit">
+                      <button className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border/60 px-3 text-sm font-medium transition-colors hover:bg-accent/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" type="submit">
                         {employee.isActive ? "Khóa tài khoản" : "Mở khóa tài khoản"}
                       </button>
                     </form>
