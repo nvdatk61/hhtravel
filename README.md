@@ -52,7 +52,7 @@ Active holiday periods may not overlap. The rule lives in `src/lib/pricing.ts` (
 
 - **Web:** Next.js 16 App Router, React 19, TypeScript 6, Tailwind CSS 4.
 - **Database:** PostgreSQL (Neon in production) with `pg` and Drizzle ORM / Drizzle Kit. The pool uses short idle and bounded connect timeouts for serverless Postgres.
-- **Authentication:** Better Auth (username plugin), Argon2 password hashing, database-backed sessions plus a 60 s cookie cache, rate limits stored in the database, and a 15-minute lockout after 5 failed sign-ins.
+- **Authentication:** Better Auth (username plugin), Argon2 password hashing, database-backed sessions plus a 60 s cookie cache, rate limits stored in the database, and a 15-minute lockout after 5 failed sign-ins. `src/proxy.ts` (Next.js 16's replacement for `middleware.ts`, always on the Node.js runtime) re-checks the session on every `/admin` and `/employee` request and forwards Better Auth's refreshed cookies — a React Server Component cannot write cookies itself, so without this a signed-in session would never slide its expiry forward.
 - **Validation:** Zod on every server action; money fields accept digits only; provinces must be one of the 34 current provincial-level units (`src/lib/provinces.ts`) and an area must belong to its province (`src/lib/wards.ts`, 3,321 communes from provinces.open-api.vn v2, served to the admin form by `/api/admin/wards`).
 - **Search:** public and employee search match the keyword against the property name, the hidden search keywords, the province and area (and, for employees, room class, room number and view), ignoring Vietnamese accents and case (`src/lib/search.ts`; the SQL side uses `translate()`, no database extension). "Sài Gòn", "sai gon" and "SÀI GÒN" all match.
 - **Media:** a **private** Vercel Blob store. Browsers upload directly with a short-lived client token; files are only readable through authorized routes (`/api/public/media`, `/api/admin/media`) that stream them with the server-side token and support byte ranges for video.
@@ -144,6 +144,7 @@ src/
   db/         Drizzle schema and PostgreSQL connection
   lib/        Pricing rules, provinces, media rules, validation
   server/     Auth guards, catalog, pricing admin, employees, media streaming
+  proxy.ts    Refreshes session cookies for /admin and /employee (Next.js 16 middleware)
 scripts/      Operational scripts (initial admin)
 drizzle/      Versioned migrations
 ```
