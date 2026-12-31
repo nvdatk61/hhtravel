@@ -131,11 +131,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .footer-contact-title { margin: 0; color: rgb(242 244 241 / .7); font-size: .72rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
 .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; margin: 0; padding: 0; list-style: none; }
 .contact-grid .contact-wide { grid-column: 1 / -1; }
-.contact-socials { display: flex; flex-wrap: wrap; align-items: center; gap: 1.1rem; margin: .75rem 0 0; padding: 0; list-style: none; }
-.contact-social { display: grid; min-width: 2.75rem; min-height: 2.75rem; place-items: center; border-radius: .6rem; transition: transform .2s ease, opacity .2s ease; }
-.contact-social:hover { transform: translateY(-2px); opacity: .88; }
-.contact-social:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.theme-beige .contact-social:focus-visible { outline-color: var(--gold); }
 .contact-card { display: flex; align-items: center; gap: .9rem; color: inherit; }
 a.contact-card:hover .contact-value { color: var(--accent); }
 a.contact-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

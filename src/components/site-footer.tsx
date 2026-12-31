@@ -2,9 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { FooterAuthLink } from "@/components/footer-auth-link";
-import { FacebookLogo, GmailLogo, MailLogo, PhoneLogo, ZaloLogo } from "@/components/brand-logos";
 import { ArrowUpRightIcon, ClockIcon, FacebookIcon, MailIcon, MapPinIcon, PhoneIcon } from "@/components/icons";
-import { EMPTY_CONTACT, hasAnyChannel, mailHref, telHref, zaloHref, type PublicContact } from "@/lib/contact";
+import { EMPTY_CONTACT, hasAnyChannel, mailHref, telHref, type PublicContact } from "@/lib/contact";
 import { getPublicContact } from "@/server/pricing-admin";
 
 /** Footer shared by every public page; carries the real contact channels. */
@@ -20,20 +19,6 @@ export async function SiteFooter({ contact: given }: { contact?: PublicContact }
               </Link>
               <p id="footer-title">Đơn vị kết nối khách hàng với các cơ sở lưu trú.</p>
               <p className="footer-note">Gửi kèm tên chỗ nghỉ, ngày đi và số người để chúng tôi tư vấn nhanh hơn.</p>
-              {hasAnyChannel(contact) ? (
-                <ul className="contact-socials" aria-label="Liên hệ nhanh">
-                  {contact.hotline ? <SocialLink href={telHref(contact.hotline)} label={`Gọi ${contact.hotline}`} icon={<PhoneLogo size={34} />} /> : null}
-                  {contact.zalo ? <SocialLink href={zaloHref(contact.zalo)} label={`Nhắn Zalo ${contact.zalo}`} icon={<ZaloLogo size={34} />} external /> : null}
-                  {contact.email ? (
-                    <SocialLink
-                      href={mailHref(contact.email)}
-                      label={`Gửi email tới ${contact.email}`}
-                      icon={/@(gmail|googlemail)\.com$/i.test(contact.email) ? <GmailLogo size={34} /> : <MailLogo size={34} />}
-                    />
-                  ) : null}
-                  {contact.facebookUrl ? <SocialLink href={contact.facebookUrl} label="Mở trang Facebook" icon={<FacebookLogo size={34} />} external /> : null}
-                </ul>
-              ) : null}
             </div>
             {hasContact ? (
               <div className="footer-contact">
@@ -98,19 +83,3 @@ function ContactCard({
   );
 }
 
-/** Round icon button for one channel (phone, Zalo, email, Facebook). */
-function SocialLink({ href, label, icon, external = false }: { href: string; label: string; icon: ReactNode; external?: boolean }) {
-  return (
-    <li>
-      <a
-        className="contact-social"
-        href={href}
-        aria-label={label}
-        title={label}
-        {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      >
-        {icon}
-      </a>
-    </li>
-  );
-}
