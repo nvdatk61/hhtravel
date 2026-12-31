@@ -63,7 +63,11 @@ export async function POST(
     });
 
     return NextResponse.json(response);
-  } catch {
+  } catch (e) {
+    // The response to the client stays generic (it must not reveal why an upload was refused,
+    // e.g. distinguishing "not authorized" from "product not found"), but logging the real
+    // cause here keeps a genuine client-validation bug from looking identical to an auth failure.
+    console.error(`media upload failed for product ${productId}:`, e instanceof Error ? e.message : e);
     return NextResponse.json({ error: "Upload request failed" }, { status: 400 });
   }
 }
