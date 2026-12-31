@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireRole } from "@/server/auth/guard";
+import type { ActionResult } from "@/server/action-result";
 import {
   createProperty,
   fieldErrorsOf,
@@ -11,9 +12,7 @@ import {
   softDeleteProperty,
 } from "@/server/catalog";
 
-export type PropertyFormState = {
-  error?: string;
-  success?: string;
+export type PropertyFormState = ActionResult & {
   /** First error per field name, shown next to that input. */
   fieldErrors?: Record<string, string>;
   /** Set on a successful create; the form uses it as its key to start empty again. */

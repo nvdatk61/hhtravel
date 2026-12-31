@@ -2,9 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { requireRole } from "@/server/auth/guard";
+import { type ActionResult, firstZodMessage } from "@/server/action-result";
 import { settingsInputSchema, updateSettings } from "@/server/pricing-admin";
 
-export type SettingsState = { error?: string; success?: string };
+export type SettingsState = ActionResult;
 
 export async function updateSettingsAction(_: SettingsState, form: FormData): Promise<SettingsState> {
   await requireRole("ADMIN");
@@ -17,7 +18,7 @@ export async function updateSettingsAction(_: SettingsState, form: FormData): Pr
     address: form.get("address") ?? "",
     hours: form.get("hours") ?? "",
   });
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ" };
+  if (!parsed.success) return { error: firstZodMessage(parsed.error) };
   await updateSettings(parsed.data);
   revalidatePath("/admin/settings");
   revalidatePath("/");
