@@ -14,7 +14,7 @@ import {
   setProductHolidayPrice,
 } from "@/server/pricing-admin";
 
-export type AdjustmentState = { error?: string; success?: string };
+export type AdjustmentState = { error?: string; success?: string; savedAt?: number };
 type Kind = "surcharge" | "promotion";
 
 function refresh(propertyId: number) {
@@ -40,7 +40,7 @@ export async function addAdjustmentAction(
     return { error: "Không thể lưu. Vui lòng thử lại." };
   }
   refresh(propertyId);
-  return { success: "Đã thêm." };
+  return { success: "Đã thêm.", savedAt: Date.now() };
 }
 
 export async function deleteAdjustmentAction(
@@ -95,7 +95,7 @@ export async function addExtraAction(
     return { error: "Không thể lưu. Vui lòng thử lại." };
   }
   refresh(propertyId);
-  return { success: "Đã thêm." };
+  return { success: "Đã thêm.", savedAt: Date.now() };
 }
 
 export async function deleteExtraAction(propertyId: number, productId: number, id: number) {
