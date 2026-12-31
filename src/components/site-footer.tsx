@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowUpRightIcon, ClockIcon, FacebookIcon, MailIcon, MapPinIcon, PhoneIcon, ZaloIcon } from "@/components/icons";
+import { FacebookLogo, GmailLogo, MailLogo, PhoneLogo, ZaloLogo } from "@/components/brand-logos";
+import { ArrowUpRightIcon, ClockIcon, FacebookIcon, MailIcon, MapPinIcon, PhoneIcon } from "@/components/icons";
 import { EMPTY_CONTACT, hasAnyChannel, mailHref, telHref, zaloHref, type PublicContact } from "@/lib/contact";
 import { getPublicContact } from "@/server/pricing-admin";
 
@@ -17,6 +18,20 @@ export async function SiteFooter({ contact: given }: { contact?: PublicContact }
               </Link>
               <p id="footer-title">Đơn vị kết nối khách hàng với các cơ sở lưu trú.</p>
               <p className="footer-note">Gửi kèm tên chỗ nghỉ, ngày đi và số người để chúng tôi tư vấn nhanh hơn.</p>
+              {hasAnyChannel(contact) ? (
+                <ul className="contact-socials" aria-label="Liên hệ nhanh">
+                  {contact.hotline ? <SocialLink href={telHref(contact.hotline)} label={`Gọi ${contact.hotline}`} icon={<PhoneLogo size={26} />} /> : null}
+                  {contact.zalo ? <SocialLink href={zaloHref(contact.zalo)} label={`Nhắn Zalo ${contact.zalo}`} icon={<ZaloLogo size={28} />} external /> : null}
+                  {contact.email ? (
+                    <SocialLink
+                      href={mailHref(contact.email)}
+                      label={`Gửi email tới ${contact.email}`}
+                      icon={/@(gmail|googlemail)\.com$/i.test(contact.email) ? <GmailLogo size={24} /> : <MailLogo size={26} />}
+                    />
+                  ) : null}
+                  {contact.facebookUrl ? <SocialLink href={contact.facebookUrl} label="Mở trang Facebook" icon={<FacebookLogo size={28} />} external /> : null}
+                </ul>
+              ) : null}
             </div>
             {hasContact ? (
               <div className="footer-contact">
@@ -28,14 +43,6 @@ export async function SiteFooter({ contact: given }: { contact?: PublicContact }
                   {contact.address ? <ContactCard icon={<MapPinIcon size={20} />} label="Văn phòng" value={contact.address} wide /> : null}
                   {contact.hours ? <ContactCard icon={<ClockIcon size={20} />} label="Giờ làm việc" value={contact.hours} wide /> : null}
                 </ul>
-                {hasAnyChannel(contact) ? (
-                  <ul className="contact-socials" aria-label="Liên hệ nhanh">
-                    {contact.hotline ? <SocialLink href={telHref(contact.hotline)} label={`Gọi ${contact.hotline}`} icon={<PhoneIcon size={20} />} /> : null}
-                    {contact.zalo ? <SocialLink href={zaloHref(contact.zalo)} label={`Nhắn Zalo ${contact.zalo}`} icon={<ZaloIcon size={20} />} external /> : null}
-                    {contact.email ? <SocialLink href={mailHref(contact.email)} label={`Gửi email tới ${contact.email}`} icon={<MailIcon size={20} />} /> : null}
-                    {contact.facebookUrl ? <SocialLink href={contact.facebookUrl} label="Mở trang Facebook" icon={<FacebookIcon size={20} />} external /> : null}
-                  </ul>
-                ) : null}
               </div>
             ) : null}
             <nav className="footer-links" aria-label="Liên kết chân trang">
