@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { FormMessage, MoneyInput, dangerTextButtonClass, inputClass, primaryButtonClass } from "@/components/form";
+import { ConfirmButton, FormMessage, MoneyInput, dangerTextButtonClass, inputClass, primaryButtonClass } from "@/components/form";
 import {
   addAdjustmentAction,
   addExtraAction,
@@ -119,7 +119,13 @@ function AdjustmentList({
                 {item.content} · <span className="font-medium">{vnd(item.amount)}</span>
               </span>
               <form action={deleteAdjustmentAction.bind(null, kind, propertyId, productId, item.id)}>
-                <button type="submit" className={dangerTextButtonClass} aria-label={`Xoá ${title.toLowerCase()}: ${item.content}`}>Xoá</button>
+                <ConfirmButton
+                  title={`Xoá ${title.toLowerCase()} này?`}
+                  message={`“${item.content}” sẽ bị xoá khỏi sản phẩm. Không thể hoàn tác.`}
+                  className={dangerTextButtonClass}
+                >
+                  Xoá
+                </ConfirmButton>
               </form>
             </li>
           ))}
@@ -154,7 +160,13 @@ function ExtraList({ items, propertyId, productId }: { items: Extra[]; propertyI
                 <span className="font-medium">{item.label}:</span> {item.content}
               </span>
               <form action={deleteExtraAction.bind(null, propertyId, productId, item.id)}>
-                <button type="submit" className={dangerTextButtonClass} aria-label={`Xoá mục ${item.label}`}>Xoá</button>
+                <ConfirmButton
+                  title={`Xoá mục “${item.label}”?`}
+                  message="Mục này sẽ bị xoá khỏi sản phẩm. Không thể hoàn tác."
+                  className={dangerTextButtonClass}
+                >
+                  Xoá
+                </ConfirmButton>
               </form>
             </li>
           ))}
