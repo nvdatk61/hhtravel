@@ -20,7 +20,7 @@ export default function HomePage({ contact, stays }: { contact: PublicContact; s
   const hasContact = Boolean(contact.hotline || contact.zalo || contact.email || contact.facebookUrl);
 
   return (
-    <main className="home-beige">
+    <main className="theme-beige">
       <a className="skip-link" href="#main-content">Bỏ qua điều hướng</a>
       <SiteHeader overlay featured={stays.length > 0} />
 
