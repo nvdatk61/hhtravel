@@ -263,7 +263,7 @@ html:has(.theme-beige), body:has(.theme-beige) { background: #efe2c4; }
 .theme-beige .destination-info p { color: var(--espresso-soft); }
 .theme-beige .destination-info > span { color: var(--copper); font-weight: 600; }
 
-.theme-beige .site-footer { border-top: 1px solid rgb(212 175 55 / .35); background: radial-gradient(120% 140% at 0% 0%, #7a6442 0%, #64502f 55%, #574526 100%); color: var(--sand); }
+.theme-beige .site-footer { border-top: 1px solid rgb(212 175 55 / .35); background: radial-gradient(120% 140% at 0% 0%, #9c8257 0%, #8a6f45 55%, #7e653d 100%); color: var(--sand); }
 .theme-beige .footer-brand p { color: rgb(248 242 228 / .88); }
 .theme-beige .footer-brand .footer-note { color: rgb(248 242 228 / .78); }
 .theme-beige .footer-contact-title, .theme-beige .contact-label { color: var(--gold-light); }
@@ -313,3 +313,6 @@ html:has(.theme-beige), body:has(.theme-beige) { background: #efe2c4; }
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
 .nowrap-phrase { white-space: nowrap; }
+.theme-beige .footer-wordmark .wordmark-name { background: none; color: #fff7e3; text-shadow: 0 1px 2px rgb(47 38 24 / .35); }
+.theme-beige .footer-wordmark .wordmark-logo { filter: brightness(1.25) saturate(1.15) drop-shadow(0 1px 3px rgb(47 38 24 / .55)); }
+.theme-beige .site-footer .footer-contact-title, .theme-beige .site-footer .contact-label { color: #fff1cc; }
