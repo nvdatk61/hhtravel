@@ -38,7 +38,7 @@ export default function HomePage({ contact, stays }: { contact: PublicContact; s
         <div className="hero-copy" id="main-content">
           <p className="eyebrow hero-eyebrow"><span /> Đơn vị kết nối chỗ nghỉ</p>
           <h1 id="hero-title">Có những nơi<br />khiến ta <em>muốn ở lại.</em></h1>
-          <p className="hero-description">HH Travel đồng hành cùng bạn trên hành trình tìm kiếm những chốn nghỉ phù hợp, để mỗi chuyến đi thêm trọn vẹn và đáng nhớ.</p>
+          <p className="hero-description">HH Travel đồng hành cùng bạn tìm về những không gian <span className="nowrap-phrase">nghỉ ngơi</span> thật đúng ý, để mỗi chuyến đi không chỉ là một <span className="nowrap-phrase">điểm đến</span>, mà trở thành khoảng thời gian <span className="nowrap-phrase">bình yên</span>, trọn vẹn và <span className="nowrap-phrase">thật đáng nhớ.</span></p>
         </div>
         <div className="hero-caption"><span>01 / 03</span><span>Những chốn nghỉ dành riêng cho hành trình của bạn</span></div>
         <span className="hero-side-note" aria-hidden="true">ĐI ĐỂ KHÁM PHÁ, NGHỈ ĐỂ CẢM NHẬN</span>
