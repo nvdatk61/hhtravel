@@ -1,10 +1,16 @@
+import { redirect } from "next/navigation";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { getCurrentUser } from "@/server/auth/guard";
 import { LoginForm } from "./login-form";
 
+export const dynamic = "force-dynamic";
 export const metadata = { title: "Đăng nhập | HH Travel" };
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  const user = await getCurrentUser();
+  if (user) redirect(user.role === "ADMIN" ? "/admin" : "/employee/catalog");
+
   return (
     <>
       <SiteHeader />
