@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireRole } from "@/server/auth/guard";
+import { firstZodMessage } from "@/server/action-result";
 import {
   createEmployee,
   createEmployeeSchema,
@@ -16,7 +17,7 @@ export type ActionState = { error?: string; ok?: boolean };
 export async function createEmployeeAction(_: ActionState, form: FormData): Promise<ActionState> {
   await requireRole("ADMIN");
   const parsed = createEmployeeSchema.safeParse(Object.fromEntries(form));
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ" };
+  if (!parsed.success) return { error: firstZodMessage(parsed.error) };
   try {
     await createEmployee(parsed.data);
   } catch (e) {
@@ -46,7 +47,7 @@ export async function resetPasswordAction(_: ActionState, form: FormData): Promi
   const id = idSchema.safeParse(form.get("id"));
   const password = passwordSchema.safeParse(form.get("password"));
   if (!id.success || !password.success) {
-    return { error: password.error?.issues[0]?.message ?? "Dữ liệu không hợp lệ" };
+    return { error: password.error ? firstZodMessage(password.error) : "Dữ liệu không hợp lệ" };
   }
   try {
     await resetEmployeePassword(id.data, password.data);

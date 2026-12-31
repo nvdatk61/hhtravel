@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireRole } from "@/server/auth/guard";
+import { type ActionResult, firstZodMessage } from "@/server/action-result";
 import {
   createHoliday,
   holidayInputSchema,
@@ -10,7 +11,7 @@ import {
   updateHoliday,
 } from "@/server/pricing-admin";
 
-export type FormState = { error?: string; success?: string };
+export type FormState = ActionResult;
 
 function refresh() {
   revalidatePath("/admin/holidays");
@@ -31,7 +32,7 @@ function describe(error: unknown): string {
 export async function createHolidayAction(_: FormState, form: FormData): Promise<FormState> {
   await requireRole("ADMIN");
   const parsed = holidayInputSchema.safeParse(Object.fromEntries(form));
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ" };
+  if (!parsed.success) return { error: firstZodMessage(parsed.error) };
   try {
     await createHoliday(parsed.data);
   } catch (error) {
@@ -48,7 +49,7 @@ export async function updateHolidayAction(
 ): Promise<FormState> {
   await requireRole("ADMIN");
   const parsed = holidayInputSchema.safeParse(Object.fromEntries(form));
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ" };
+  if (!parsed.success) return { error: firstZodMessage(parsed.error) };
   try {
     await updateHoliday(id, parsed.data);
   } catch (error) {
