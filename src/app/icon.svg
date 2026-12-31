@@ -1,6 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="HH Travel">
-  <circle cx="32" cy="32" r="31" fill="#244650" stroke="#bf8b5b" stroke-width="2"/>
-  <text x="32" y="32" text-anchor="middle" dominant-baseline="central"
-        font-family="Georgia, 'Cormorant Garamond', serif" font-size="26" font-weight="600"
-        letter-spacing="-1.5" fill="#f2f4f1">HH</text>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6e3a6"/><stop offset=".4" stop-color="#d4af37"/><stop offset=".65" stop-color="#b38b2a"/><stop offset="1" stop-color="#f0d98f"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#2f2618"/>
+  <g fill="none" stroke="url(#g)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(6.4 7) scale(.8)">
+    <path d="M10 56V30M10 42h14M24 56V22L32 12l8 10v34M40 42h14M54 56V30"/>
+    <path d="M4 30 32 6l28 24"/>
+  </g>
 </svg>
