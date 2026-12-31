@@ -51,10 +51,6 @@ export default function HomePage({ contact, stays }: { contact: PublicContact; s
               <p className="eyebrow"><span /> Cơ sở đang có chỗ nghỉ</p>
               <h2 id="destinations-title">Chọn một nơi,<br /><em>xem những phòng có thể ở.</em></h2>
             </div>
-            <div className="destination-side">
-              <p className="destination-blurb">Mỗi cơ sở đều có hình ảnh và thông tin chi tiết từng loại phòng để bạn dễ so sánh.</p>
-              <Link className="text-link-light" href="/stays">Xem tất cả cơ sở <span aria-hidden="true">↗</span></Link>
-            </div>
           </div>
           <div className="destination-grid section-wrap">
             {stays.map((stay, index) => (
