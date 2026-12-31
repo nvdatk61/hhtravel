@@ -48,7 +48,7 @@ export async function SiteFooter({ contact: given }: { contact?: PublicContact }
             ) : null}
             <nav className="footer-links" aria-labelledby="footer-links-title">
               <p className="footer-contact-title" id="footer-links-title">Liên kết</p>
-              <Link href="/">Trang chủ</Link>
+              <Link href="/#top">Trang chủ</Link>
               <Link href="/stays">Xem chỗ nghỉ</Link>
               <FooterAuthLink />
             </nav>
