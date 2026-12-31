@@ -131,13 +131,13 @@ function AdjustmentList({
           ))}
         </ul>
       )}
-      <form action={action} className="flex flex-wrap items-center gap-2">
+      <form key={state.savedAt ?? 0} action={action} className="flex flex-wrap items-center gap-2">
         <input name="content" required maxLength={500} placeholder="Nội dung" aria-label={`Nội dung ${title}`} className={`${field} min-w-56 flex-1`} />
         <div className="w-48"><MoneyInput name="amount" required placeholder="Số tiền" ariaLabel={`Số tiền ${title}`} /></div>
         <button type="submit" disabled={pending} className={primaryButtonClass}>
           {pending ? "Đang lưu…" : "Lưu"}
         </button>
-        <FormMessage error={state.error} />
+        <FormMessage error={state.error} success={state.success} />
       </form>
     </section>
   );
@@ -172,13 +172,13 @@ function ExtraList({ items, propertyId, productId }: { items: Extra[]; propertyI
           ))}
         </ul>
       )}
-      <form action={action} className="flex flex-wrap items-center gap-2">
+      <form key={state.savedAt ?? 0} action={action} className="flex flex-wrap items-center gap-2">
         <input name="label" required maxLength={100} placeholder="Tên mục" aria-label="Tên mục khác" className={`${inputClass} w-48`} />
         <input name="content" required maxLength={1000} placeholder="Nội dung" aria-label="Nội dung mục khác" className={`${inputClass} min-w-56 flex-1`} />
         <button type="submit" disabled={pending} className={primaryButtonClass}>
           {pending ? "Đang lưu…" : "Lưu"}
         </button>
-        <FormMessage error={state.error} />
+        <FormMessage error={state.error} success={state.success} />
       </form>
     </section>
   );
