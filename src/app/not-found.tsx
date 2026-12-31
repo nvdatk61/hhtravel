@@ -7,7 +7,7 @@ export const metadata = { title: "Không tìm thấy trang | HH Travel" };
 
 export default function NotFound() {
   return (
-    <>
+    <div className="theme-beige">
       <SiteHeader />
       <main className="mx-auto flex min-h-[60svh] max-w-xl flex-col justify-center gap-4 px-6 py-16 text-center">
         <p className="eyebrow justify-center !mb-0"><span /> 404</p>
@@ -21,6 +21,6 @@ export default function NotFound() {
         </div>
       </main>
       <SiteFooter />
-    </>
+    </div>
   );
 }

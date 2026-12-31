@@ -12,7 +12,7 @@ export default async function LoginPage() {
   if (user) redirect(user.role === "ADMIN" ? "/admin" : "/employee/catalog");
 
   return (
-    <>
+    <div className="theme-beige">
       <SiteHeader />
       <main className="grid min-h-[60svh] place-items-center px-4 py-12 sm:py-16">
         <section aria-labelledby="login-title" className="w-full max-w-sm rounded-2xl border border-border/60 bg-card p-6 shadow-sm sm:p-8">
@@ -23,6 +23,6 @@ export default async function LoginPage() {
         </section>
       </main>
       <SiteFooter />
-    </>
+    </div>
   );
 }
