@@ -4,8 +4,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireRole } from "@/server/auth/guard";
 import {
+  createEmployee,
   createEmployeeSchema,
-  createUser,
   passwordSchema,
   resetEmployeePassword,
   setEmployeeActive,
@@ -18,7 +18,7 @@ export async function createEmployeeAction(_: ActionState, form: FormData): Prom
   const parsed = createEmployeeSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ" };
   try {
-    await createUser({ ...parsed.data, role: "EMPLOYEE" });
+    await createEmployee(parsed.data);
   } catch (e) {
     if (e instanceof Error && e.message === "USERNAME_TAKEN") {
       return { error: "Tên đăng nhập đã tồn tại" };

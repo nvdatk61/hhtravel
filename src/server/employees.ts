@@ -3,6 +3,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { account, session, user } from "@/db/schema";
 import { auth } from "./auth/auth";
+import { requireRole } from "./auth/guard";
 
 export const usernameSchema = z
   .string()
@@ -25,6 +26,7 @@ export type EmployeeRow = {
 };
 
 export async function listEmployees(): Promise<EmployeeRow[]> {
+  await requireRole("ADMIN");
   return db
     .select({
       id: user.id,
@@ -38,7 +40,13 @@ export async function listEmployees(): Promise<EmployeeRow[]> {
     .orderBy(user.createdAt);
 }
 
-/** Creates a user with the given role and a hashed password credential. */
+/**
+ * Creates a user with the given role and a hashed password credential.
+ *
+ * Low-level primitive with no authorization check of its own: the admin bootstrap script
+ * (scripts/seed-admin.ts) calls this directly, before any admin account exists, so there is no
+ * session to check. Every other caller must go through `createEmployee` below instead.
+ */
 export async function createUser(input: {
   username: string;
   fullName: string;
@@ -69,18 +77,26 @@ export async function createUser(input: {
   return created.id;
 }
 
+/** Admin-gated entry point for creating an employee account. */
+export async function createEmployee(input: { username: string; fullName: string; password: string }) {
+  await requireRole("ADMIN");
+  return createUser({ ...input, role: "EMPLOYEE" });
+}
+
 async function assertEmployee(id: string) {
   const [u] = await db.select({ role: user.role }).from(user).where(eq(user.id, id));
   if (!u || u.role !== "EMPLOYEE") throw new Error("NOT_AN_EMPLOYEE");
 }
 
 export async function setEmployeeActive(id: string, isActive: boolean) {
+  await requireRole("ADMIN");
   await assertEmployee(id);
   await db.update(user).set({ isActive }).where(eq(user.id, id));
   if (!isActive) await db.delete(session).where(eq(session.userId, id)); // force sign-out
 }
 
 export async function resetEmployeePassword(id: string, password: string) {
+  await requireRole("ADMIN");
   await assertEmployee(id);
   const ctx = await auth.$context;
   await db
