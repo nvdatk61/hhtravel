@@ -202,9 +202,10 @@ a.contact-card:hover .contact-arrow { color: var(--accent); }
 }
 .theme-beige .site-header-solid { border-bottom: 1px solid rgb(212 175 55 / .45); background: var(--espresso); }
 .theme-beige .wordmark-mark { border-color: var(--gold); color: var(--gold-light); }
+.theme-beige .wordmark-name { color: var(--gold-light); }
 /* Gold-foil letters where supported */
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-  .theme-beige .site-header .wordmark-mark span { background: var(--gold-metal); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .theme-beige .site-header .wordmark-mark span, .theme-beige .site-header .wordmark-name { background: var(--gold-metal); -webkit-background-clip: text; background-clip: text; color: transparent; }
 }
 .theme-beige .eyebrow > span { background: var(--gold); }
 /* Gold-foil text on dark backgrounds (hero title accent) */
@@ -218,7 +219,7 @@ a.contact-card:hover .contact-arrow { color: var(--accent); }
 .theme-beige .contact-icon { background: var(--gold-metal); color: var(--espresso); }
 .theme-beige .header-login { border-color: rgb(212 175 55 / .7); }
 .theme-beige .header-login:hover { background: var(--gold-metal); color: var(--espresso); }
-.theme-beige .footer-wordmark .wordmark-mark { border-color: var(--copper); color: var(--copper); }
+.theme-beige .footer-wordmark .wordmark-mark, .theme-beige .footer-wordmark .wordmark-name { border-color: var(--copper); color: var(--copper); }
 
 /* Page bands, search and lists on beige */
 .theme-beige .page-heading .eyebrow { color: var(--espresso-soft); }
