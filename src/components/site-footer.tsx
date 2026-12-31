@@ -22,7 +22,7 @@ export async function SiteFooter({ contact: given }: { contact?: PublicContact }
               {hasAnyChannel(contact) ? (
                 <ul className="contact-socials" aria-label="Liên hệ nhanh">
                   {contact.hotline ? <SocialLink href={telHref(contact.hotline)} label={`Gọi ${contact.hotline}`} icon={<PhoneLogo size={34} />} /> : null}
-                  {contact.zalo ? <SocialLink href={zaloHref(contact.zalo)} label={`Nhắn Zalo ${contact.zalo}`} icon={<ZaloLogo size={44} />} external /> : null}
+                  {contact.zalo ? <SocialLink href={zaloHref(contact.zalo)} label={`Nhắn Zalo ${contact.zalo}`} icon={<ZaloLogo size={34} />} external /> : null}
                   {contact.email ? (
                     <SocialLink
                       href={mailHref(contact.email)}
