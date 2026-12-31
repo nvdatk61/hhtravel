@@ -11,7 +11,7 @@ import { PropertyEditForm } from "./property-edit-form";
 import { ConfirmButton, EditPanel } from "@/components/form";
 import { dangerTextButtonClass, secondaryButtonClass } from "@/components/ui-classes";
 import { ArrowLeftIcon, TrashIcon } from "@/components/icons";
-import { ProductMediaManager } from "./product-media-manager";
+import { ProductMediaManagerLazy } from "./product-media-manager-lazy";
 import { ProductAdjustments } from "./product-adjustments";
 import { getProductAdjustments, listHolidays } from "@/server/pricing-admin";
 
@@ -206,7 +206,7 @@ export default async function AdminPropertyDetailPage({
                       </ProductSection>
 
                       <ProductSection title="Ảnh và video">
-                        <ProductMediaManager propertyId={id} productId={product.id} items={product.media} />
+                        <ProductMediaManagerLazy propertyId={id} productId={product.id} items={product.media} />
                       </ProductSection>
                     </div>
                   </article>

@@ -674,6 +674,14 @@ export async function getPublicProperty(publicId: string) {
     .limit(1);
   if (!property) return null;
 
+  // propertyMedia only needs property.id, so it can run alongside availableProducts instead of
+  // waiting for it; productMedia still needs the resolved product ids and is started after.
+  const propertyMediaPromise = db
+    .select({ id: media.id, mediaType: media.mediaType, isCover: media.isCover, displayOrder: media.displayOrder })
+    .from(media)
+    .where(and(eq(media.propertyId, property.id), eq(media.status, "READY")))
+    .orderBy(desc(media.isCover), asc(media.displayOrder), asc(media.createdAt));
+
   const availableProducts = await db
     .select({
       id: products.id,
@@ -694,11 +702,7 @@ export async function getPublicProperty(publicId: string) {
     .orderBy(asc(products.publicName));
 
   const [propertyMedia, productMedia] = await Promise.all([
-    db
-      .select({ id: media.id, mediaType: media.mediaType, isCover: media.isCover, displayOrder: media.displayOrder })
-      .from(media)
-      .where(and(eq(media.propertyId, property.id), eq(media.status, "READY")))
-      .orderBy(desc(media.isCover), asc(media.displayOrder), asc(media.createdAt)),
+    propertyMediaPromise,
     availableProducts.length
       ? db
           .select({ id: media.id, productId: media.productId, mediaType: media.mediaType, isCover: media.isCover, displayOrder: media.displayOrder })
