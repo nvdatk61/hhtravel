@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { FooterAuthLink } from "@/components/footer-auth-link";
 import { FacebookLogo, GmailLogo, MailLogo, PhoneLogo, ZaloLogo } from "@/components/brand-logos";
+import { ArrowUpRightIcon, ClockIcon, FacebookIcon, MailIcon, MapPinIcon, PhoneIcon } from "@/components/icons";
 import { EMPTY_CONTACT, hasAnyChannel, mailHref, telHref, zaloHref, type PublicContact } from "@/lib/contact";
 import { getPublicContact } from "@/server/pricing-admin";
 
@@ -38,11 +39,11 @@ export async function SiteFooter({ contact: given }: { contact?: PublicContact }
               <div className="footer-contact">
                 <p className="footer-contact-title">Liên hệ tư vấn</p>
                 <ul className="contact-grid">
-                  {contact.hotline ? <ContactCard label="Hotline" value={contact.hotline} href={telHref(contact.hotline)} /> : null}
-                  {contact.email ? <ContactCard label="Email" value={contact.email} href={mailHref(contact.email)} wide={contact.email.length > 20} /> : null}
-                  {contact.facebookUrl ? <ContactCard label="Facebook" value={contact.facebookUrl.replace(/^https:\/\/(www\.)?/i, "").replace(/\/$/, "")} href={contact.facebookUrl} external wide={contact.facebookUrl.length > 30} /> : null}
-                  {contact.address ? <ContactCard label="Văn phòng" value={contact.address} wide /> : null}
-                  {contact.hours ? <ContactCard label="Giờ làm việc" value={contact.hours} wide /> : null}
+                  {contact.hotline ? <ContactCard icon={<PhoneIcon size={20} />} label="Hotline" value={contact.hotline} href={telHref(contact.hotline)} /> : null}
+                  {contact.email ? <ContactCard icon={<MailIcon size={20} />} label="Email" value={contact.email} href={mailHref(contact.email)} wide={contact.email.length > 20} /> : null}
+                  {contact.facebookUrl ? <ContactCard icon={<FacebookIcon size={20} />} label="Facebook" value={contact.facebookUrl.replace(/^https:\/\/(www\.)?/i, "").replace(/\/$/, "")} href={contact.facebookUrl} external wide={contact.facebookUrl.length > 30} /> : null}
+                  {contact.address ? <ContactCard icon={<MapPinIcon size={20} />} label="Văn phòng" value={contact.address} wide /> : null}
+                  {contact.hours ? <ContactCard icon={<ClockIcon size={20} />} label="Giờ làm việc" value={contact.hours} wide /> : null}
                 </ul>
               </div>
             ) : null}
@@ -60,12 +61,14 @@ export async function SiteFooter({ contact: given }: { contact?: PublicContact }
 
 /** One contact channel: a tappable card when it has a link, plain otherwise. */
 function ContactCard({
+  icon,
   label,
   value,
   href,
   external = false,
   wide = false,
 }: {
+  icon: ReactNode;
   label: string;
   value: string;
   href?: string;
@@ -74,10 +77,12 @@ function ContactCard({
 }) {
   const body = (
     <>
+      <span className="contact-icon" aria-hidden="true">{icon}</span>
       <span className="contact-text">
         <span className="contact-label">{label}</span>
         <span className="contact-value">{value}</span>
       </span>
+      {href ? <ArrowUpRightIcon size={16} className="contact-arrow" /> : null}
     </>
   );
   return (
