@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 /** Header shared by every public page. `overlay` floats it over the home hero. */
@@ -5,8 +6,8 @@ export function SiteHeader({ overlay = false, featured = false }: { overlay?: bo
   return (
     <header className={overlay ? "site-header" : "site-header site-header-solid"}>
       <Link className="wordmark" href="/" aria-label="HH Travel, về trang chủ">
-        <span className="wordmark-mark"><span>HH</span></span>
-        <span className="wordmark-name">TRAVEL</span>
+        <Image className="wordmark-logo" src="/brand/hh-mark.png" alt="" width={256} height={256} priority />
+        <span className="wordmark-name">HH TRAVEL</span>
       </Link>
       <nav className="main-nav" aria-label="Điều hướng chính">
         {overlay ? null : <Link href="/">Trang chủ</Link>}

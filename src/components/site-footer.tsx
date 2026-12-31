@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { FooterAuthLink } from "@/components/footer-auth-link";
@@ -15,7 +16,7 @@ export async function SiteFooter({ contact: given }: { contact?: PublicContact }
           <div className="footer-inner section-wrap">
             <div className="footer-brand">
               <Link className="wordmark footer-wordmark" href="/" aria-label="HH Travel, về trang chủ">
-                <span className="wordmark-mark">HH</span><span className="wordmark-name">TRAVEL</span>
+                <Image className="wordmark-logo" src="/brand/hh-mark.png" alt="" width={256} height={256} /><span className="wordmark-name">HH TRAVEL</span>
               </Link>
               <p id="footer-title">Đơn vị kết nối khách hàng với các cơ sở lưu trú.</p>
               <p className="footer-note">Gửi kèm tên chỗ nghỉ, ngày đi và số người để chúng tôi tư vấn nhanh hơn.</p>
