@@ -15,7 +15,7 @@ export function SiteHeader({ overlay = false, featured = false }: { overlay?: bo
         <a href="#contact">Liên hệ</a>
       </nav>
       <div className="header-actions">
-        {overlay ? <Link className="header-cta" href="/stays">Tìm kiếm <span aria-hidden="true">↗</span></Link> : null}
+        {overlay ? <Link className="header-cta" href="/stays">Tìm kiếm</Link> : null}
         <Link className="header-login" href="/login" aria-label="Đăng nhập dành cho nhân viên và quản trị viên">Đăng nhập</Link>
       </div>
     </header>

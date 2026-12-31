@@ -68,7 +68,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .header-login { border: 1px solid rgb(255 255 255 / .55); border-radius: 999px; padding: .32rem .85rem; font-size: .68rem; letter-spacing: .05em; transition: background-color .2s ease; }
 .header-login:hover { background: rgb(255 255 255 / .16); }
 .header-login:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-.header-cta { display: flex; align-items: center; gap: .8rem; border-bottom: 1px solid rgb(255 255 255 / .6); padding-bottom: .45rem; font-size: .76rem; }
+.header-cta { display: flex; align-items: center; font-size: .76rem; }
 
 .hero { position: relative; display: flex; min-height: min(850px, 100svh); align-items: center; overflow: hidden; background: var(--primary); color: var(--background); }
 .hero-image-wrap, .hero-shade { position: absolute; inset: 0; }
