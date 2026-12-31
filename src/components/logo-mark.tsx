@@ -1,5 +1,5 @@
 /**
- * HH Travel mark: two H letters joined under one roof ("a place to stay"), in metallic gold.
+ * HH Travel mark: two H letters joined under one roof ("a place to stay") inside a gold ring.
  * `tone="light"` is the bright gold for dark backgrounds, `tone="deep"` a darker gold for ivory ones.
  * `id` must be unique on the page (it names the SVG gradient).
  */
@@ -28,7 +28,15 @@ export function LogoMark({
           <stop offset="1" stopColor={stops[3]} />
         </linearGradient>
       </defs>
-      <g fill="none" stroke={`url(#${id})`} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="32" cy="32" r="30" fill="none" stroke={`url(#${id})`} strokeWidth={2.5} />
+      <g
+        fill="none"
+        stroke={`url(#${id})`}
+        strokeWidth={4.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        transform="translate(13.4 14) scale(.58)"
+      >
         <path d="M10 56V30M10 42h14M24 56V22L32 12l8 10v34M40 42h14M54 56V30" />
         <path d="M4 30 32 6l28 24" />
       </g>

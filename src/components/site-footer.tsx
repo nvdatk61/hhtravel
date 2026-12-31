@@ -14,7 +14,7 @@ export async function SiteFooter({ contact: given }: { contact?: PublicContact }
           <div className="footer-inner section-wrap">
             <div className="footer-brand">
               <Link className="wordmark footer-wordmark" href="/" aria-label="HH Travel, về trang chủ">
-                <LogoMark id="logo-gold-footer" tone="deep" size={36} className="wordmark-logo" /><span className="wordmark-name">HH TRAVEL</span>
+                <LogoMark id="logo-gold-footer" tone="deep" size={42} className="wordmark-logo" /><span className="wordmark-name">HH TRAVEL</span>
               </Link>
               <p id="footer-title">Đơn vị kết nối khách hàng với các cơ sở lưu trú.</p>
               <p className="footer-note">Gửi kèm tên chỗ nghỉ, ngày đi và số người để chúng tôi tư vấn nhanh hơn.</p>
