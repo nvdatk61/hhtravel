@@ -175,6 +175,51 @@ a.contact-card:hover .contact-arrow { color: var(--accent); }
 .page-body { padding-block: clamp(2.5rem, 5vw, 4rem); }
 .page-body + .page-body { padding-top: 0; }
 
+/* ── Home page: beige theme (scoped to .home-beige so other public pages keep their colors) ── */
+.home-beige {
+  --sand: #f4ede2;        /* section background */
+  --sand-deep: #e9dcc8;   /* footer, card placeholders */
+  --espresso: #3b2f25;    /* main text on beige (≈11:1) */
+  --espresso-soft: #6b5a4a; /* secondary text (≈5.6:1) */
+  --copper: #9a6234;      /* accent text on beige (≈4.8:1) */
+  background: var(--sand);
+}
+html:has(.home-beige), body:has(.home-beige) { background: #e9dcc8; }
+.home-beige .hero-shade { background: linear-gradient(90deg, rgb(43 31 21 / .7) 0%, rgb(43 31 21 / .42) 43%, rgb(43 31 21 / .06) 100%), linear-gradient(0deg, rgb(43 31 21 / .3), transparent 24%); }
+.home-beige .hero { background: var(--espresso); }
+.home-beige .hero h1 em { color: #e2b98f; }
+.home-beige .button-solid { border-color: #d9ae84; background: #d9ae84; color: var(--espresso); }
+.home-beige .button-solid:hover { border-color: var(--sand); background: var(--sand); }
+.home-beige .button-light:hover { background: var(--sand); color: var(--espresso); }
+
+.home-beige .destinations { background: var(--sand); color: var(--espresso); }
+.home-beige .destination-heading .eyebrow { color: var(--espresso-soft); }
+.home-beige .destination-heading h2 em { color: var(--copper); }
+.home-beige .destination-blurb { color: var(--espresso-soft); }
+.home-beige .text-link-light { border-color: var(--copper); color: var(--copper); }
+.home-beige .text-link-light:hover { color: var(--espresso); }
+.home-beige .destination-image-wrap { background: var(--sand-deep); }
+.home-beige .destination-placeholder { color: var(--espresso-soft); }
+.home-beige .destination-number { border-color: rgb(244 237 226 / .85); background: rgb(59 47 37 / .35); color: var(--sand); }
+.home-beige .destination-arrow { background: var(--espresso); color: var(--sand); }
+.home-beige .destination-card:hover .destination-arrow { background: var(--copper); }
+.home-beige .destination-info p { color: var(--espresso-soft); }
+.home-beige .destination-info > span { color: var(--copper); font-weight: 600; }
+
+.home-beige .site-footer { border-top: 1px solid rgb(59 47 37 / .12); background: var(--sand-deep); color: var(--espresso); }
+.home-beige .footer-brand p { color: var(--espresso); }
+.home-beige .footer-brand .footer-note { color: var(--espresso-soft); }
+.home-beige .footer-contact-title, .home-beige .contact-label { color: var(--espresso-soft); }
+.home-beige .contact-card { border-color: rgb(59 47 37 / .14); background: rgb(255 255 255 / .55); color: var(--espresso); }
+.home-beige a.contact-card:hover { border-color: var(--copper); background: rgb(255 255 255 / .85); }
+.home-beige a.contact-card:focus-visible { outline-color: var(--copper); }
+.home-beige .contact-icon { background: rgb(154 98 52 / .14); color: var(--copper); }
+.home-beige .contact-arrow { color: rgb(59 47 37 / .4); }
+.home-beige a.contact-card:hover .contact-arrow { color: var(--copper); }
+.home-beige .footer-links a { color: var(--espresso-soft); }
+.home-beige .footer-links a:hover { color: var(--copper); }
+.home-beige .footer-copy { border-color: rgb(59 47 37 / .14); color: var(--espresso-soft); }
+
 @media (max-width: 1100px) {
   .footer-inner { grid-template-columns: minmax(0, 1fr) auto; }
   .footer-contact { grid-column: 1 / -1; grid-row: 2; }
