@@ -49,7 +49,7 @@ export default function HomePage({ contact, stays }: { contact: PublicContact; s
           <div className="section-wrap destination-heading">
             <div>
               <p className="eyebrow"><span /> Cơ sở đang có chỗ nghỉ</p>
-              <h2 id="destinations-title">Chọn một nơi,<br /><em>xem những phòng có thể ở.</em></h2>
+              <h2 id="destinations-title">Chọn nơi dừng chân,<br /><em>khám phá phòng nghỉ phù hợp</em></h2>
             </div>
           </div>
           <div className="destination-grid section-wrap">
