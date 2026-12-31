@@ -175,29 +175,46 @@ a.contact-card:hover .contact-arrow { color: var(--accent); }
 .page-body { padding-block: clamp(2.5rem, 5vw, 4rem); }
 .page-body + .page-body { padding-top: 0; }
 
-/* ── Public site: beige theme (.theme-beige wraps every public page; the admin keeps its colors) ── */
+/* ── Public site: ivory + metallic gold theme (.theme-beige wraps every public page; the admin keeps its colors) ── */
 .theme-beige {
-  --sand: #f4ede2;        /* section background */
-  --sand-deep: #e9dcc8;   /* footer, card placeholders */
-  --espresso: #3b2f25;    /* main text on beige (≈11:1) */
-  --espresso-soft: #6b5a4a; /* secondary text (≈5.6:1) */
-  --copper: #9a6234;      /* accent text on beige (≈4.8:1) */
+  --sand: #f8f2e4;          /* ivory section background */
+  --sand-deep: #efe2c4;     /* golden beige: footer, card placeholders */
+  --espresso: #2f2618;      /* dark bronze text (≈13:1) */
+  --espresso-soft: #66563a; /* secondary text (≈6:1) */
+  --copper: #85651c;        /* dark gold for text on ivory (≈5:1) */
+  --gold: #d4af37;          /* metallic gold */
+  --gold-light: #f2dc9b;
+  --gold-metal: linear-gradient(135deg, #f6e3a6 0%, #d4af37 38%, #b38b2a 62%, #f0d98f 100%);
   background: var(--sand);
   color: var(--espresso);
   /* Tailwind tokens used by public pages (cards, buttons, muted text) */
-  --theme-background: #fbf7f0;
-  --theme-foreground: #3b2f25;
-  --theme-card: #fffaf3;
-  --theme-card-foreground: #3b2f25;
-  --theme-primary: #3b2f25;
-  --theme-primary-foreground: #f7efe3;
-  --theme-muted: #6b5a4a;
-  --theme-muted-foreground: #6b5a4a;
-  --theme-border: #8a7764;
-  --theme-input: #8a7764;
-  --theme-ring: #9a6234;
+  --theme-background: #fcf8ee;
+  --theme-foreground: #2f2618;
+  --theme-card: #fffbf2;
+  --theme-card-foreground: #2f2618;
+  --theme-primary: #2f2618;
+  --theme-primary-foreground: #f2dc9b;
+  --theme-muted: #66563a;
+  --theme-muted-foreground: #66563a;
+  --theme-border: #a08a5c;
+  --theme-input: #a08a5c;
+  --theme-ring: #b38b2a;
 }
-.theme-beige .site-header-solid { background: var(--espresso); }
+.theme-beige .site-header-solid { border-bottom: 1px solid rgb(212 175 55 / .45); background: var(--espresso); }
+.theme-beige .site-header .wordmark-mark { border-color: var(--gold); color: var(--gold-light); }
+.theme-beige .eyebrow > span { background: var(--gold); }
+/* Gold-foil text on dark backgrounds (hero title accent) */
+.theme-beige .hero h1 em { background: var(--gold-metal); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@supports not ((-webkit-background-clip: text) or (background-clip: text)) { .theme-beige .hero h1 em { color: var(--gold-light); } }
+/* Metallic gold buttons and badges */
+.theme-beige .button-solid { border: 0; background: var(--gold-metal); color: var(--espresso); box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), 0 6px 18px rgb(179 139 42 / .28); }
+.theme-beige .button-solid:hover { background: var(--gold-metal); filter: brightness(1.06); }
+.theme-beige .destination-arrow { background: var(--gold-metal); color: var(--espresso); }
+.theme-beige .destination-card:hover .destination-arrow { background: var(--espresso); color: var(--gold-light); }
+.theme-beige .contact-icon { background: var(--gold-metal); color: var(--espresso); }
+.theme-beige .header-login { border-color: rgb(212 175 55 / .7); }
+.theme-beige .header-login:hover { background: var(--gold-metal); color: var(--espresso); }
+.theme-beige .footer-wordmark .wordmark-mark { border-color: var(--copper); color: var(--copper); }
 
 /* Page bands, search and lists on beige */
 .theme-beige .page-heading .eyebrow { color: var(--espresso-soft); }
@@ -209,7 +226,7 @@ a.contact-card:hover .contact-arrow { color: var(--accent); }
 .theme-beige .page-search-box { color: var(--espresso-soft); }
 .theme-beige .page-search-box input { border-color: rgb(59 47 37 / .25); background: #fffaf3; color: var(--espresso); }
 .theme-beige .page-search-box input::placeholder { color: var(--espresso-soft); }
-.theme-beige .page-search-box input:focus-visible { border-color: var(--copper); box-shadow: 0 0 0 3px rgb(154 98 52 / .25); }
+.theme-beige .page-search-box input:focus-visible { border-color: var(--copper); box-shadow: 0 0 0 3px rgb(179 139 42 / .3); }
 .theme-beige .page-suggestions a { border-color: rgb(59 47 37 / .3); color: var(--espresso); }
 .theme-beige .page-suggestions a:hover { border-color: var(--espresso); background: var(--espresso); color: var(--sand); }
 .theme-beige .page-suggestions a:focus-visible { outline-color: var(--copper); }
@@ -219,12 +236,9 @@ a.contact-card:hover .contact-arrow { color: var(--accent); }
 .theme-beige .page-empty p { color: var(--espresso-soft); }
 .theme-beige .eyebrow { color: var(--espresso-soft); }
 .theme-beige .hero .eyebrow, .theme-beige .hero-eyebrow { color: rgb(242 244 241 / .86); }
-html:has(.theme-beige), body:has(.theme-beige) { background: #e9dcc8; }
-.theme-beige .hero-shade { background: linear-gradient(90deg, rgb(43 31 21 / .7) 0%, rgb(43 31 21 / .42) 43%, rgb(43 31 21 / .06) 100%), linear-gradient(0deg, rgb(43 31 21 / .3), transparent 24%); }
+html:has(.theme-beige), body:has(.theme-beige) { background: #efe2c4; }
+.theme-beige .hero-shade { background: linear-gradient(90deg, rgb(38 29 14 / .74) 0%, rgb(38 29 14 / .44) 43%, rgb(38 29 14 / .06) 100%), linear-gradient(0deg, rgb(38 29 14 / .32), transparent 24%); }
 .theme-beige .hero { background: var(--espresso); }
-.theme-beige .hero h1 em { color: #e2b98f; }
-.theme-beige .button-solid { border-color: #d9ae84; background: #d9ae84; color: var(--espresso); }
-.theme-beige .button-solid:hover { border-color: var(--sand); background: var(--sand); }
 .theme-beige .button-light:hover { background: var(--sand); color: var(--espresso); }
 
 .theme-beige .destinations { background: var(--sand); color: var(--espresso); }
@@ -236,8 +250,6 @@ html:has(.theme-beige), body:has(.theme-beige) { background: #e9dcc8; }
 .theme-beige .destination-image-wrap { background: var(--sand-deep); }
 .theme-beige .destination-placeholder { color: var(--espresso-soft); }
 .theme-beige .destination-number { border-color: rgb(244 237 226 / .85); background: rgb(59 47 37 / .35); color: var(--sand); }
-.theme-beige .destination-arrow { background: var(--espresso); color: var(--sand); }
-.theme-beige .destination-card:hover .destination-arrow { background: var(--copper); }
 .theme-beige .destination-info p { color: var(--espresso-soft); }
 .theme-beige .destination-info > span { color: var(--copper); font-weight: 600; }
 
@@ -248,7 +260,6 @@ html:has(.theme-beige), body:has(.theme-beige) { background: #e9dcc8; }
 .theme-beige .contact-card { border-color: rgb(59 47 37 / .14); background: rgb(255 255 255 / .55); color: var(--espresso); }
 .theme-beige a.contact-card:hover { border-color: var(--copper); background: rgb(255 255 255 / .85); }
 .theme-beige a.contact-card:focus-visible { outline-color: var(--copper); }
-.theme-beige .contact-icon { background: rgb(154 98 52 / .14); color: var(--copper); }
 .theme-beige .contact-arrow { color: rgb(59 47 37 / .4); }
 .theme-beige a.contact-card:hover .contact-arrow { color: var(--copper); }
 .theme-beige .footer-links a { color: var(--espresso-soft); }
