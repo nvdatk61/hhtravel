@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { FooterAuthLink } from "@/components/footer-auth-link";
 import { FacebookLogo, GmailLogo, MailLogo, PhoneLogo, ZaloLogo } from "@/components/brand-logos";
 import { ArrowUpRightIcon, ClockIcon, FacebookIcon, MailIcon, MapPinIcon, PhoneIcon } from "@/components/icons";
 import { EMPTY_CONTACT, hasAnyChannel, mailHref, telHref, zaloHref, type PublicContact } from "@/lib/contact";
@@ -20,16 +21,16 @@ export async function SiteFooter({ contact: given }: { contact?: PublicContact }
               <p className="footer-note">Gửi kèm tên chỗ nghỉ, ngày đi và số người để chúng tôi tư vấn nhanh hơn.</p>
               {hasAnyChannel(contact) ? (
                 <ul className="contact-socials" aria-label="Liên hệ nhanh">
-                  {contact.hotline ? <SocialLink href={telHref(contact.hotline)} label={`Gọi ${contact.hotline}`} icon={<PhoneLogo size={26} />} /> : null}
-                  {contact.zalo ? <SocialLink href={zaloHref(contact.zalo)} label={`Nhắn Zalo ${contact.zalo}`} icon={<ZaloLogo size={28} />} external /> : null}
+                  {contact.hotline ? <SocialLink href={telHref(contact.hotline)} label={`Gọi ${contact.hotline}`} icon={<PhoneLogo size={34} />} /> : null}
+                  {contact.zalo ? <SocialLink href={zaloHref(contact.zalo)} label={`Nhắn Zalo ${contact.zalo}`} icon={<ZaloLogo size={44} />} external /> : null}
                   {contact.email ? (
                     <SocialLink
                       href={mailHref(contact.email)}
                       label={`Gửi email tới ${contact.email}`}
-                      icon={/@(gmail|googlemail)\.com$/i.test(contact.email) ? <GmailLogo size={24} /> : <MailLogo size={26} />}
+                      icon={/@(gmail|googlemail)\.com$/i.test(contact.email) ? <GmailLogo size={34} /> : <MailLogo size={34} />}
                     />
                   ) : null}
-                  {contact.facebookUrl ? <SocialLink href={contact.facebookUrl} label="Mở trang Facebook" icon={<FacebookLogo size={28} />} external /> : null}
+                  {contact.facebookUrl ? <SocialLink href={contact.facebookUrl} label="Mở trang Facebook" icon={<FacebookLogo size={34} />} external /> : null}
                 </ul>
               ) : null}
             </div>
@@ -45,9 +46,11 @@ export async function SiteFooter({ contact: given }: { contact?: PublicContact }
                 </ul>
               </div>
             ) : null}
-            <nav className="footer-links" aria-label="Liên kết chân trang">
+            <nav className="footer-links" aria-labelledby="footer-links-title">
+              <p className="footer-contact-title" id="footer-links-title">Liên kết</p>
+              <Link href="/">Trang chủ</Link>
               <Link href="/stays">Xem chỗ nghỉ</Link>
-              <Link href="/login">Nhân viên đăng nhập</Link>
+              <FooterAuthLink />
             </nav>
           </div>
           <p className="footer-copy section-wrap">© HH Travel</p>
