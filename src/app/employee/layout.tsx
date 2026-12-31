@@ -10,6 +10,7 @@ export default async function EmployeeLayout({ children }: { children: ReactNode
   const me = await requireRole("ADMIN", "EMPLOYEE");
   return (
     <div className="mx-auto max-w-6xl p-5 sm:p-8">
+      <a className="skip-link" href="#employee-main">Bỏ qua điều hướng</a>
       <header className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-border/60 pb-4">
         <nav aria-label="Điều hướng nhân viên" className="flex flex-wrap items-center gap-x-5 gap-y-1">
           <Link href="/employee/catalog" className={`${navLink} font-semibold`}>HH Travel · Tra cứu</Link>
@@ -18,7 +19,7 @@ export default async function EmployeeLayout({ children }: { children: ReactNode
         </nav>
         <div className="flex items-center gap-3 text-sm"><span>{me.name}</span><SignOutButton /></div>
       </header>
-      {children}
+      <div id="employee-main">{children}</div>
     </div>
   );
 }
