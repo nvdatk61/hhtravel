@@ -1,12 +1,13 @@
 import Link from "next/link";
+import { LogoMark } from "@/components/logo-mark";
 
 /** Header shared by every public page. `overlay` floats it over the home hero. */
 export function SiteHeader({ overlay = false, featured = false }: { overlay?: boolean; featured?: boolean }) {
   return (
     <header className={overlay ? "site-header" : "site-header site-header-solid"}>
       <Link className="wordmark" href="/" aria-label="HH Travel, về trang chủ">
-        <span className="wordmark-mark">HH</span>
-        <span className="wordmark-name">TRAVEL</span>
+        <LogoMark id="logo-gold-header" className="wordmark-logo" />
+        <span className="wordmark-name">HH TRAVEL</span>
       </Link>
       <nav className="main-nav" aria-label="Điều hướng chính">
         {overlay ? null : <Link href="/">Trang chủ</Link>}
