@@ -98,7 +98,7 @@ export function ProductMediaGallery({ items, title }: { items: ProductMedia[]; t
                 className="max-h-full w-auto max-w-full object-contain"
               />
             ) : (
-              <video key={item.id} src={`/api/public/media/${item.id}`} controls autoPlay playsInline className="max-h-full max-w-full" aria-label={label(current)} />
+              <video key={item.id} src={`/api/public/media/${item.id}`} controls playsInline className="max-h-full max-w-full" aria-label={label(current)} />
             )}
             <p className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-sm text-white" aria-live="polite">
               {current + 1} / {items.length}
