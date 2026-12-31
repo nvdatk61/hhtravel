@@ -4,7 +4,8 @@
       <stop offset="0" stop-color="#f6e3a6"/><stop offset=".4" stop-color="#d4af37"/><stop offset=".65" stop-color="#b38b2a"/><stop offset="1" stop-color="#f0d98f"/>
     </linearGradient>
   </defs>
-  <circle cx="32" cy="32" r="31" fill="#2f2618"/>
-  <circle cx="32" cy="32" r="28" fill="none" stroke="url(#g)" stroke-width="2.5"/>
-  <path d="M20 19v26M32 19v26M44 19v26M20 30h12M32 34h12M16.5 19h7M28.5 19h7M40.5 19h7M16.5 45h7M28.5 45h7M40.5 45h7" fill="none" stroke="url(#g)" stroke-width="3.6" stroke-linecap="round"/>
+  <circle cx="32" cy="32" r="31" fill="#2f2618" stroke="url(#g)" stroke-width="2"/>
+  <text x="32" y="32" text-anchor="middle" dominant-baseline="central"
+        font-family="Georgia, 'Cormorant Garamond', serif" font-size="26" font-weight="600"
+        letter-spacing="-1.5" fill="url(#g)">HH</text>
 </svg>
