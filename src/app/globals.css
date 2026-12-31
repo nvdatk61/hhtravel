@@ -263,9 +263,9 @@ html:has(.theme-beige), body:has(.theme-beige) { background: #efe2c4; }
 .theme-beige .destination-info p { color: var(--espresso-soft); }
 .theme-beige .destination-info > span { color: var(--copper); font-weight: 600; }
 
-.theme-beige .site-footer { border-top: 1px solid rgb(212 175 55 / .35); background: radial-gradient(120% 140% at 0% 0%, #3d3120 0%, var(--espresso) 55%, #231c11 100%); color: var(--sand); }
+.theme-beige .site-footer { border-top: 1px solid rgb(212 175 55 / .35); background: radial-gradient(120% 140% at 0% 0%, #7a6442 0%, #64502f 55%, #574526 100%); color: var(--sand); }
 .theme-beige .footer-brand p { color: rgb(248 242 228 / .88); }
-.theme-beige .footer-brand .footer-note { color: rgb(248 242 228 / .62); }
+.theme-beige .footer-brand .footer-note { color: rgb(248 242 228 / .78); }
 .theme-beige .footer-contact-title, .theme-beige .contact-label { color: var(--gold-light); }
 .theme-beige .contact-card { color: var(--sand); }
 .theme-beige a.contact-card:hover .contact-value { color: var(--gold-light); }
@@ -274,7 +274,7 @@ html:has(.theme-beige), body:has(.theme-beige) { background: #efe2c4; }
 .theme-beige a.contact-card:hover .contact-arrow { color: var(--gold-light); }
 .theme-beige .footer-links a, .theme-beige .footer-link-button { color: rgb(248 242 228 / .78); }
 .theme-beige .footer-links a:hover, .theme-beige .footer-link-button:hover { color: var(--gold-light); }
-.theme-beige .footer-copy { border-color: rgb(212 175 55 / .22); color: rgb(248 242 228 / .55); }
+.theme-beige .footer-copy { border-color: rgb(212 175 55 / .3); color: rgb(248 242 228 / .72); }
 
 @media (max-width: 1100px) {
   .footer-inner { grid-template-columns: minmax(0, 1fr) auto; }
