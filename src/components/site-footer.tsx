@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowUpRightIcon, ChatIcon, ClockIcon, FacebookIcon, MailIcon, MapPinIcon, PhoneIcon } from "@/components/icons";
+import { ArrowUpRightIcon, ClockIcon, FacebookIcon, MailIcon, MapPinIcon, PhoneIcon, ZaloIcon } from "@/components/icons";
 import { EMPTY_CONTACT, hasAnyChannel, mailHref, telHref, zaloHref, type PublicContact } from "@/lib/contact";
 import { getPublicContact } from "@/server/pricing-admin";
 
@@ -23,12 +23,19 @@ export async function SiteFooter({ contact: given }: { contact?: PublicContact }
                 <p className="footer-contact-title">Liên hệ tư vấn</p>
                 <ul className="contact-grid">
                   {contact.hotline ? <ContactCard icon={<PhoneIcon size={20} />} label="Hotline" value={contact.hotline} href={telHref(contact.hotline)} /> : null}
-                  {contact.zalo ? <ContactCard icon={<ChatIcon size={20} />} label="Zalo" value={contact.zalo} href={zaloHref(contact.zalo)} external /> : null}
                   {contact.email ? <ContactCard icon={<MailIcon size={20} />} label="Email" value={contact.email} href={mailHref(contact.email)} wide={contact.email.length > 20} /> : null}
                   {contact.facebookUrl ? <ContactCard icon={<FacebookIcon size={20} />} label="Facebook" value={contact.facebookUrl.replace(/^https:\/\/(www\.)?/i, "").replace(/\/$/, "")} href={contact.facebookUrl} external wide={contact.facebookUrl.length > 30} /> : null}
                   {contact.address ? <ContactCard icon={<MapPinIcon size={20} />} label="Văn phòng" value={contact.address} wide /> : null}
                   {contact.hours ? <ContactCard icon={<ClockIcon size={20} />} label="Giờ làm việc" value={contact.hours} wide /> : null}
                 </ul>
+                {hasAnyChannel(contact) ? (
+                  <ul className="contact-socials" aria-label="Liên hệ nhanh">
+                    {contact.hotline ? <SocialLink href={telHref(contact.hotline)} label={`Gọi ${contact.hotline}`} icon={<PhoneIcon size={20} />} /> : null}
+                    {contact.zalo ? <SocialLink href={zaloHref(contact.zalo)} label={`Nhắn Zalo ${contact.zalo}`} icon={<ZaloIcon size={20} />} external /> : null}
+                    {contact.email ? <SocialLink href={mailHref(contact.email)} label={`Gửi email tới ${contact.email}`} icon={<MailIcon size={20} />} /> : null}
+                    {contact.facebookUrl ? <SocialLink href={contact.facebookUrl} label="Mở trang Facebook" icon={<FacebookIcon size={20} />} external /> : null}
+                  </ul>
+                ) : null}
               </div>
             ) : null}
             <nav className="footer-links" aria-label="Liên kết chân trang">
@@ -76,6 +83,23 @@ function ContactCard({
       ) : (
         <div className="contact-card">{body}</div>
       )}
+    </li>
+  );
+}
+
+/** Round icon button for one channel (phone, Zalo, email, Facebook). */
+function SocialLink({ href, label, icon, external = false }: { href: string; label: string; icon: ReactNode; external?: boolean }) {
+  return (
+    <li>
+      <a
+        className="contact-social"
+        href={href}
+        aria-label={label}
+        title={label}
+        {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      >
+        {icon}
+      </a>
     </li>
   );
 }

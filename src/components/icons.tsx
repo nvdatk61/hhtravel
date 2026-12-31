@@ -43,3 +43,5 @@ export const MailIcon = (p: IconProps) => <Icon {...p}><rect x="3" y="5" width="
 export const FacebookIcon = (p: IconProps) => <Icon {...p}><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></Icon>;
 export const MapPinIcon = (p: IconProps) => <Icon {...p}><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></Icon>;
 export const ClockIcon = (p: IconProps) => <Icon {...p}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></Icon>;
+/** Zalo: chat bubble with a "Z" (outline, not the official artwork). */
+export const ZaloIcon = (p: IconProps) => <Icon {...p}><path d="M12 3c5 0 9 3.4 9 7.6s-4 7.6-9 7.6c-1 0-2-.1-2.9-.4L5 20l.9-3.5C4.1 15.1 3 13 3 10.6 3 6.4 7 3 12 3Z" /><path d="M9 8h6l-6 6h6" /></Icon>;
