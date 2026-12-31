@@ -121,7 +121,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 
 .site-footer { background: var(--foreground); color: var(--background); padding-block: clamp(3rem, 6vw, 5rem) 1.5rem; }
-.footer-inner { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) auto; gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+.footer-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(9rem, auto); gap: clamp(2rem, 5vw, 5rem); align-items: start; }
 .footer-brand { display: grid; gap: 1rem; justify-items: start; }
 .footer-brand p { margin: 0; max-width: 22rem; color: rgb(242 244 241 / .85); font-size: .9rem; line-height: 1.7; }
 .footer-brand .footer-note { color: rgb(242 244 241 / .6); font-size: .78rem; }
@@ -131,9 +131,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .footer-contact-title { margin: 0; color: rgb(242 244 241 / .7); font-size: .72rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
 .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; margin: 0; padding: 0; list-style: none; }
 .contact-grid .contact-wide { grid-column: 1 / -1; }
-.contact-socials { display: flex; flex-wrap: wrap; gap: .7rem; margin: .5rem 0 0; padding: 0; list-style: none; }
-.contact-social { display: grid; width: 2.9rem; height: 2.9rem; place-items: center; border: 1px solid rgb(47 38 24 / .12); border-radius: 999px; background: #fff; box-shadow: 0 2px 8px rgb(47 38 24 / .08); transition: transform .2s ease, box-shadow .2s ease; }
-.contact-social:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgb(47 38 24 / .16); }
+.contact-socials { display: flex; flex-wrap: wrap; align-items: center; gap: 1.1rem; margin: .75rem 0 0; padding: 0; list-style: none; }
+.contact-social { display: grid; min-width: 2.75rem; min-height: 2.75rem; place-items: center; border-radius: .6rem; transition: transform .2s ease, opacity .2s ease; }
+.contact-social:hover { transform: translateY(-2px); opacity: .88; }
 .contact-social:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .theme-beige .contact-social:focus-visible { outline-color: var(--copper); }
 .contact-card { display: flex; align-items: center; gap: .9rem; color: inherit; }
@@ -145,9 +145,11 @@ a.contact-card:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .contact-value { transition: color .2s ease; overflow-wrap: break-word; font-size: 1rem; line-height: 1.45; font-variant-numeric: lining-nums; }
 .contact-arrow { flex-shrink: 0; align-self: flex-start; margin-top: .2rem; color: rgb(242 244 241 / .45); transition: color .2s ease, transform .2s ease; }
 a.contact-card:hover .contact-arrow { color: var(--accent); transform: translate(2px, -2px); }
-.footer-links { display: grid; gap: .8rem; justify-items: start; }
-.footer-links a { color: rgb(242 244 241 / .7); font-size: .78rem; }
-.footer-links a:hover { color: var(--accent); }
+.footer-links { display: grid; gap: .35rem; justify-items: start; align-content: start; }
+.footer-links .footer-contact-title { margin-bottom: .45rem; }
+.footer-links a, .footer-link-button { display: inline-flex; min-height: 2.25rem; align-items: center; border: 0; background: none; padding: 0; color: rgb(242 244 241 / .7); font: inherit; font-size: .9rem; }
+.footer-link-button:disabled { opacity: .6; }
+.footer-links a:hover, .footer-link-button:hover { color: var(--accent); }
 .footer-copy { margin-top: 2.5rem; border-top: 1px solid rgb(242 244 241 / .14); padding-top: 1.2rem; color: rgb(242 244 241 / .5); font-size: .68rem; }
 
 .page-main { min-height: 60svh; }
@@ -272,8 +274,8 @@ html:has(.theme-beige), body:has(.theme-beige) { background: #efe2c4; }
 .theme-beige a.contact-card:focus-visible { outline-color: var(--copper); }
 .theme-beige .contact-arrow { color: rgb(59 47 37 / .4); }
 .theme-beige a.contact-card:hover .contact-arrow { color: var(--copper); }
-.theme-beige .footer-links a { color: var(--espresso-soft); }
-.theme-beige .footer-links a:hover { color: var(--copper); }
+.theme-beige .footer-links a, .theme-beige .footer-link-button { color: var(--espresso-soft); }
+.theme-beige .footer-links a:hover, .theme-beige .footer-link-button:hover { color: var(--copper); }
 .theme-beige .footer-copy { border-color: rgb(59 47 37 / .14); color: var(--espresso-soft); }
 
 @media (max-width: 1100px) {
