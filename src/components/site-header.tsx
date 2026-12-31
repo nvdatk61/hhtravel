@@ -6,7 +6,7 @@ export function SiteHeader({ overlay = false, featured = false }: { overlay?: bo
   return (
     <header className={overlay ? "site-header" : "site-header site-header-solid"}>
       <Link className="wordmark" href="/" aria-label="HH Travel, về trang chủ">
-        <LogoMark id="logo-gold-header" className="wordmark-logo" />
+        <LogoMark id="logo-gold-header" size={44} className="wordmark-logo" />
         <span className="wordmark-name">HH TRAVEL</span>
       </Link>
       <nav className="main-nav" aria-label="Điều hướng chính">

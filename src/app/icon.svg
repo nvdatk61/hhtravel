@@ -4,8 +4,9 @@
       <stop offset="0" stop-color="#f6e3a6"/><stop offset=".4" stop-color="#d4af37"/><stop offset=".65" stop-color="#b38b2a"/><stop offset="1" stop-color="#f0d98f"/>
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="14" fill="#2f2618"/>
-  <g fill="none" stroke="url(#g)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(6.4 7) scale(.8)">
+  <circle cx="32" cy="32" r="31" fill="#2f2618"/>
+  <circle cx="32" cy="32" r="28" fill="none" stroke="url(#g)" stroke-width="2.5"/>
+  <g fill="none" stroke="url(#g)" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(13.4 14) scale(.58)">
     <path d="M10 56V30M10 42h14M24 56V22L32 12l8 10v34M40 42h14M54 56V30"/>
     <path d="M4 30 32 6l28 24"/>
   </g>
